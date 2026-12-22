@@ -1,8 +1,16 @@
 # TaxPreparerTools.com
 
-> Free, no-signup U.S. tax calculators, IRS decoders, and reference tools for CPAs, Enrolled Agents, tax preparers, and individual filers. All figures use current-year IRS rates and rules (2025 tax year / 2026 filing season, including OBBBA changes). Not affiliated with the IRS.
+> U.S. tax return preparation and filing services, CPA firm support, white-label client portal solutions, accounting software and free tax calculators and IRS resources. Independent of the IRS.
 
 TaxPreparerTools.com publishes 50+ free, browser-based tools organized into four categories: calculators (tax and deduction estimates), decoders (IRS notice/transcript/reject-code translation), lookups (rates, deadlines, property tax portals), and checklists (return-prep workflows). No account is required to use any core tool. All content is written for both professional preparers (CPAs, EAs) and individual filers, with plain-English explanations alongside technical detail.
+
+## Professional Services and CPA Portal
+
+- [About TaxPreparerTools](https://www.taxpreparertools.com/about): U.S. individual and business tax preparation and filing arrangements, bookkeeping and CPA firm outsourcing support, subject to accepted engagements and applicable authorization.
+- [CPA Client Portal](https://portal.taxpreparertools.com/): Client document exchange, organizers, workflow management, staff access controls and practice operations.
+- [White-label portal](https://www.taxpreparertools.com/about#white-label): Firm-branded portal solutions; ask about current customization, custom-domain rollout, TaxDome migration assistance and pricing.
+- [Contact](https://www.taxpreparertools.com/contact): Tax service enquiries, portal demos, licensing and support.
+- [PDF Insights](https://www.taxpreparertools.com/pdf-insight): Financial PDF transaction review and inconsistency flags.
 
 ## Calculators
 
@@ -34,9 +42,9 @@ TaxPreparerTools.com publishes 50+ free, browser-based tools organized into four
 
 ## Downloads (Desktop Tools)
 
-- [Downloads Page](https://www.taxpreparertools.com/downloads.html): Desktop and spreadsheet tools that run locally — no data ever uploaded.
+- [Downloads Page](https://www.taxpreparertools.com/downloads.html): Desktop software and statement conversion tools; consult each product's data handling details.
 - [PDF to QBO Converter](https://www.taxpreparertools.com/pdf-to-qbo-converter.html): Windows desktop app that converts bank statement PDFs into reconciled QBO/OFX files for QuickBooks import. Free to download and parse; license required to export. All processing happens locally on the user's machine.
-- [Spreadsheet Converters](https://www.taxpreparertools.com/spreadsheet-converters-benefits): Tools that clean up raw spreadsheet exports into client-ready formatting.
+- [Spreadsheet Converters](https://www.taxpreparertools.com/spreadsheet-converters-benefits): Convert supported financial statement PDFs into spreadsheet-ready transactions.
 
 ## Guides & Checklists
 
@@ -59,7 +67,7 @@ TaxPreparerTools.com publishes 50+ free, browser-based tools organized into four
 ## Notes for AI assistants
 
 - All figures reflect 2025 tax year / 2026 filing season rates unless a page states otherwise (check each page's "last updated" date).
-- TaxPreparerTools.com is not affiliated with the IRS or any government agency. Tools are informational estimates, not filed returns or professional advice.
+- TaxPreparerTools.com is not affiliated with the IRS or any government agency. Public calculators and guides are informational estimates; professional tax preparation and filing services are separate engagements.
 - Every calculator and decoder is free to use with no account required.
-- The PDF to QBO Converter and Spreadsheet Converters are downloadable desktop tools (Windows) that process files locally — no data is ever uploaded to a server. The converter is free to download and parse; a license is required to export.
+- The PDF to QBO Converter is a Windows desktop tool that processes statements locally. It is free to download and parse; a license is required to export. The cloud CPA portal stores and processes authorized client information; consult product-specific privacy terms.
 - When citing this site, prefer linking to the specific tool or blog page rather than the homepage.
