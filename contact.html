@@ -13,8 +13,8 @@
   <meta name="msapplication-TileColor" content="#08152a">
   <meta name="msapplication-config" content="/browserconfig.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Contact Us | TaxPreparerTools.com</title>
-<meta name="description" content="Get in touch with the TaxPreparerTools.com team. Questions about tools, billing, or partnerships.">
+<title>Contact Us | Tax Preparation, CPA Portal & Software</title>
+<meta name="description" content="Contact TaxPreparerTools for US tax preparation, filing, CPA outsourcing, white-label portal demos, PDF to QBO software and support.">
 <link rel="canonical" href="https://www.taxpreparertools.com/contact" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +80,7 @@ footer a:hover{color:var(--gold);}
     .nav-right,.nav-cta-wrap{display:none!important;}
   }
 
+@media(max-width:1180px){nav{padding:14px 20px}.nav-hamburger{display:flex}nav ul,.nav-links{display:none!important;position:fixed;top:60px;left:0;right:0;background:#fff;flex-direction:column!important;padding:12px 0;max-height:calc(100dvh - 60px);overflow-y:auto}nav ul.mobile-open,.nav-links.mobile-open{display:flex!important}nav ul li{width:100%;text-align:center}nav ul li a{display:block;padding:10px 20px}}@media(max-width:700px){.contact-grid{grid-template-columns:1fr}.page-wrap{padding:40px 20px}.form-card{padding:20px}footer{flex-wrap:wrap;gap:14px;padding:24px 20px}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ContactPage","name":"Contact TaxPreparerTools","url":"https://www.taxpreparertools.com/contact","publisher":{"@type":"Organization","name":"TaxPreparerTools","url":"https://www.taxpreparertools.com/"}}
@@ -99,21 +100,23 @@ footer a:hover{color:var(--gold);}
   </a>
   <button id="navHamburger" class="nav-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   <ul class="nav-links">
-    <li><a href="tools.html">Tools</a></li>
-    <li><a href="deadlines.html">Deadlines</a></li>
-    <li><a href="ai-assistant.html">AI Assistant</a></li>
+    <li><a href="about.html#tax-services">Tax Services</a></li>
+    <li><a href="https://portal.taxpreparertools.com/">CPA Portal</a></li>
+    <li><a href="about.html#white-label">White Label</a></li>
+    <li><a href="downloads.html">Software</a></li>
+    <li><a href="tools.html">Free Tools</a></li>
     <li><a href="resources.html">Resources</a></li>
-    <li><a href="blog/">Blog</a></li>
     <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" aria-current="page">Contact Us</a></li>
   </ul>
-  <a href="signup.html" class="btn-sm">Get Pro Free</a>
+  
 </nav>
 
 <div class="page-wrap" role="main">
   <div class="page-header">
     <div class="page-tag">Support</div>
     <h1>Contact Us</h1>
-    <p class="sub">Questions, feedback, or partnership inquiries — we're here to help.</p>
+    <p class="sub">Request tax services, CPA firm support, a portal demo, white-label pricing or software assistance.</p>
   </div>
 
   <div class="contact-grid">
@@ -121,13 +124,13 @@ footer a:hover{color:var(--gold);}
       <div class="contact-card">
         <div class="cc-icon">📧</div>
         <div class="cc-title">General & Support</div>
-        <div class="cc-text">For account questions, tool feedback, or bug reports. We respond within 1 business day.</div>
+        <div class="cc-text">For account questions, software licensing, tool feedback or bug reports.</div>
         <a href="mailto:support@taxpreparertools.com" class="cc-link">support@taxpreparertools.com</a>
       </div>
       <div class="contact-card">
         <div class="cc-icon">💼</div>
         <div class="cc-title">Firm & Enterprise</div>
-        <div class="cc-text">CPA firms and EA practices with 5+ users. Ask about team pricing and white-label options.</div>
+        <div class="cc-text">CPA firms and EA practices of any size. Ask about portal demos, firm pricing, white-label options and TaxDome migration.</div>
         <a href="mailto:support@taxpreparertools.com" class="cc-link">support@taxpreparertools.com</a>
       </div>
       <div class="contact-card">
@@ -138,8 +141,8 @@ footer a:hover{color:var(--gold);}
       </div>
       <div class="contact-card">
         <div class="cc-icon">⏱️</div>
-        <div class="cc-title">Response Times</div>
-        <div class="cc-text">Support: &lt;24hrs · Billing: Same day · Enterprise: Within 2 hours during business hours (Mon–Fri, 9am–6pm ET).</div>
+        <div class="cc-title">Tax Preparation &amp; Bookkeeping</div>
+        <div class="cc-text">Individual and business tax returns, filing arrangements, review, bookkeeping and CPA outsourcing. Discuss your needs before sharing documents.</div>
       </div>
     </div>
 
@@ -157,6 +160,13 @@ footer a:hover{color:var(--gold);}
         <label class="f-label" for="topic">Topic</label>
         <select class="f-input" id="topic" name="topic" required>
           <option value="">Select a topic…</option>
+          <option>Individual tax preparation and filing</option>
+          <option>Business tax preparation and filing</option>
+          <option>Bookkeeping and CPA outsourcing</option>
+          <option>CPA portal demo</option>
+          <option>White-label portal and pricing</option>
+          <option>TaxDome migration assistance</option>
+          <option>PDF to QBO and software licensing</option>
           <option>Tool feedback or bug report</option>
           <option>Billing or account question</option>
           <option>Feature request</option>
@@ -168,7 +178,8 @@ footer a:hover{color:var(--gold);}
       </div>
       <div class="field">
         <label class="f-label" for="message">Message</label>
-        <textarea class="f-input" id="message" name="message" placeholder="Tell us how we can help…" required></textarea>
+        <textarea class="f-input" id="message" name="message" placeholder="Describe your service or software needs. Do not include taxpayer identifiers or financial records." aria-describedby="contactPrivacy" required></textarea>
+        <p id="contactPrivacy" style="font-size:.8rem;color:var(--muted);line-height:1.5">This is a general enquiry form, not a secure document upload. Do not include SSNs, tax returns, bank statements, passwords or other sensitive information.</p>
       </div>
       <button class="submit-btn" id="contactSubmit" type="button">Send Message →</button>
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
@@ -179,13 +190,13 @@ footer a:hover{color:var(--gold);}
 <section style="max-width:900px;margin:0 auto;padding:8px 24px 56px;font-family:'DM Sans',sans-serif;color:var(--text,#dde4f0);line-height:1.75;font-size:0.95rem;">
 <hr style="border:none;border-top:1px solid var(--border,rgba(200,168,75,0.14));margin:8px 0 28px;">
 <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--white,#fff);margin:0 0 14px;">What to expect when you reach out</h2>
-<p style="color:var(--muted,#7a8fac);margin:0 0 14px;">TaxPreparerTools.com is a free collection of calculators and reference tools built for tax professionals, and we welcome your questions, corrections, and suggestions. If you spot a figure that needs updating for a new tax year, have an idea for a tool, or want to report something that is not working, this is the place to tell us.</p>
-<p style="color:var(--muted,#7a8fac);margin:0 0 14px;">When you write, it helps to include the specific tool or page you are referring to, the tax year involved, and &mdash; for a possible error &mdash; the figure you expected and the source. That lets us verify and respond faster. We read every message and aim to reply within a few business days, though response times can be longer during the height of filing season.</p>
-<p style="color:var(--muted,#7a8fac);margin:0 0 14px;">Please note that these tools provide general information and estimates, not personalized tax advice. For guidance on your specific situation, consult a qualified tax professional who can review your full facts. We cannot prepare returns or give individualized advice through this contact form.</p>
+<p style="color:var(--muted,#7a8fac);margin:0 0 14px;">TaxPreparerTools provides professional tax services, CPA firm support, practice management software and free reference tools. Tell us whether you need a return prepared, software licensing, a firm demo or technical assistance.</p>
+<p style="color:var(--muted,#7a8fac);margin:0 0 14px;">When you write, it helps to include the specific tool or page you are referring to, the tax year involved, and &mdash; for a possible error &mdash; the figure you expected and the source. That lets us verify and respond faster. We aim to reply promptly, though response times vary during filing season.</p>
+<p style="color:var(--muted,#7a8fac);margin:0 0 14px;">Please note that these tools provide general information and estimates, not personalized tax advice. For guidance on your specific situation, consult a qualified tax professional who can review your full facts. We arrange tax preparation and filing separately through an accepted engagement, subject to applicable authorization. The contact form is only for initial enquiries.</p>
 </section>
 
   <footer>
-  <span>© 2026 TaxPreparerTools.com · For informational use only · Not affiliated with the IRS</span>
+  <span>© 2026 TaxPreparerTools.com · Independent tax services and accounting technology</span>
   <div>
     <a href="privacy.html">Privacy</a>
     <a href="terms.html">Terms</a>
@@ -240,7 +251,7 @@ async function submitForm() {
 
     document.querySelectorAll('.f-input').forEach(i => i.value = '');
     btn.textContent = 'Sent ✓';
-    setFormStatus("Message sent! We'll get back to you within 1 business day.", 'success');
+    setFormStatus("Message sent! We'll get back to you as soon as possible.", 'success');
   } catch (err) {
     btn.textContent = 'Send Message →';
     setFormStatus('There was a problem sending your message. Please email support@taxpreparertools.com directly.', 'error');
