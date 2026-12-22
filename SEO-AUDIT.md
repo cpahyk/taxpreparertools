@@ -190,3 +190,8 @@ On‑page is solid; rankings now need authority signals. In rough priority:
 ---
 
 *Generated to accompany the SEO pass on the attached repo. The "What I changed" items are live in the files; the lettered recommendations are yours to direct — tell me which to execute.*
+
+
+## 2026-12-22 commercial SEO follow-up
+
+Source audit: 67 unique sitemap URLs and matching canonicals on ten reviewed pages. Commercial links use clean canonical routes; Netlify fallback rewrites cover the six new routes and /sitemap points to HTML, not XML. Shared robots rules avoid named-crawler overrides. Both clean and .html account routes have noindex/private cache headers in source. Robots rules are not access control. Added commercial SEO regression checks to CI and endpoint checks to the existing production smoke workflow (deployment success or manual dispatch). Search Console submission requires verified property access. No verification token was invented. Production deployment and Google indexing remain unverified.

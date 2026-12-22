@@ -26,6 +26,29 @@ jobs:
           grep -q '2026–2027 Calendar' /tmp/home.html
           grep -q 'professional-light.css' /tmp/home.html
 
+      - name: Verify commercial pages and indexability
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin='https://www.taxpreparertools.com'
+          for slug in tax-services bookkeeping cpa-portal white-label taxdome-alternative cpa-portal-pricing; do
+            curl --fail --silent --show-error --location --retry 3 --retry-delay 3 --max-time 25 \
+              --header 'Cache-Control: no-cache' --dump-header "/tmp/seo-$slug.headers" \
+              "$origin/$slug" -o "/tmp/seo-$slug.html"
+            grep -Fq "href=\"$origin/$slug\"" "/tmp/seo-$slug.html"
+            grep -q '<h1>' "/tmp/seo-$slug.html"
+            if grep -Eiq '^X-Robots-Tag:.*noindex' "/tmp/seo-$slug.headers" || grep -Eiq '<meta[^>]+name="robots"[^>]+content="[^"]*noindex' "/tmp/seo-$slug.html"; then
+              echo "Unexpected noindex on $slug"; exit 1
+            fi
+          done
+          curl --fail --silent --show-error --location --max-time 25 "$origin/sitemap.xml" -o /tmp/seo-sitemap.xml
+          curl --fail --silent --show-error --location --max-time 25 "$origin/robots.txt" -o /tmp/seo-robots.txt
+          for slug in tax-services bookkeeping cpa-portal white-label taxdome-alternative cpa-portal-pricing; do
+            grep -Fq "<loc>$origin/$slug</loc>" /tmp/seo-sitemap.xml
+          done
+          grep -Fq "Sitemap: $origin/sitemap.xml" /tmp/seo-robots.txt
+          grep -Fq 'id="costResult"' /tmp/seo-cpa-portal-pricing.html
+
       - name: Verify shared theme asset
         shell: bash
         run: |

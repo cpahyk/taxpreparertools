@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const origin = 'https://www.taxpreparertools.com';
+const slugs = ['tax-services','bookkeeping','cpa-portal','white-label','taxdome-alternative','cpa-portal-pricing'];
+const pages = ['index.html','about.html','contact.html','sitemap.html',...slugs.map(s=>s+'.html')];
+const urls = [...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+assert.ok(urls.length > 0);
+assert.equal(new Set(urls).size,urls.length,'Duplicate sitemap URL');
+const robots = fs.readFileSync('robots.txt','utf8');
+assert.ok(robots.includes('Sitemap: '+origin+'/sitemap.xml'));
+assert.deepEqual([...robots.matchAll(/^User-agent:\s*(.+)$/gmi)].map(m=>m[1].trim()),['*'],'Named crawler groups must not override shared restrictions');
+const privateRoutes = ['login','signup','dashboard','forgot-password'];
+for (const s of privateRoutes) {
+  assert.match(robots,new RegExp('^Disallow: /'+s+'$','m'));
+  for (const route of ['/'+s,'/'+s+'.html']) {
+    const block=fs.readFileSync('_headers','utf8').split(/\n\s*\n/).find(b=>b.trim().startsWith(route+'\n'));
+    assert.ok(block?.includes('X-Robots-Tag: noindex, nofollow'),route+' missing noindex header');
+    assert.ok(block?.includes('Cache-Control: private, no-store'),route+' missing private cache header');
+  }
+}
+for (const raw of urls) {
+  const u=new URL(raw);
+  assert.equal(u.origin,origin,'Unexpected sitemap origin '+raw);
+  assert.equal(u.search+u.hash,'','Sitemap URL must not include query or fragment');
+  assert.ok(!privateRoutes.some(s=>u.pathname==='/'+s||u.pathname==='/'+s+'.html')&&!u.pathname.startsWith('/admin/'),'Private route listed in sitemap');
+  const file=u.pathname==='/'?'index.html':u.pathname.endsWith('/')?u.pathname.slice(1)+'index.html':u.pathname.slice(1)+'.html';
+  assert.ok(fs.existsSync(file),'Sitemap file missing: '+file);
+}
+for(const file of pages){
+  const html=fs.readFileSync(file,'utf8');
+  const expected=origin+(file==='index.html'?'/':'/'+file.replace(/\.html$/,''));
+  assert.equal(html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1],expected,file+' canonical mismatch');
+  assert.ok(urls.includes(expected),file+' missing in sitemap');
+  assert.ok(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html),file+' unexpectedly noindex');
+  const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+  assert.equal((markup.match(/<h1\b/gi)||[]).length,1,file+' expected one H1');
+  assert.ok(!new RegExp('href="(?:'+slugs.join('|')+')\\.html(?=[?#"])').test(markup),file+' noncanonical commercial link');
+  for(const m of markup.matchAll(/href="\/(tax-services|bookkeeping|cpa-portal|white-label|taxdome-alternative|cpa-portal-pricing)(?=[?#"])/g))
+    assert.ok(fs.existsSync(m[1]+'.html'),file+' unresolved commercial link');
+}
+for (const file of ['index.html','sitemap.html']) {
+  const html=fs.readFileSync(file,'utf8');
+  for(const slug of slugs) assert.ok(html.includes('href="/'+slug+'"'),file+' missing link to '+slug);
+}
+console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');

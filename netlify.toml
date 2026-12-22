@@ -174,7 +174,7 @@
 
 [[redirects]]
   from = "/sitemap"
-  to   = "/sitemap.xml"
+  to   = "/sitemap.html"
   status = 200
 
 [[redirects]]
@@ -230,6 +230,36 @@
 [[redirects]]
   from = "/itemized-vs-standard"
   to   = "/itemized-vs-standard.html"
+  status = 200
+
+[[redirects]]
+  from = "/tax-services"
+  to   = "/tax-services.html"
+  status = 200
+
+[[redirects]]
+  from = "/bookkeeping"
+  to   = "/bookkeeping.html"
+  status = 200
+
+[[redirects]]
+  from = "/cpa-portal"
+  to   = "/cpa-portal.html"
+  status = 200
+
+[[redirects]]
+  from = "/white-label"
+  to   = "/white-label.html"
+  status = 200
+
+[[redirects]]
+  from = "/taxdome-alternative"
+  to   = "/taxdome-alternative.html"
+  status = 200
+
+[[redirects]]
+  from = "/cpa-portal-pricing"
+  to   = "/cpa-portal-pricing.html"
   status = 200
 
 # Security headers
@@ -292,3 +322,35 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/login"
+  [headers.values]
+    Cache-Control = "private, no-store, max-age=0"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+
+[[headers]]
+  for = "/signup"
+  [headers.values]
+    Cache-Control = "private, no-store, max-age=0"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+
+[[headers]]
+  for = "/forgot-password"
+  [headers.values]
+    Cache-Control = "private, no-store, max-age=0"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+
+[[headers]]
+  for = "/dashboard"
+  [headers.values]
+    Cache-Control = "private, no-store, max-age=0"
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"

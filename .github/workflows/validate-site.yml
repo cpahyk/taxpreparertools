@@ -55,6 +55,9 @@ jobs:
         shell: bash
         run: node scripts/check-secret-hygiene.cjs
 
+      - name: Validate commercial SEO and crawler rules
+        run: node scripts/check-commercial-seo.cjs
+
       - name: Audit whole site quality
         shell: bash
         run: |
