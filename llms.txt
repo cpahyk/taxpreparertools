@@ -6,6 +6,12 @@ TaxPreparerTools.com publishes 50+ free, browser-based tools organized into four
 
 ## Professional Services and CPA Portal
 
+- [US Tax Return Preparation & Filing Services](https://www.taxpreparertools.com/tax-services): Professional US individual and business tax return preparation, federal and state filing arrangements, return review, extensions and estimated tax support.
+- [CPA Client Portal & Tax Practice Management Software](https://www.taxpreparertools.com/cpa-portal): Manage client documents, tax organizers, work assignments, review workflows and billing with the TaxPreparerTools CPA client portal for accounting firms.
+- [White-Label CPA Client Portal Solutions](https://www.taxpreparertools.com/white-label): Explore firm-branded CPA client portal software, managed onboarding, customization and TaxDome migration assistance. Request a white-label package for your firm.
+- [TaxDome Alternative for CPA Firms & Migration Support](https://www.taxpreparertools.com/taxdome-alternative): Evaluate TaxPreparerTools as a TaxDome alternative. Explore CPA workflows, firm-level licensing, supported CSV migration and a controlled transition plan.
+- [US Bookkeeping & CPA Firm Outsourcing Services](https://www.taxpreparertools.com/bookkeeping): Remote bookkeeping, QuickBooks reconciliation, cleanup, year-end closing and US tax preparation support for CPA firms and businesses.
+
 - [About TaxPreparerTools](https://www.taxpreparertools.com/about): U.S. individual and business tax preparation and filing arrangements, bookkeeping and CPA firm outsourcing support, subject to accepted engagements and applicable authorization.
 - [CPA Client Portal](https://portal.taxpreparertools.com/): Client document exchange, organizers, workflow management, staff access controls and practice operations.
 - [White-label portal](https://www.taxpreparertools.com/about#white-label): Firm-branded portal solutions; ask about current customization, custom-domain rollout, TaxDome migration assistance and pricing.

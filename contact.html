@@ -100,9 +100,9 @@ footer a:hover{color:var(--gold);}
   </a>
   <button id="navHamburger" class="nav-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
   <ul class="nav-links">
-    <li><a href="about.html#tax-services">Tax Services</a></li>
-    <li><a href="https://portal.taxpreparertools.com/">CPA Portal</a></li>
-    <li><a href="about.html#white-label">White Label</a></li>
+    <li><a href="tax-services.html">Tax Services</a></li>
+    <li><a href="cpa-portal.html">CPA Portal</a></li>
+    <li><a href="white-label.html">White Label</a></li>
     <li><a href="downloads.html">Software</a></li>
     <li><a href="tools.html">Free Tools</a></li>
     <li><a href="resources.html">Resources</a></li>
@@ -262,6 +262,10 @@ async function submitForm() {
 }
 
 document.getElementById('contactSubmit').addEventListener('click', submitForm);
+// Only preselect an existing enquiry option; never render arbitrary URL text.
+const requestedTopic = new URLSearchParams(window.location.search).get('topic');
+const topicSelect = document.getElementById('topic');
+if (requestedTopic && [...topicSelect.options].some(option => option.value === requestedTopic)) topicSelect.value = requestedTopic;
 </script>
 <script>
 (function(){
