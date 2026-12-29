@@ -1,0 +1,77 @@
+name: Publish approved converter v4.0.0
+on:
+  push:
+    branches: [release/converter-v4-0-0]
+    paths: ['.github/workflows/publish-converter-v4.yml']
+permissions:
+  contents: read
+concurrency:
+  group: converter-release-v4-0-0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'cpahyk/taxpreparertools' && github.ref == 'refs/heads/release/converter-v4-0-0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: v4.0.0
+      SOURCE_COMMIT: beb93cb981adec23ba5f84bbd2e0435884d8342f
+      RELEASE_TARGET: dd1af6a3f45b65f2e0c7f7a52bdfc044c57dff86
+      EXPECTED_SHA256: a965438fa67b640a2e38c179a90a3764c2f326b537324b077d74d9de0397abc3
+      EXPECTED_BYTES: '101679235'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: beb93cb981adec23ba5f84bbd2e0435884d8342f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify approved artifact without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          node scripts/check-installer-source.cjs
+          node -e "const meta=require('./converter/latest.json'); require('./scripts/build-public-site.cjs').requireInstallerApproval(meta); if(require('./scripts/installer-release-policy.json').mode!=='unsigned'||meta.version!=='4.0.0')process.exit(1)"
+          test "$(stat -c '%s' converter/PDF_to_QBO_Converter.exe)" = "$EXPECTED_BYTES"
+          printf '%s  %s\n' "$EXPECTED_SHA256" converter/PDF_to_QBO_Converter.exe | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/converter-release"
+          printf '%s  %s\n' "$EXPECTED_SHA256" PDF_to_QBO_Converter.exe > "$RUNNER_TEMP/converter-release/SHA256SUMS.txt"
+          cat > "$RUNNER_TEMP/converter-release/notes.md" <<'NOTES'
+          PDF to QBO Converter 4.0.0 for Windows.
+
+          This is the existing 4.0.0 installer, not a new executable build. It is not digitally signed. Windows SmartScreen may warn or an organization's security policy may block it. Do not disable protections or bypass organizational policy. Download only from the official repository, compare the SHA-256 with the published checksum, and do not run it if you cannot establish trust. A checksum does not authenticate the publisher or establish malware safety. No antivirus or execution test is claimed.
+
+          File size: 101,679,235 bytes.
+          NOTES
+          printf '\nSHA-256: `%s`\n' "$EXPECTED_SHA256" >> "$RUNNER_TEMP/converter-release/notes.md"
+      - name: Stage release and independently verify downloaded draft asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Refuse existing releases (including drafts) or tags. No overwrite or deletion.
+          releases="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          tags="$(gh api --paginate "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name')"
+          if grep -Fxq "$RELEASE_TAG" <<< "$releases" || grep -Fxq "$RELEASE_TAG" <<< "$tags"; then
+            echo 'Release or tag already exists; stop for manual review.'
+            exit 1
+          fi
+          gh release create "$RELEASE_TAG" converter/PDF_to_QBO_Converter.exe "$RUNNER_TEMP/converter-release/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_TARGET" --title 'PDF to QBO Converter 4.0.0 (unsigned)' --notes-file "$RUNNER_TEMP/converter-release/notes.md" --draft --latest=false
+          mkdir -p "$RUNNER_TEMP/converter-draft"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'PDF_to_QBO_Converter.exe' --dir "$RUNNER_TEMP/converter-draft"
+          test "$(stat -c '%s' "$RUNNER_TEMP/converter-draft/PDF_to_QBO_Converter.exe")" = "$EXPECTED_BYTES"
+          (cd "$RUNNER_TEMP/converter-draft"; sha256sum --check --strict "$RUNNER_TEMP/converter-release/SHA256SUMS.txt")
+          test "$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+      - name: Verify anonymous public HTTPS download
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/PDF_to_QBO_Converter.exe"
+          node -e "require('./scripts/build-public-site.cjs').verifyInstaller(process.argv[1],require('./converter/latest.json')).then(url=>console.log('Verified public installer: '+url)).catch(e=>{console.error(e.message);process.exit(1)})" "$url"
+          printf 'Verified public installer: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
