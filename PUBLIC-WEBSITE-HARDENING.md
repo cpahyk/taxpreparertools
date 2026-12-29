@@ -108,3 +108,8 @@ On beb93cb all three CI workflows passed (static 52467500373, Windows 5246750030
 ## Phase 19 — read-only production baseline
 
 Candidate ef5e600 passed static 52469894845, Windows audit 52469894847, Chromium 52469894867. GitHub reports mergeable draft PR. Cloudflare control-plane access unavailable; browser tab connector also unavailable. Reworked production acceptance to report every candidate URL and security check, rather than abort at first mismatch; added baseline-only read-only PR workflow and status-only artifact (no excluded-response content, no submissions). Default mode still fails on any mismatch. Current website not deployed by this change; verify build/output configuration before merging. New CI and baseline pending.
+
+
+## Phase 20 — isolated production deployment archive
+
+Commit 5451d0b: static 52470676019, Windows 52470676075 and Chromium 52470676015 all passed. Production baseline 52470676199 found 74/90 passed, 16 failures (older homepage, 8 missing sensitive noindex headers, 4 internal paths HTTP 200, 3 installer live routing failures). Public crawl still shows previous homepage. Added explicit --keep mode to full release-package verification, retaining output only on success, and an isolated read-only archive workflow that includes exactly the allowlisted static files, rechecks ZIP contents and per-file SHA-256, and publishes separate provenance and checksum. No credentials, code signing, portal modifications or production deployment. Cloudflare Pages build settings remain unverified; keep PR draft until verified. New CI pending.

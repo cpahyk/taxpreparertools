@@ -5,6 +5,9 @@ const {spawnSync}=require('node:child_process');
 const manifest=require('./public-site-files.json');
 const {approvedDownload,requireInstallerApproval}=require('./build-public-site.cjs');
 const out='public-dist';
+const keep=process.argv[2]==='--keep';
+assert.ok(process.argv.length===2||(keep&&process.argv.length===3),'Unexpected package test arguments');
+let verified=false;
 const meta=JSON.parse(fs.readFileSync('converter/latest.json','utf8'));
 const read=rel=>fs.readFileSync(path.join(out,rel),'utf8');
 const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name).replaceAll('\\','/')]);
@@ -48,4 +51,5 @@ try{
   }
  }
  console.log('Release package verified: '+actual.length+' allowlisted files, '+urls.length+' exact canonical sitemap URLs, 8 sensitive header paths, approved installer redirect and full external size/SHA-256 verification.');
-}finally{fs.rmSync(out,{recursive:true,force:true});}
+ verified=true;
+}finally{if(!keep||!verified)fs.rmSync(out,{recursive:true,force:true});}
