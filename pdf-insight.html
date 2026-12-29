@@ -264,8 +264,8 @@
       <div class="body"><h4>Does the math tie out</h4><p>Each transaction's amount is checked against the change in balance from the line before it. Statements where the numbers don't chain together get flagged rather than trusted.</p></div>
     </div>
     <div class="check-row">
-      <div class="tag">TRUE REVENUE</div>
-      <div class="body"><h4>Revenue, not just deposits</h4><p>Transfers between accounts, loan proceeds, and other non-sales deposits are filtered out, so the revenue figure reflects money actually earned by the business.</p></div>
+      <div class="tag">DEPOSIT ESTIMATE</div>
+      <div class="body"><h4>Review candidate deposits</h4><p>A keyword filter excludes some transfers and loan descriptions. Deposits may still include refunds, capital contributions or other non-revenue items. Confirm classifications against the books.</p></div>
     </div>
     <div class="check-row">
       <div class="tag">BALANCE HEALTH</div>
@@ -291,7 +291,7 @@
 <div class="view" id="view-demo" role="main" aria-label="PDF Insights live demo">
   <section class="demo-hero">
     <h2>Run a statement</h2>
-    <p>Upload a bank statement PDF, or a clear photo/scan of one. Everything runs in your browser — nothing is uploaded to a server.</p>
+    <p>Choose a non-sensitive sample bank statement PDF (up to 50 pages / 20 MB) or a clear single-page PNG or JPEG. Document parsing runs in your browser using third-party PDF and OCR libraries. Do not use confidential taxpayer records in this demo.</p>
   </section>
 
   <section>
@@ -335,11 +335,31 @@
   </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
 <script>
-if (window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+// Pinned supported PDF.js release; no legacy evaluator. Load only on use.
+let pdfLibrary;
+async function getPdfLibrary(){
+  if(!pdfLibrary) {
+    pdfLibrary = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs").then(lib=>{
+      lib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs";
+      return lib;
+    }).catch(()=>{pdfLibrary=undefined;throw new Error("PDF reader unavailable. Try a supported current browser.");});
+  }
+  return pdfLibrary;
+}
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const MAX_PDF_PAGES = 50;
+let fileRun = 0;
+let processing = false;
+async function openPdf(file){
+  const lib=await getPdfLibrary();
+  const task=lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,enableXfa:false});
+  try{
+    const pdf=await task.promise;
+    if(pdf.numPages>MAX_PDF_PAGES)throw new Error("Please split the statement into files of at most 50 pages.");
+    return {pdf,task};
+  }catch(err){await task.destroy();throw err;}
 }
 
 // ---------- view switching ----------
@@ -373,6 +393,7 @@ document.getElementById('resetBtn').addEventListener('click', ()=>{
   statusLine.classList.remove('show');
   errorBox.style.display='none';
   fileInput.value='';
+  fileRun++; // Ignore results from a document that has been cleared.
 });
 
 function setStatus(msg){
@@ -385,21 +406,29 @@ function showError(msg){
 }
 
 async function handleFile(file){
+  if(processing)return;
+  const pdfFile=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+  const imageFile=/^image\/(png|jpeg)$/.test(file.type);
+  if(!pdfFile&&!imageFile){showError("Select a PDF, PNG or JPEG file.");return;}
+  if(!Number.isFinite(file.size)||file.size<=0||file.size>MAX_FILE_BYTES){showError("Choose a non-empty file of 20 MB or less.");return;}
+  processing=true;
+  const run=++fileRun;
   errorBox.style.display='none';
   resultsEl.classList.remove('show');
   setStatus('Reading document…');
   try{
     let lines = [];
-    if(file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')){
+    if(pdfFile){
       lines = await extractLinesFromPDF(file);
       if(lines.length < 3){
-        setStatus('No usable text layer found — running OCR on the page image…');
+        setStatus('No usable text layer found — checking for single-page OCR…');
         lines = await extractLinesFromImageOCR(await renderFirstPdfPageToImage(file));
       }
     } else {
       setStatus('Running OCR on the image…');
       lines = await extractLinesFromImageOCR(file);
     }
+    if(run!==fileRun)return;
     setStatus('Extracting transactions…');
     const txns = parseTransactions(lines);
     if(txns.length === 0){
@@ -412,21 +441,28 @@ async function handleFile(file){
     renderResults(txns, analysis);
     statusLine.classList.remove('show');
   }catch(err){
-    console.error(err);
-    showError('Something went wrong reading that file: ' + err.message);
-    statusLine.classList.remove('show');
+    if(run===fileRun){
+      showError("Unable to read this document completely. Use a supported text-based PDF or a clear single-page scan (max 50 pages / 20 MB).");
+      statusLine.classList.remove('show');
+    }
+  }finally{
+    processing=false;
+    fileInput.value='';
   }
 }
 
 // ---------- PDF text extraction, grouped into visual lines ----------
 async function extractLinesFromPDF(file){
-  const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  const {pdf,task} = await openPdf(file);
+  try{
   let allLines = [];
   const Y_TOLERANCE = 2.2; // points; groups items into a visual row without collapsing distinct nearby rows
   for(let p=1; p<=pdf.numPages; p++){
     const page = await pdf.getPage(p);
     const content = await page.getTextContent();
+    if(pdf.numPages>1&&!content.items.some(item=>typeof item.str==="string"&&item.str.trim())){
+      throw new Error("A multi-page statement has a missing text layer. Split scanned pages before analysis.");
+    }
     const items = content.items
       .filter(item => item.str && item.str.trim())
       .map(item => ({x: item.transform[4], y: item.transform[5], str: item.str}))
@@ -454,17 +490,21 @@ async function extractLinesFromPDF(file){
     });
   }
   return allLines;
+  }finally{await task.destroy();}
 }
 
 async function renderFirstPdfPageToImage(file){
-  const buf = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  const {pdf,task}=await openPdf(file);
+  try{
+  if(pdf.numPages!==1)throw new Error("Multi-page OCR is not supported. Split the statement first.");
   const page = await pdf.getPage(1);
   const viewport = page.getViewport({scale: 2.2});
   const canvas = document.createElement('canvas');
+  if(viewport.width*viewport.height>16000000)throw new Error("Scanned page is too large.");
   canvas.width = viewport.width; canvas.height = viewport.height;
-  await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+  await page.render({canvas,canvasContext: canvas.getContext('2d'), viewport}).promise;
   return canvas;
+  }finally{await task.destroy();}
 }
 
 async function extractLinesFromImageOCR(imageSourceOrFile){
@@ -603,7 +643,7 @@ function renderResults(txns, a){
   circle.textContent = a.score;
   circle.style.background = a.score >= 70 ? 'var(--teal)' : (a.score >= 40 ? 'var(--amber)' : 'var(--red)');
   document.getElementById('scoreSub').textContent =
-    a.score >= 70 ? 'Statement reads clean against the checks below.' :
+    a.score >= 70 ? 'No major flags detected in the extracted rows; completeness is not verified.' :
     a.score >= 40 ? 'A few things here are worth a second look.' :
     'Multiple checks came back flagged — review before relying on this file.';
 
@@ -612,7 +652,7 @@ function renderResults(txns, a){
   const rows = [
     ['Negative-balance days', a.negativeDays, a.negativeDays>0],
     ['Low-balance days (under $100)', a.lowBalanceDays, a.lowBalanceDays>0],
-    ['Total true revenue (deposits, ex. transfers)', '$'+a.trueRevenue.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}), false],
+    ['Estimated deposits (keyword-filtered; not verified revenue)', '$'+a.trueRevenue.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}), false],
     ['Reconciliation', a.hasBalances ? (a.reconciled ? 'Balances tie out' : (a.mismatches+' mismatch'+(a.mismatches>1?'es':''))) : 'Not enough balance data', a.hasBalances && !a.reconciled],
     ['Repeated line items', a.dupGroups, a.dupGroups>0],
   ];
