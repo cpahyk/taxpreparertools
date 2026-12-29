@@ -55,11 +55,11 @@ async function main(){
  async function fill(selector,value){await page.locator(selector).fill(String(value));}
  async function select(selector,value){await page.locator(selector).selectOption(String(value));}
  async function click(selector){await page.locator(selector).click();}
- async function audit(name,gate=true){
+ async function audit(name){
   await page.addScriptTag({path:axe});
   const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
   const findings=result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
-  reports.push({name,gate,findings});
+  reports.push({name,findings});
   fs.writeFileSync(path.join(out,'accessibility.json'),JSON.stringify(reports,null,2));
   console.log(name+' accessibility violations: '+findings.length+' (reported for remediation; not WCAG certification)');
  }
@@ -252,7 +252,7 @@ async function main(){
   await text('#txnCount','3');assert.match(await page.locator('#metrics').textContent(),/Balances tie out/);
   assert.deepEqual(await page.locator('#txnBody .desc').allTextContents(),['SALES','DEPOSIT','PAYMENT']);
   await page.screenshot({path:path.join(out,'pdf-real-mobile.png'),fullPage:true});
-  await audit('pdf-results-mobile',false);
+  await audit('pdf-results-mobile');
   await click('#resetBtn');
   await input.setInputFiles({name:'generated-multi.pdf',mimeType:'application/pdf',buffer:makePdf([lines,['01/04 SALES 10.00 1040.00','01/05 SALES 20.00 1060.00']])});
   await text('#txnCount','5');assert.match(await page.locator('#metrics').textContent(),/Balances tie out/);
@@ -271,15 +271,17 @@ async function main(){
   assert.equal(await page.locator('.starter-card').first().evaluate(e=>e.tagName),'BUTTON');
   await fill('#chatInput','Draft only');await click('.mobile-new-chat');assert.equal(await page.locator('#chatInput').inputValue(),'');
   await page.screenshot({path:path.join(out,'ai-mobile.png'),fullPage:true});
-  await audit('ai-mobile',false);
+  await audit('ai-mobile');
  });
  await check('public-mobile-accessibility-baseline',async()=>{
   for(const slug of ['tools','tax-services','pdf-to-qbo-converter','login','signup','forgot-password']){
    await start(390,844);
    if(['login','signup','forgot-password'].includes(slug))await mockSdk(false);
    await go('/'+slug+'.html');
+   const dims=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
+   assert.ok(dims.scroll<=dims.width+1,slug+' has mobile page overflow: '+JSON.stringify(dims));
    await page.screenshot({path:path.join(out,slug+'-mobile.png'),fullPage:true});
-   await audit(slug+'-mobile',false);
+   await audit(slug+'-mobile');
   }
  });
  await check('depreciation',async()=>{
@@ -338,6 +340,6 @@ async function main(){
   await browser.close();
  }
  assert.ok(checks.every(c=>c.status==='passed')&&errors.length===0,'Browser acceptance failed; inspect checks.json.');
- assert.ok(reports.filter(r=>r.gate!==false).every(r=>r.findings.every(f=>!['serious','critical'].includes(f.impact))),'Serious accessibility findings; inspect accessibility.json.');
+ assert.ok(reports.every(r=>r.findings.every(f=>!['serious','critical'].includes(f.impact))),'Serious accessibility findings; inspect accessibility.json.');
 }
 main().catch(err=>{console.error(err.message);process.exitCode=1;}).finally(()=>server.close());
