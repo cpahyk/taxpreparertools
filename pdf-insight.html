@@ -332,11 +332,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
 <script>
 // Pinned supported PDF.js release; no legacy evaluator. Load only on use.
+// The official legacy bundle includes browser compatibility polyfills.
+// Keep the core and worker on the identical release; do not downgrade security fixes.
 let pdfLibrary;
 async function getPdfLibrary(){
   if(!pdfLibrary) {
-    pdfLibrary = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs").then(lib=>{
-      lib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs";
+    pdfLibrary = import("https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs").then(lib=>{
+      lib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.min.mjs";
       return lib;
     }).catch(()=>{pdfLibrary=undefined;throw new Error("PDF reader unavailable. Try a supported current browser.");});
   }

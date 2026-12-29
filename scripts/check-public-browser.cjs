@@ -221,7 +221,7 @@ async function main(){
   const malicious='<img/src=x/onerror=window.__fixtureExecuted=true>';
   const fixtureLines=['01/01 '+malicious+' 100.00 1000.00','01/02 TEST 50.00 1050.00','01/03 TEST 20.00 1070.00'];
   const moduleSource='export const GlobalWorkerOptions={};export function getDocument(){return {promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:'+JSON.stringify(fixtureLines.map((str,i)=>({str,transform:[1,0,0,1,0,700-i*20]})))+'})})}),destroy:async()=>{}}}';
-  await page.route('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs',r=>r.fulfill({contentType:'application/javascript',body:moduleSource,headers:{'Access-Control-Allow-Origin':'*'}}));
+  await page.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs',r=>r.fulfill({contentType:'application/javascript',body:moduleSource,headers:{'Access-Control-Allow-Origin':'*'}}));
   await go('/pdf-insight.html');await click('[data-view=demo]');
   await page.locator('#fileInput').setInputFiles({name:'empty.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(0)});await text('#errorBox','Choose a non-empty file of 20 MB or less.');
   await page.locator('#fileInput').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from('synthetic fixture; mocked reader')});
@@ -254,7 +254,7 @@ async function main(){
   // Use byte-for-byte downloaded CDN assets over local origin. Only the two
   // library URLs are rewritten in the test HTML, not the parser or the worker.
   await page.route(origin+'/pdf-insight.html',r=>{
-   const source=fs.readFileSync(path.join(root,'pdf-insight.html'),'utf8').replaceAll('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/','/__test_pdf/');
+   const source=fs.readFileSync(path.join(root,'pdf-insight.html'),'utf8').replaceAll('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/','/__test_pdf/');
    return r.fulfill({contentType:'text/html',body:source});
   });
   await go('/pdf-insight.html');await click('[data-view=demo]');
@@ -300,7 +300,7 @@ async function main(){
   await start(390,844);
   await page.route(origin+'/pdf-insight.html',r=>{
    const source=fs.readFileSync(path.join(root,'pdf-insight.html'),'utf8')
-    .replaceAll('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/','/__test_pdf/')
+    .replaceAll('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/','/__test_pdf/')
     .replace('https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js','/__test_ocr/tesseract.min.js')
     .replace('https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.1/dist/worker.min.js','/__test_ocr/worker.min.js')
     .replace('https://cdn.jsdelivr.net/npm/tesseract.js-core@v4.0.4','/__test_ocr')
@@ -315,6 +315,7 @@ async function main(){
   page.on('requestfailed',req=>{if(req.url().includes('/__test_ocr/')||req.url().includes('/__test_pdf/'))record('requestfailed',req.url()+' '+req.failure()?.errorText);});
   page.on('response',res=>{if(res.url().includes('/__test_ocr/')||res.url().includes('/__test_pdf/'))record('response',res.status()+' '+res.url());});
   await go('/pdf-insight.html');await click('[data-view=demo]');
+  console.log('OCR fixture browser '+browser.version()+'; native collection upsert: '+await page.evaluate(()=>typeof Map.prototype.getOrInsertComputed));
   await page.evaluate(()=>{
    if(typeof Tesseract==='undefined')throw Error('OCR script did not load');
    const recognize=Tesseract.recognize.bind(Tesseract);

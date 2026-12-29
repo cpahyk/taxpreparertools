@@ -23,14 +23,20 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/public-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1 axe-core@4.10.3
           "$RUNNER_TEMP/public-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Fetch exact PDF.js production library for local fixture tests
+      - name: Fetch official PDF.js legacy assets and compare to npm distribution
         run: |
-          mkdir -p "$RUNNER_TEMP/public-pdf"
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/public-pdf" "$RUNNER_TEMP/pdf-package"
+          # npm verifies the tarball against the registry package integrity.
+          # Compare CDN bytes to that exact package, not to a mutable latest URL.
+          npm pack pdfjs-dist@6.5.438 --ignore-scripts --pack-destination "$RUNNER_TEMP/pdf-package"
+          tar -xzf "$RUNNER_TEMP/pdf-package/pdfjs-dist-6.5.438.tgz" -C "$RUNNER_TEMP/pdf-package" package/legacy/build/pdf.min.mjs package/legacy/build/pdf.worker.min.mjs
           for asset in pdf.min.mjs pdf.worker.min.mjs; do
-            curl --fail --silent --show-error --retry 3 --max-time 90 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/$asset" -o "$RUNNER_TEMP/public-pdf/$asset"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/$asset" -o "$RUNNER_TEMP/public-pdf/$asset"
+            cmp "$RUNNER_TEMP/public-pdf/$asset" "$RUNNER_TEMP/pdf-package/package/legacy/build/$asset"
           done
           cd "$RUNNER_TEMP/public-pdf"
-          printf '%s\n' '3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440  pdf.min.mjs' '1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa  pdf.worker.min.mjs' | sha256sum --check --strict
+          sha256sum pdf.min.mjs pdf.worker.min.mjs
       - name: Fetch versioned OCR assets for isolated scanned-document tests
         run: |
           mkdir -p "$RUNNER_TEMP/public-ocr"
