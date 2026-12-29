@@ -51,3 +51,7 @@ Phase 18: the actual v4.0.0 GitHub release is published at https://github.com/cp
 The alternative signed policy remains supported if the owner later chooses it; signed mode must use actual Valid Authenticode, timestamp, pinned publisher identity and exact artifact. Never store signing secrets in the repo.
 
 Run `node scripts/check-release-package.cjs` to test the actual release build and canonical sitemap, sensitive-page policy, legacy redirect and installer metadata without deploying. Confirm Cloudflare Pages uses the isolated output directory before merging, and run the live acceptance script after production deployment.
+
+## Phase 19 production baseline and deployment hold
+
+Run `node scripts/check-production-acceptance.cjs --baseline` to collect current public HTTP statuses and candidate mismatches without failing solely because the prior version remains live. Optional PRODUCTION_AUDIT_OUTPUT writes a status-only JSON report; excluded path responses are never logged or stored. Default mode is strict and returns nonzero on any failed check. Baseline workflow is informational, not approval to merge. Before merge, confirm the public Cloudflare Pages project's build command and output directory in the dashboard; keep the existing Workers configuration and CPA portal unchanged. If the current project does not use public-dist, do not deploy from repository root. Retain previous deployment for rollback; rerun strict acceptance once the correct production build is live.

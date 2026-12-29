@@ -1,62 +1,82 @@
 'use strict';
-// Read-only production acceptance. Never sends data or credentials.
+// Read-only HTTPS audit. Never submits forms, authenticates or uploads records.
+// Baseline mode records failures without treating the old production site as a PR gate.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {approvedDownload,verifyInstaller,requireInstallerApproval}=require('./build-public-site.cjs');
 const origin='https://www.taxpreparertools.com';
-const paths=['/admin/','/server/','/scripts/build-public-site.cjs','/supabase/','/.git/config','/cloudflare-worker.js','/wrangler.toml','/deploy.sh','/DEPLOY.md'];
+const excluded=['/admin/','/server/','/scripts/build-public-site.cjs','/supabase/','/.git/config','/cloudflare-worker.js','/wrangler.toml','/deploy.sh','/DEPLOY.md','/scripts/installer-release-policy.json'];
+const baseline=process.argv[2]==='--baseline';
+assert.ok(process.argv.length===2||(baseline&&process.argv.length===3),'Unexpected audit arguments');
+const report={origin,mode:baseline?'baseline':'acceptance',startedAt:new Date().toISOString(),checks:[]};
+const local=JSON.parse(fs.readFileSync('converter/latest.json','utf8'));
+const expected=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 async function request(route,{follow=true}={}){
  let u=new URL(route,origin);
  for(let i=0;i<5;i++){
-  assert.equal(u.origin,origin,'Unexpected public-site redirect origin');
-  const res=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(25000),headers:{'Cache-Control':'no-cache'}});
+  assert.equal(u.origin,origin,'Unexpected redirect origin');
+  const res=await fetch(u,{redirect:'manual',signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});
   if(!follow||![301,302,303,307,308].includes(res.status))return res;
-  const next=res.headers.get('location');await res.body?.cancel();assert.ok(next,'Missing redirect location');
-  u=new URL(next,u);
+  const next=res.headers.get('location');await res.body?.cancel();assert.ok(next,'Missing redirect location');u=new URL(next,u);
  }
- throw Error('Too many redirects: '+route);
+ throw Error('Too many redirects');
 }
-const isNoindex=res=>/noindex/i.test(res.headers.get('x-robots-tag')||'');
+const noindex=r=>/noindex/i.test(r.headers.get('x-robots-tag')||'');
+async function check(group,name,fn){
+ const item={group,name,status:'passed'};
+ try{await fn(item);}catch(e){item.status='failed';item.error=String(e.message).slice(0,300);}
+ report.checks.push(item);console.log((item.status==='passed'?'PASS ':'FAIL ')+group+' '+name+(item.error?': '+item.error:''));
+}
+async function each(items,fn){
+ for(let i=0;i<items.length;i+=4)await Promise.all(items.slice(i,i+4).map(fn));
+}
 async function main(){
- const local=JSON.parse(fs.readFileSync('converter/latest.json','utf8'));
  requireInstallerApproval(local);
- const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);
- const urls=[...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
- const expected=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
- assert.ok(expected.length>0);assert.deepEqual([...new Set(urls)].sort(),[...new Set(expected)].sort(),'Live sitemap differs from checked-out candidate');
- assert.equal(new Set(urls).size,urls.length,'Duplicate live sitemap URL');
- for(const url of urls){
-  assert.equal(new URL(url).origin,origin);
-  const res=await request(url);assert.equal(res.status,200,url);
-  assert.match(res.headers.get('content-type')||'',/text\/html/i,url);
-  assert.ok(!isNoindex(res),url+' unexpectedly noindex');
-  const body=await res.text();
-  assert.ok(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(body),url+' noindex meta');
-  const canonical=body.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
-  assert.equal(canonical,url,url+' canonical mismatch');
- }
- for(const slug of ['login','signup','forgot-password','dashboard']){
-  for(const suffix of ['', '.html']){
-   const route='/'+slug+suffix,res=await request(route);
-   assert.equal(res.status,200,route);assert.ok(isNoindex(res),route+' missing noindex');
-   assert.match(res.headers.get('cache-control')||'',/no-store/i,route);
-   assert.match(res.headers.get('content-security-policy')||'',/frame-ancestors\s+'none'/i,route);
-   await res.body?.cancel();
+ assert.ok(expected.length>0);
+ await check('sitemap','live URL set',async item=>{
+  const res=await request('/sitemap.xml');item.httpStatus=res.status;assert.equal(res.status,200);
+  const urls=[...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);item.liveCount=urls.length;item.expectedCount=expected.length;
+  item.missingCount=expected.filter(u=>!urls.includes(u)).length;item.extraCount=urls.filter(u=>!expected.includes(u)).length;
+  assert.ok(item.missingCount===0&&item.extraCount===0&&new Set(urls).size===urls.length,'Live sitemap differs from candidate or contains duplicates');
+ });
+ await each(expected,url=>check('public-page',new URL(url).pathname,async item=>{
+  assert.equal(new URL(url).origin,origin);const res=await request(url);item.httpStatus=res.status;
+  assert.equal(res.status,200);assert.match(res.headers.get('content-type')||'',/text\/html/i);assert.ok(!noindex(res),'Unexpected noindex header');
+  const html=await res.text();assert.ok(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html),'Unexpected noindex meta');
+  const canonical=html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];assert.ok(canonical===url,'Canonical mismatch');
+  if(url===origin+'/'){
+   item.candidateHomepage=html.includes('id="home-title"')&&html.includes('30 Available Tax Tools');
+   assert.ok(item.candidateHomepage,'Live homepage is not the reviewed redesign');
   }
- }
- for(const route of paths){
-  const res=await request(route);
-  assert.ok([403,404,410].includes(res.status),route+' unexpectedly accessible: '+res.status);
-  await res.body?.cancel();
- }
- const res=await request('/converter/latest.json');assert.equal(res.status,200);
- const live=await res.json();
- for(const k of ['version','size','sha256'])assert.equal(live[k],local[k],'Updater metadata mismatch: '+k);
- assert.ok(approvedDownload(new URL(live.url)),'Updater URL not approved');
- const legacy=await request('/converter/PDF_to_QBO_Converter.exe',{follow:false});
- assert.ok([301,302,303,307,308].includes(legacy.status),'Stable installer route must redirect');
- const target=legacy.headers.get('location');await legacy.body?.cancel();assert.ok(target);
- assert.equal(new URL(target,origin).href,live.url,'Stable installer route and updater differ');
- await verifyInstaller(live.url,local);
- console.log('Production acceptance: '+urls.length+' sitemap URLs, 8 sensitive routes, '+paths.length+' excluded routes; installer mirror size and SHA-256 verified.');
+ }));
+ await each(['login','signup','forgot-password','dashboard'].flatMap(s=>['/'+s,'/'+s+'.html']),route=>check('sensitive-header',route,async item=>{
+  const res=await request(route);item.httpStatus=res.status;
+  try{assert.equal(res.status,200);assert.ok(noindex(res),'Missing noindex');assert.match(res.headers.get('cache-control')||'',/no-store/i,'Missing no-store');assert.match(res.headers.get('content-security-policy')||'',/frame-ancestors\s+'none'/i,'Missing frame restriction');}
+  finally{await res.body?.cancel();}
+ }));
+ await each(excluded,route=>check('excluded-path',route,async item=>{
+  const res=await request(route);item.httpStatus=res.status;await res.body?.cancel();
+  assert.ok([403,404,410].includes(res.status),'Unexpected HTTP status '+res.status);
+ }));
+ let live;
+ await check('installer','updater metadata',async item=>{
+  const res=await request('/converter/latest.json');item.httpStatus=res.status;assert.equal(res.status,200);
+  live=await res.json();for(const k of ['version','size','sha256'])assert.ok(live[k]===local[k],'Updater mismatch: '+k);
+  assert.ok(approvedDownload(new URL(live.url)),'Updater download URL is not approved');
+ });
+ await check('installer','legacy redirect',async item=>{
+  const res=await request('/converter/PDF_to_QBO_Converter.exe',{follow:false});item.httpStatus=res.status;const location=res.headers.get('location');await res.body?.cancel();
+  assert.ok([301,302,303,307,308].includes(res.status),'Stable route is not a redirect');
+  assert.ok(location&&live?.url&&new URL(location,origin).href===live.url,'Redirect does not match live updater');
+ });
+ await check('installer','candidate external mirror bytes',async()=>{await verifyInstaller(local.url,local);});
+ await check('installer','live external mirror bytes',async()=>{assert.ok(live?.url&&approvedDownload(new URL(live.url)),'No approved live mirror');if(live.url!==local.url)await verifyInstaller(live.url,local);});
+ report.completedAt=new Date().toISOString();
+ const counts={};
+ for(const c of report.checks){counts[c.group]??={passed:0,failed:0};counts[c.group][c.status]++;}
+ report.summary=counts;report.passed=report.checks.every(c=>c.status==='passed');
+ if(process.env.PRODUCTION_AUDIT_OUTPUT)fs.writeFileSync(process.env.PRODUCTION_AUDIT_OUTPUT,JSON.stringify(report,null,2)+'\n');
+ console.log('Production audit summary '+JSON.stringify(counts));
+ if(!report.passed&&!baseline)process.exitCode=1;
+ if(!report.passed&&baseline)console.log('Baseline contains failures; this is not production approval.');
 }
-main().catch(e=>{console.error('Production acceptance failed: '+e.message);process.exitCode=1;});
+main().catch(e=>{console.error('Production audit could not complete: '+e.message);process.exitCode=1;});
