@@ -346,9 +346,9 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_PDF_PAGES = 50;
 let fileRun = 0;
 let processing = false;
-async function openPdf(file){
+async function openPdf(file,{raster=false}={}){
   const lib=await getPdfLibrary();
-  const task=lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,enableXfa:false});
+  const task=lib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,enableXfa:false,disableWorkerRendering:raster});
   try{
     const pdf=await task.promise;
     if(pdf.numPages>MAX_PDF_PAGES)throw new Error("Please split the statement into files of at most 50 pages.");
@@ -506,7 +506,8 @@ async function extractLinesFromPDF(file){
 }
 
 async function renderFirstPdfPageToImage(file){
-  const {pdf,task}=await openPdf(file);
+  // Keep the output canvas on the main thread so OCR can read its pixels.
+  const {pdf,task}=await openPdf(file,{raster:true});
   try{
   if(pdf.numPages!==1)throw new Error("Multi-page OCR is not supported. Split the statement first.");
   const page = await pdf.getPage(1);
@@ -514,7 +515,7 @@ async function renderFirstPdfPageToImage(file){
   const canvas = document.createElement('canvas');
   if(viewport.width*viewport.height>16000000)throw new Error("Scanned page is too large.");
   canvas.width = viewport.width; canvas.height = viewport.height;
-  await page.render({canvas,canvasContext: canvas.getContext('2d'), viewport}).promise;
+  await page.render({canvas,viewport,background:'#ffffff'}).promise;
   return canvas;
   }finally{await task.destroy();}
 }

@@ -318,6 +318,16 @@ async function main(){
   await page.evaluate(()=>{
    if(typeof Tesseract==='undefined')throw Error('OCR script did not load');
    const recognize=Tesseract.recognize.bind(Tesseract);
+   const rasterize=renderFirstPdfPageToImage;
+   renderFirstPdfPageToImage=async file=>{
+    try{return await rasterize(file);}
+    catch(e){console.error('OCR_FIXTURE PDF raster exception '+String(e?.stack||e));throw e;}
+   };
+   const extract=extractLinesFromPDF;
+   extractLinesFromPDF=async file=>{
+    try{return await extract(file);}
+    catch(e){console.error('OCR_FIXTURE PDF extraction exception '+String(e?.stack||e));throw e;}
+   };
    Tesseract.recognize=async(image,langs,options)=>{
     try{
      // Test the actual worker, using same-origin assets and avoiding blob
