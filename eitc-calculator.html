@@ -174,7 +174,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     <div class="result">
       <div class="rl">Estimated 2026 EITC</div>
       <div class="amt" id="amt">$0</div>
-      <div class="note" id="note">Enter your earned income to estimate your credit.</div>
+      <p style="font-size:.82rem;">Estimate assumes all eligibility requirements are satisfied (including eligible SSNs, qualifying child, residency and age rules where applicable, no Form 2555). Separated-spouse exceptions not modeled. This continuous formula is an approximation; use IRS EIC tables for the filed amount. <a href="https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables">IRS EITC tables</a>.</p><div class="note" id="note" role="status" aria-live="polite">Enter your earned income to estimate your credit.</div>
     </div>
     <div class="brk" id="brk">
       <div class="brk-row"><span>Maximum credit for your family size</span><span id="bMax">—</span></div>
@@ -248,8 +248,12 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
   function money(n){ return "$" + Math.round(n).toLocaleString("en-US"); }
   function num(id){ var v=parseFloat($(id).value); return (isFinite(v)&&v>0)?v:0; }
 
+  function estimateEitc(p,earned,agi){
+    return Math.max(0,Math.min(p.rate*earned,p.max,p.max-p.poRate*Math.max(0,Math.max(earned,agi)-p.poBegin)));
+  }
   function compute(){
     var kids = $("kids").value;
+    if(["earned","agi","invest"].some(id=>{var x=Number($(id).value||0);return !Number.isFinite(x)||x<0||x>1e9;})){ $("amt").textContent="—";$("note").textContent="Enter valid nonnegative amounts."; $("brk").classList.remove("show");return; }
     var earned = num("earned");
     var agiRaw = $("agi").value;
     var agi = (agiRaw===""||!isFinite(parseFloat(agiRaw))) ? earned : Math.max(0,parseFloat(agiRaw));
@@ -280,7 +284,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     var credit = base;
     var phasing = false;
     if(phaseoutIncome > p.poBegin){
-      credit = base - p.poRate * (phaseoutIncome - p.poBegin);
+      credit = estimateEitc(p,earned,agi);
       phasing = true;
     }
     credit = Math.max(0, credit);

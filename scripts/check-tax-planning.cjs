@@ -26,3 +26,26 @@ close(m.preferential({year:2027,status:'single',taxable:60000,qualified:20000}).
 vm.runInNewContext(f.slice(f.indexOf('function illustrativePaymentDates('),f.indexOf('function handleTaxYearChange(')),ctx);
 assert.equal(ctx.illustrativePaymentDates(2025)[1],'Jun 16, 2025');
 assert.equal(ctx.illustrativePaymentDates(2027)[3],'Jan 18, 2028 (projected)');
+
+const qbiHtml=fs.readFileSync('qbi-deduction-calculator.html','utf8');
+const qctx={};vm.createContext(qctx);
+vm.runInContext(qbiHtml.slice(qbiHtml.indexOf('const THRESHOLDS ='),qbiHtml.indexOf('// OBBBA minimum deduction'))+qbiHtml.slice(qbiHtml.indexOf('function computeQBI('),qbiHtml.indexOf('function render()')),qctx);
+const qargs={year:'2026',filingStatus:'single',taxableIncome:239250,capGains:0,qbi:100000,w2Wages:0,ubia:0,sstb:true,materialPart:true,marginalRate:.24};
+close(qctx.computeQBI(qargs).deduction,5000);
+close(qctx.computeQBI({...qargs,taxableIncome:276750}).deduction,0);
+close(qctx.computeQBI({...qargs,sstb:false,taxableIncome:300000}).deduction,400);
+close(qctx.computeQBI({...qargs,sstb:false,qbi:1000,taxableIncome:10000}).deduction,400);
+close(qctx.computeQBI({...qargs,sstb:false,qbi:1000,taxableIncome:10000,materialPart:false}).deduction,200);
+assert.equal(qctx.computeQBI({...qargs,filingStatus:'mfs'}).thr.start,201775);
+const child=fs.readFileSync('ctc-estimator.html','utf8');
+const cc={};vm.createContext(cc);
+vm.runInContext('const PHASE_THRESHOLDS={single:200000,mfj:400000,mfs:200000,hoh:200000};'+child.slice(child.indexOf('function computeChildCredits('),child.indexOf('function recalc()')),cc);
+const ca={status:'single',magi:200001,kids:1,odcCount:1,earned:20000,creditLimit:1000,alt:0,foreignExclusion:false};
+const cr=cc.computeChildCredits(ca);close(cr.line14,1000);close(cr.actc,1650);close(cr.total,2650);
+close(cc.computeChildCredits({...ca,kids:3,odcCount:0,magi:0,earned:2000,creditLimit:0,alt:1000}).actc,1000);
+close(cc.computeChildCredits({...ca,foreignExclusion:true}).actc,0);
+const eic=fs.readFileSync('eitc-calculator.html','utf8'),ec={};vm.createContext(ec);
+vm.runInContext(eic.slice(eic.indexOf('function estimateEitc('),eic.indexOf('function compute()')),ec);
+close(ec.estimateEitc({rate:.34,max:4427,poBegin:23890,poRate:.1598},5000,25000),1700);
+close(ec.estimateEitc({rate:.34,max:4427,poBegin:23890,poRate:.1598},20000,30000),4427-.1598*6110);
+console.log('QBI, Schedule 8812 and EITC regression checks passed.');
