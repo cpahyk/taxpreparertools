@@ -75,3 +75,6 @@ for(const name of ['no-tax-on-tips-calculator.html','no-tax-on-overtime-calculat
  if(!name.startsWith('car'))assert.match(text,/status==="mfs"\|\|!\$\("confirmEligible"\).checked/);
 }
 console.log('Depreciation, AMT and Schedule 1-A scope regressions passed.');
+
+assert.equal((dep.match(/function calc\(\)/g)||[]).length,1,'Depreciation UI calculation must exist');
+assert.equal((dep.match(/function toggleSec179\(\)/g)||[]).length,1,'Section 179 toggle must exist');

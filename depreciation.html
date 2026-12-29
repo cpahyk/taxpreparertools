@@ -465,6 +465,36 @@ function depreciationPlan({cost,bizPct,cls,convention,month,year,use179,sec179,u
 function fmt(n){return '$'+Math.round(n).toLocaleString();}
 function fmtD(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});}
 
+function toggleSec179(){
+ const on=document.getElementById('useSection179').checked;
+ document.getElementById('sec179Field').style.display=on?'block':'none';
+ calc();
+}
+function calc(){
+ const el=id=>document.getElementById(id),n=id=>Number(el(id).value);
+ const cls=n('assetClass');
+ let plan;
+ try{
+   if(!el('costBasis').value.trim()||!el('bizPct').value.trim())throw Error('Enter basis and business-use percentage.');
+   plan=depreciationPlan({cost:n('costBasis'),bizPct:n('bizPct'),cls,convention:el('convention').value,month:n('serviceMonth'),year:n('yearPlaced'),use179:el('useSection179').checked,sec179:n('sec179Amt'),useBonus:el('useBonus').checked,acquisition:el('acquisition').value});
+   el('depError').textContent='';
+ }catch(err){el('depError').textContent=err.message;el('resultsPanel').classList.remove('show');return;}
+ const {rows,bonusRate}=plan;
+ el('r_yr1').textContent=fmt(rows[0].total);
+ el('r_total').textContent=fmt(rows.reduce((sum,r)=>sum+r.total,0));
+ el('r_period').textContent=cls+' yrs';
+ const container=el('scheduleRows');
+ container.replaceChildren();
+ for(const [i,r] of rows.entries()){
+   const row=document.createElement('div');row.className='table-row'+(i===0?' current-year':'');
+   const method=[r.sec179>0?'Sec 179':'',r.bonus>0?'Bonus '+Math.round(bonusRate*100)+'%':'','MACRS'].filter(Boolean).join(' + ');
+   for(const value of [r.year,method,fmt(r.total),fmt(r.cumulative),fmt(r.remaining)]){
+      const span=document.createElement('span');span.className='mono';span.textContent=String(value);row.appendChild(span);
+   }
+   container.appendChild(row);
+ }
+ el('resultsPanel').classList.add('show');
+}
 calc();
 </script>
 <script>
