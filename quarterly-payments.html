@@ -186,8 +186,8 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {"@type": "Question", "name": "When are 2026 estimated tax payments due?", "acceptedAnswer": {"@type": "Answer", "text": "The 2026 quarterly estimated tax due dates are: April 15 (Q1), June 16 (Q2), September 15 (Q3), and January 15, 2027 (Q4)."}},
-        {"@type": "Question", "name": "What is the safe harbor rule for estimated taxes?", "acceptedAnswer": {"@type": "Answer", "text": "To avoid underpayment penalties, pay at least 100% of last year's tax liability (110% if prior year AGI exceeded $150,000), or 90% of the current year's tax — whichever is smaller."}},
+        {"@type": "Question", "name": "When are 2026 estimated tax payments due?", "acceptedAnswer": {"@type": "Answer", "text": "The 2026 quarterly estimated tax due dates are: April 15 (Q1), June 15 (Q2), September 15 (Q3), and January 15, 2027 (Q4)."}},
+        {"@type": "Question", "name": "What is the safe harbor rule for estimated taxes?", "acceptedAnswer": {"@type": "Answer", "text": "To avoid underpayment penalties, pay at least 100% of last year's tax liability (110% if prior year AGI exceeded $150,000, or $75,000 for current-year MFS), or 90% of the current year's tax — whichever is smaller."}},
         {"@type": "Question", "name": "Who needs to pay estimated taxes?", "acceptedAnswer": {"@type": "Answer", "text": "You generally must pay quarterly estimated taxes if you expect to owe at least $1,000 in federal tax after withholding, and your withholding covers less than 90% of your current-year tax."}}
       ]
     }
@@ -233,7 +233,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
         <div class="ch"><div class="ct">Enter Your Tax Information</div><div class="cs">Calculates 2026 quarterly payments due April–January</div></div>
         <div class="cb">
           <div class="sec">Safe Harbor Method</div>
-          <div style="margin-bottom:16px;font-size:0.79rem;color:var(--muted);line-height:1.6;">Choose your calculation method. <strong style="color:var(--text)">Safe Harbor</strong> guarantees no penalty regardless of current-year income.</div>
+          <div style="margin-bottom:16px;font-size:0.79rem;color:var(--muted);line-height:1.6;">Choose your calculation method. <strong style="color:var(--text)">Safe Harbor</strong> uses an eligible prior-year return to estimate a payment target.</div>
           <div class="method-toggle" id="methodToggle">
             <button class="mt-btn on" data-method="safeharbor" onclick="setMethod(this)">Safe Harbor (Prior Year)</button>
             <button class="mt-btn" data-method="currentyear" onclick="setMethod(this)">Current Year Estimate</button>
@@ -254,7 +254,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
               <div class="field" style="margin-bottom:0">
                 <div class="lbl">Filing Status</div>
                 <select class="np" id="sh_status" aria-label="Filing Status">
-                  <option value="single">Single / MFS / HOH</option>
+                  <option value="single">Single</option><option value="mfs">Married Filing Separately</option><option value="hoh">Head of Household</option>
                   <option value="mfj">Married Filing Jointly</option>
                 </select>
               </div>
@@ -297,7 +297,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
             </div>
           </div>
 
-          <button class="calc-btn" onclick="calculate()" style="margin-top:18px;">Calculate Payment Schedule →</button>
+          <p id="taxInputError" role="status" aria-live="polite"></p><p style="font-size:.82rem;">Projection assumes ordinary income, basic standard deduction eligibility, one wage/SE earner, W-2 boxes 1/3/5 equal, no credits, QBI, special deductions, AMT or NIIT. Prior-year target assumes a full 12-month eligible return; separate annualized or late-payment calculations are not supported. <a href="https://www.irs.gov/publications/p505">IRS Pub. 505</a>.</p><button class="calc-btn" onclick="calculate()" style="margin-top:18px;">Calculate Payment Schedule →</button>
 
           <div class="results" id="resultsPanel">
             <div class="method-badge" id="methodBadge">📊 Safe Harbor Method</div>
@@ -312,7 +312,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
               <div class="qcard active" id="qc2">
                 <div class="qc-q">Q2 2026</div>
                 <div class="qc-amt" id="q2amt">$0</div>
-                <div class="qc-due">Due Jun 16, 2026</div>
+                <div class="qc-due">Due Jun 15, 2026</div>
                 <span class="qc-status s-due">Coming Up</span>
               </div>
               <div class="qcard future" id="qc3">
@@ -331,18 +331,18 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 
             <div class="annual-summary">
               <div class="as-title">Annual Payment Summary</div>
-              <div class="as-row"><span class="as-k">Total Tax Liability</span><span class="as-v" id="as_total">—</span></div>
+              <div class="as-row"><span class="as-k">Annual payment target</span><span class="as-v" id="as_total">—</span></div>
               <div class="as-row"><span class="as-k">W-2 Withholding (est.)</span><span class="as-v" id="as_withheld">—</span></div>
               <div class="as-row"><span class="as-k">Total Estimated Payments</span><span class="as-v gold" id="as_payments">—</span></div>
-              <div class="as-row"><span class="as-k">Balance Due / (Refund)</span><span class="as-v green" id="as_balance">—</span></div>
+              <div class="as-row"><span class="as-k">Projected unpaid tax after payments</span><span class="as-v green" id="as_balance">—</span></div>
               <div class="as-row"><span class="as-k">Each Quarterly Payment</span><span class="as-v gold" id="as_each">—</span></div>
             </div>
 
             <div class="penalty-box">
               <div class="pb-title">Underpayment Penalty Status</div>
               <div class="pb-status pb-safe" id="penaltyStatus">
-                <div class="pb-label">✅ Safe Harbor Satisfied</div>
-                <div class="pb-sub">Paying these amounts guarantees no underpayment penalty, regardless of your actual 2026 tax liability.</div>
+                <div class="pb-label">✅ Prior-year payment target</div>
+                <div class="pb-sub">An eligible full-year prior return and timely installments are required.</div>
               </div>
             </div>
           </div>
@@ -357,7 +357,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
         </div>
         <div class="exp-sec">
           <div class="exp-h">Safe Harbor Rule</div>
-          <div class="exp-p">Pay <strong>100% of prior year tax</strong> (or <strong>110%</strong> if prior year AGI exceeded $150,000) in four equal installments. If you meet safe harbor, the IRS cannot assess an underpayment penalty — even if you owe more at filing time.</div>
+          <div class="exp-p">Pay <strong>100% of prior year tax</strong> (or <strong>110%</strong> if prior year AGI exceeded $150,000, or $75,000 for current-year MFS) in four equal installments. Eligibility and timely payment matter; use Form 1040-ES and Form 2210 for the actual requirement.</div>
         </div>
         <div class="exp-sec">
           <div class="exp-h">Q2 Is Shorter Than You Think</div>
@@ -374,11 +374,11 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
       <div class="sidebar-card">
         <div class="ic-title">📅 2026 Payment Deadlines</div>
         <div class="ic-row"><span class="ic-k">Q1 (Jan 1–Mar 31)</span><span class="ic-v red">Apr 15, 2026</span></div>
-        <div class="ic-row"><span class="ic-k">Q2 (Apr 1–May 31)</span><span class="ic-v">Jun 16, 2026</span></div>
+        <div class="ic-row"><span class="ic-k">Q2 (Apr 1–May 31)</span><span class="ic-v">Jun 15, 2026</span></div>
         <div class="ic-row"><span class="ic-k">Q3 (Jun 1–Aug 31)</span><span class="ic-v">Sep 15, 2026</span></div>
         <div class="ic-row"><span class="ic-k">Q4 (Sep 1–Dec 31)</span><span class="ic-v">Jan 15, 2027</span></div>
-        <div class="ic-row"><span class="ic-k">Safe Harbor (AGI ≤$150k)</span><span class="ic-v gold">100% prior year</span></div>
-        <div class="ic-row"><span class="ic-k">Safe Harbor (AGI >$150k)</span><span class="ic-v gold">110% prior year</span></div>
+        <div class="ic-row"><span class="ic-k">Prior-year AGI ≤ threshold</span><span class="ic-v gold">100% prior year</span></div>
+        <div class="ic-row"><span class="ic-k">Prior-year AGI > threshold</span><span class="ic-v gold">110% prior year</span></div>
         <div class="ic-row"><span class="ic-k">Penalty Rate (2026)</span><span class="ic-v">8% (approx.)</span></div>
         <div class="ic-row"><span class="ic-k">Min. owed to require payment</span><span class="ic-v">$1,000</span></div>
       </div>
@@ -418,9 +418,15 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
   <div class="flinks"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://irs.gov/payments" target="_blank" rel="noopener noreferrer">IRS Direct Pay ↗</a></div>
 </footer>
 
+<script src="/assets/js/tax-planning-math.js"></script>
 <script>
-const BRACKETS={single:[[11925,.10],[48475,.12],[103350,.22],[197300,.24],[250525,.32],[626350,.35],[Infinity,.37]],mfj:[[23850,.10],[96950,.12],[206700,.22],[394600,.24],[501050,.32],[751600,.35],[Infinity,.37]],mfs:[[11925,.10],[48475,.12],[103350,.22],[197300,.24],[250525,.32],[375800,.35],[Infinity,.37]],hoh:[[17000,.10],[64850,.12],[103350,.22],[197300,.24],[250500,.32],[626350,.35],[Infinity,.37]]};
-const STD={single:15000,mfj:30000,mfs:15000,hoh:22500};
+const BRACKETS={
+      single: [[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[640600,.35],[Infinity,.37]],
+      mfj: [[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
+      mfs: [[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[384350,.35],[Infinity,.37]],
+      hoh: [[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]
+};
+const STD={single:16100,mfj:32200,mfs:16100,hoh:24150};
 let method='safeharbor';
 
 function setMethod(btn){
@@ -440,15 +446,18 @@ function calcIncomeTax(taxable,status){
 }
 
 function calculate(){
+  const ids=method==='safeharbor'?['priorYearTax','priorYearAGI','sh_withheld']:['cy_wages','cy_business','cy_other','cy_withheld'];
+  const error=document.getElementById('taxInputError');error.textContent='';
+  if(ids.some(id=>!TaxPlanningMath.money(Number(document.getElementById(id).value)))||(method==='safeharbor'&&['priorYearTax','priorYearAGI'].some(id=>!document.getElementById(id).value.trim()))){error.textContent='Enter valid nonnegative amounts. Prior-year tax and AGI are required for that method.';document.getElementById('resultsPanel').classList.remove('show');return;}
   let totalTax=0,withheld=0;
   if(method==='safeharbor'){
     const priorTax=+document.getElementById('priorYearTax').value||0;
     const priorAGI=+document.getElementById('priorYearAGI').value||0;
     const status=document.getElementById('sh_status').value;
     withheld=+document.getElementById('sh_withheld').value||0;
-    const threshold=status==='mfj'?150000:150000;
+    const threshold=status==='mfs'?75000:150000;
     const multiplier=priorAGI>threshold?1.10:1.00;
-    totalTax=priorTax*multiplier;
+    totalTax=TaxPlanningMath.priorTarget(priorTax,priorAGI,status);
     document.getElementById('methodBadge').textContent=`📊 Safe Harbor · ${multiplier===1.10?'110%':'100%'} of Prior Year Tax`;
   }else{
     const wages=+document.getElementById('cy_wages').value||0;
@@ -456,8 +465,9 @@ function calculate(){
     const other=+document.getElementById('cy_other').value||0;
     const status=document.getElementById('cy_status').value;
     withheld=+document.getElementById('cy_withheld').value||0;
-    const seTax=biz*0.9235*0.153;
-    const seDeduction=seTax/2;
+    const payroll=TaxPlanningMath.payroll({year:2026,status,profit:biz,ssWages:wages,medicareWages:wages});
+    const seTax=payroll.regular+payroll.additionalWages+payroll.additionalSE;
+    const seDeduction=payroll.deduction;
     const gross=wages+biz+other;
     const taxable=Math.max(0,gross-seDeduction-STD[status]);
     const incomeTax=calcIncomeTax(taxable,status);
@@ -465,28 +475,29 @@ function calculate(){
     document.getElementById('methodBadge').textContent='📈 Current Year Projection';
   }
 
-  const needed=Math.max(0,totalTax-withheld);
-  const each=needed/4;
+  const target=method==='safeharbor'?totalTax:TaxPlanningMath.currentTarget(totalTax,withheld);
+  const needed=Math.max(0,target-withheld);
+  const each=Math.ceil(needed/4*100)/100;
 
   document.getElementById('q1amt').textContent=fmt(each);
   document.getElementById('q2amt').textContent=fmt(each);
   document.getElementById('q3amt').textContent=fmt(each);
   document.getElementById('q4amt').textContent=fmt(each);
 
-  document.getElementById('as_total').textContent=fmt(totalTax);
+  document.getElementById('as_total').textContent=fmt(target);
   document.getElementById('as_withheld').textContent=fmt(withheld);
   document.getElementById('as_payments').textContent=fmt(needed);
-  document.getElementById('as_balance').textContent=needed===0?'Refund / Even':fmt(needed)+' due';
+  document.getElementById('as_balance').textContent=method==='safeharbor'?'Not estimated':fmt(Math.max(0,totalTax-withheld-needed))+' projected balance';
   document.getElementById('as_each').textContent=fmt(each)+' / quarter';
 
   const safeHarborMet=method==='safeharbor';
   const ps=document.getElementById('penaltyStatus');
   if(safeHarborMet){
     ps.className='pb-status pb-safe';
-    ps.innerHTML='<div class="pb-label">✅ Safe Harbor Satisfied</div><div class="pb-sub">Paying these amounts guarantees no underpayment penalty regardless of your actual 2026 tax liability.</div>';
+    ps.innerHTML='<div class="pb-label">✅ Prior-year payment target</div><div class="pb-sub">Assumes an eligible full-year prior return and timely installments; special rules and prior payments can change the requirement.</div>';
   }else{
     ps.className='pb-status pb-warn';
-    ps.innerHTML='<div class="pb-label">⚠️ Current Year Estimate</div><div class="pb-sub">Amounts based on projected income. If actual income is higher, additional payments may be needed to avoid penalties. Consider switching to Safe Harbor method.</div>';
+    ps.innerHTML='<div class="pb-label">⚠️ Current Year Estimate</div><div class="pb-sub">Uses 90% of the simplified projected tax, less withholding, subject to the $1,000 exception. Compare with the prior-year target; this is not a penalty guarantee.</div>';
   }
 
   document.getElementById('resultsPanel').classList.add('show');

@@ -55,6 +55,9 @@ jobs:
         shell: bash
         run: node scripts/check-secret-hygiene.cjs
 
+      - name: Tax planning formula regression checks
+        run: node scripts/check-tax-planning.cjs
+
       - name: Homepage functional regression checks
         run: node scripts/check-homepage-functionality.cjs
 
