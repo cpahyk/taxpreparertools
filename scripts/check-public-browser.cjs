@@ -5,6 +5,8 @@ const modules=process.env.BROWSER_TEST_NODE_MODULES;
 if(!modules||!process.env.BROWSER_TEST_OUTPUT)throw Error('Configure isolated browser test dependencies and output.');
 const {chromium}=require(path.join(modules,'playwright'));
 const axe=path.join(modules,'axe-core','axe.min.js');
+const pdfAssets=process.env.BROWSER_PDF_ASSETS;
+if(!pdfAssets)throw Error('Configure real PDF.js test assets.');
 const root=path.resolve('public-dist'),out=path.resolve(process.env.BROWSER_TEST_OUTPUT);
 assert.match(fs.readFileSync(path.join(root,'robots.txt'),'utf8'),/Disallow: \//);
 fs.mkdirSync(out,{recursive:true});
@@ -13,6 +15,13 @@ const server=http.createServer((req,res)=>{
  try{
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405).end();return;}
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  // Dedicated test-only library route, excluded from the deployable package.
+  if(['/__test_pdf/pdf.min.mjs','/__test_pdf/pdf.worker.min.mjs'].includes(pathname)){
+   const file=path.join(pdfAssets,path.basename(pathname));
+   res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'});
+   if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);
+   return;
+  }
   const candidate=path.resolve(root,'.'+pathname);
   if(candidate!==root&&!candidate.startsWith(root+path.sep)){res.writeHead(403).end();return;}
   const file=[candidate,path.join(candidate,'index.html'),candidate+'.html'].find(p=>fs.existsSync(p)&&fs.statSync(p).isFile());
@@ -46,11 +55,11 @@ async function main(){
  async function fill(selector,value){await page.locator(selector).fill(String(value));}
  async function select(selector,value){await page.locator(selector).selectOption(String(value));}
  async function click(selector){await page.locator(selector).click();}
- async function audit(name){
+ async function audit(name,gate=true){
   await page.addScriptTag({path:axe});
   const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
   const findings=result.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}));
-  reports.push({name,findings});
+  reports.push({name,gate,findings});
   fs.writeFileSync(path.join(out,'accessibility.json'),JSON.stringify(reports,null,2));
   console.log(name+' accessibility violations: '+findings.length+' (reported for remediation; not WCAG certification)');
  }
@@ -211,6 +220,68 @@ async function main(){
   await click('#resetBtn');await text('#txnCount','0');assert.equal(await page.locator('#txnBody tr').count(),0);assert.equal(await page.locator('#metrics').textContent(),'');assert.equal(await page.locator('#flagsContainer').textContent(),'');assert.equal(await page.evaluate(()=>window.__fixtureExecuted),undefined);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'dropzone');
  });
+ // Generate a real, minimal PDF with accurate byte offsets and a standard font.
+ function makePdf(pages){
+  const objects=['<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  const kids=[];
+  for(const lines of pages){
+   const pageId=objects.length+1,streamId=pageId+1;kids.push(pageId+' 0 R');
+   const stream='BT /F1 12 Tf 50 740 Td '+lines.map((s,i)=>(i?'0 -20 Td ':'')+'('+s.replace(/([\\()])/g,'\\\\$1')+') Tj').join('\n')+' ET';
+   objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamId+' 0 R >>');
+   objects.push('<< /Length '+Buffer.byteLength(stream)+' >>\nstream\n'+stream+'\nendstream');
+  }
+  objects[1]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
+  let doc='%PDF-1.4\n',offsets=[0];
+  for(let i=0;i<objects.length;i++){offsets.push(Buffer.byteLength(doc));doc+=(i+1)+' 0 obj\n'+objects[i]+'\nendobj\n';}
+  const xref=Buffer.byteLength(doc);
+  doc+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+  return Buffer.from(doc);
+ }
+ await check('pdf-real-library',async()=>{
+  await start(390,844);
+  // Use byte-for-byte downloaded CDN assets over local origin. Only the two
+  // library URLs are rewritten in the test HTML, not the parser or the worker.
+  await page.route(origin+'/pdf-insight.html',r=>{
+   const source=fs.readFileSync(path.join(root,'pdf-insight.html'),'utf8').replaceAll('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/','/__test_pdf/');
+   return r.fulfill({contentType:'text/html',body:source});
+  });
+  await go('/pdf-insight.html');await click('[data-view=demo]');
+  const lines=['01/01 SALES 100.00 1000.00','01/02 DEPOSIT 50.00 1050.00','01/03 PAYMENT -20.00 1030.00'];
+  const input=page.locator('#fileInput');
+  await input.setInputFiles({name:'generated.pdf',mimeType:'application/pdf',buffer:makePdf([lines])});
+  await text('#txnCount','3');assert.match(await page.locator('#metrics').textContent(),/Balances tie out/);
+  assert.deepEqual(await page.locator('#txnBody .desc').allTextContents(),['SALES','DEPOSIT','PAYMENT']);
+  await page.screenshot({path:path.join(out,'pdf-real-mobile.png'),fullPage:true});
+  await audit('pdf-results-mobile',false);
+  await click('#resetBtn');
+  await input.setInputFiles({name:'generated-multi.pdf',mimeType:'application/pdf',buffer:makePdf([lines,['01/04 SALES 10.00 1040.00','01/05 SALES 20.00 1060.00']])});
+  await text('#txnCount','5');assert.match(await page.locator('#metrics').textContent(),/Balances tie out/);
+  await click('#resetBtn');
+  await input.setInputFiles({name:'blank-page.pdf',mimeType:'application/pdf',buffer:makePdf([lines,[]])});
+  await text('#errorBox','Unable to read this document completely. Use a supported text-based PDF or a clear single-page scan (max 50 pages / 20 MB).');
+  assert.equal(await page.locator('#txnBody tr').count(),0);
+  await input.setInputFiles({name:'too-many-pages.pdf',mimeType:'application/pdf',buffer:makePdf(Array.from({length:51},()=>lines))});
+  await text('#errorBox','Unable to read this document completely. Use a supported text-based PDF or a clear single-page scan (max 50 pages / 20 MB).');
+  assert.equal(await page.locator('#txnBody tr').count(),0);
+  console.log('Real PDF.js: single/multiple page extraction, missing text layer and 50-page limit verified.');
+ });
+ await check('ai-mobile-reset',async()=>{
+  await start(390,844);await mockSdk(false);
+  await go('/ai-assistant.html');assert.ok(await page.locator('.mobile-new-chat').isVisible());
+  assert.equal(await page.locator('.starter-card').first().evaluate(e=>e.tagName),'BUTTON');
+  await fill('#chatInput','Draft only');await click('.mobile-new-chat');assert.equal(await page.locator('#chatInput').inputValue(),'');
+  await page.screenshot({path:path.join(out,'ai-mobile.png'),fullPage:true});
+  await audit('ai-mobile',false);
+ });
+ await check('public-mobile-accessibility-baseline',async()=>{
+  for(const slug of ['tools','tax-services','pdf-to-qbo-converter','login','signup','forgot-password']){
+   await start(390,844);
+   if(['login','signup','forgot-password'].includes(slug))await mockSdk(false);
+   await go('/'+slug+'.html');
+   await page.screenshot({path:path.join(out,slug+'-mobile.png'),fullPage:true});
+   await audit(slug+'-mobile',false);
+  }
+ });
  await check('depreciation',async()=>{
   await start(1440,900);await go('/depreciation.html');
   await fill('#costBasis',10000);await text('#r_yr1','$2,000');
@@ -267,6 +338,6 @@ async function main(){
   await browser.close();
  }
  assert.ok(checks.every(c=>c.status==='passed')&&errors.length===0,'Browser acceptance failed; inspect checks.json.');
- assert.ok(reports.every(r=>r.findings.every(f=>!['serious','critical'].includes(f.impact))),'Serious accessibility findings; inspect accessibility.json.');
+ assert.ok(reports.filter(r=>r.gate!==false).every(r=>r.findings.every(f=>!['serious','critical'].includes(f.impact))),'Serious accessibility findings; inspect accessibility.json.');
 }
 main().catch(err=>{console.error(err.message);process.exitCode=1;}).finally(()=>server.close());

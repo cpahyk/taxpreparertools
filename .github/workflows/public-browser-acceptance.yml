@@ -23,10 +23,18 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/public-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1 axe-core@4.10.3
           "$RUNNER_TEMP/public-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fetch exact PDF.js production library for local fixture tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/public-pdf"
+          for asset in pdf.min.mjs pdf.worker.min.mjs; do
+            curl --fail --silent --show-error --retry 3 --max-time 90 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/$asset" -o "$RUNNER_TEMP/public-pdf/$asset"
+          done
+          sha256sum "$RUNNER_TEMP/public-pdf/"*.mjs
       - name: Exercise public site locally in Chromium
         env:
           BROWSER_TEST_NODE_MODULES: ${{ runner.temp }}/public-browser/node_modules
           BROWSER_TEST_OUTPUT: ${{ runner.temp }}/public-browser-results
+          BROWSER_PDF_ASSETS: ${{ runner.temp }}/public-pdf
         run: node scripts/check-public-browser.cjs
       - name: Upload screenshots and accessibility findings
         if: always()

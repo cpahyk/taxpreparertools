@@ -175,7 +175,7 @@
   .txn-table td{padding:8px 10px;border-bottom:1px solid var(--rule);font-family:var(--mono);}
   .txn-table td.desc{font-family:var(--sans);}
   .txn-table tr.dup{background:#FBEFEF;}
-  .txn-scroll{max-height:380px;overflow-y:auto;border:1px solid var(--rule);border-radius:4px;}
+  .txn-scroll{max-height:380px;overflow:auto;border:1px solid var(--rule);border-radius:4px;}
 
   .disclaimer{margin-top:28px;font-size:13px;color:var(--ink-soft);border-left:2px solid var(--rule);padding-left:14px;}
   .reset-btn{margin-top:28px;background:none;border:1px solid var(--rule);padding:10px 18px;border-radius:3px;font-family:var(--sans);font-size:14px;cursor:pointer;}
@@ -187,7 +187,9 @@
     .steps{grid-template-columns:1fr;}
     .ledger-row{grid-template-columns:80px 1fr;}
     .check-row{grid-template-columns:1fr;gap:6px;}
-    .nav{padding:16px 20px;}
+    .nav{padding:12px 16px;flex-wrap:wrap;gap:10px;}
+    .nav-links{flex-wrap:wrap;gap:10px;}
+    .txn-table{min-width:480px;}
     section{padding:0 20px;}
     .hero{padding:56px 20px 40px;}
     .cta-inner{flex-direction:column;align-items:flex-start;}
@@ -211,24 +213,15 @@
 <div class="view active" id="view-home" role="main" aria-label="PDF Insights overview">
 
   <section class="hero">
-    <h1>Every statement, read in seconds.</h1>
+    <h1>Review bank statement transactions.</h1>
     <p>Upload a bank statement as a PDF or a photo of one. PDF Insights  pulls out the transactions, checks the balances against each other, and tells you what doesn't add up — before you underwrite it.</p>
-    <button class="btn-primary" onclick="showView('demo')">Try it on a real statement</button>
+    <button class="btn-primary" onclick="showView('demo')">Try a sample statement</button>
     <button class="btn-ghost" onclick="document.getElementById('checks-anchor').scrollIntoView({behavior:'smooth'})">See what it checks</button>
 
     <div class="ledger">
-      <div class="ledger-row">
-        <div class="num">95%</div>
-        <div class="desc">fewer files carrying bad debt after teams moved statement review off spreadsheets and onto automatic checks.</div>
-      </div>
-      <div class="ledger-row">
-        <div class="num">90%</div>
-        <div class="desc">less duplicate work — the same statement no longer gets re-keyed by underwriting and then again by risk.</div>
-      </div>
-      <div class="ledger-row">
-        <div class="num">3×</div>
-        <div class="desc">more files moved to approval in the same week, with fewer transcription errors slowing the file down.</div>
-      </div>
+      <div class="ledger-row"><div class="num">01</div><div class="desc">Extract transaction-shaped rows from supported statements.</div></div>
+      <div class="ledger-row"><div class="num">02</div><div class="desc">Check running-balance arithmetic where sufficient data is available.</div></div>
+      <div class="ledger-row"><div class="num">03</div><div class="desc">Review repeated entries and estimated deposits; verify the original statement independently.</div></div>
     </div>
   </section>
 
@@ -269,11 +262,11 @@
     </div>
     <div class="check-row">
       <div class="tag">BALANCE HEALTH</div>
-      <div class="body"><h4>Negative and low-balance days</h4><p>Every day the account sat below zero, or below a thin cushion, is counted — a better read on cash-flow stress than a single point-in-time balance.</p></div>
+      <div class="body"><h4>Negative and low-balance days</h4><p>Dates with extracted negative or low running balances are counted. Days without extracted balance data are not measured.</p></div>
     </div>
     <div class="check-row">
       <div class="tag">DUPLICATE DETECTION</div>
-      <div class="body"><h4>Repeated line items</h4><p>The same date, description, and amount showing up more than once is a common sign of an edited or spliced document, and gets called out by line.</p></div>
+      <div class="body"><h4>Repeated line items</h4><p>Repeated dates, descriptions and amounts are flagged for manual review; legitimate transactions can repeat and are not evidence of fraud.</p></div>
     </div>
   </section>
 
@@ -309,8 +302,8 @@
       <div class="score-panel">
         <div class="score-circle" id="scoreCircle">—</div>
         <div class="score-meta">
-          <h3 id="scoreLabel">Creditworthiness score</h3>
-          <p id="scoreSub">Based on reconciliation, balance health, and revenue quality.</p>
+          <h3 id="scoreLabel">Statement check score</h3>
+          <p id="scoreSub">Heuristic based on extracted balance checks and repeated rows; not a credit rating.</p>
         </div>
       </div>
 
@@ -320,7 +313,7 @@
 
       <div class="txn-wrap">
         <h4>Extracted transactions (<span id="txnCount">0</span>)</h4>
-        <div class="txn-scroll">
+        <div class="txn-scroll" tabindex="0" role="region" aria-label="Extracted transaction table">
           <table class="txn-table">
             <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Balance</th></tr></thead>
             <tbody id="txnBody"></tbody>
@@ -399,7 +392,7 @@ function clearDocumentResults(){
   document.getElementById('txnCount').textContent='0';
   const circle=document.getElementById('scoreCircle');
   circle.textContent='—';circle.style.removeProperty('background');
-  document.getElementById('scoreSub').textContent='Based on reconciliation, balance health, and revenue quality.';
+  document.getElementById('scoreSub').textContent='Heuristic based on extracted balance checks and repeated rows; not a credit rating.';
 }
 document.getElementById('resetBtn').addEventListener('click', ()=>{
   clearDocumentResults();
