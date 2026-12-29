@@ -7,6 +7,8 @@ const {chromium}=require(path.join(modules,'playwright'));
 const axe=path.join(modules,'axe-core','axe.min.js');
 const pdfAssets=process.env.BROWSER_PDF_ASSETS;
 if(!pdfAssets)throw Error('Configure real PDF.js test assets.');
+const ocrAssets=process.env.BROWSER_OCR_ASSETS;
+if(!ocrAssets)throw Error('Configure real OCR test assets.');
 const root=path.resolve('public-dist'),out=path.resolve(process.env.BROWSER_TEST_OUTPUT);
 assert.match(fs.readFileSync(path.join(root,'robots.txt'),'utf8'),/Disallow: \//);
 fs.mkdirSync(out,{recursive:true});
@@ -19,6 +21,16 @@ const server=http.createServer((req,res)=>{
   if(['/__test_pdf/pdf.min.mjs','/__test_pdf/pdf.worker.min.mjs'].includes(pathname)){
    const file=path.join(pdfAssets,path.basename(pathname));
    res.writeHead(200,{'Content-Type':'application/javascript; charset=utf-8','Cache-Control':'no-store'});
+   if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);
+   return;
+  }
+  // Test-only assets; never copied to public-dist.
+  const ocrNames=['tesseract.min.js','worker.min.js','tesseract-core.wasm.js','tesseract-core-simd.wasm.js','tesseract-core.wasm','tesseract-core-simd.wasm','eng.traineddata.gz'];
+  if(pathname.startsWith('/__test_ocr/')&&ocrNames.includes(pathname.slice('/__test_ocr/'.length))){
+   const file=path.join(ocrAssets,path.basename(pathname));
+   if(!fs.existsSync(file)){res.writeHead(404).end();return;}
+   const type=pathname.endsWith('.js')?'application/javascript; charset=utf-8':pathname.endsWith('.wasm')?'application/wasm':'application/octet-stream';
+   res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});
    if(req.method==='HEAD')res.end();else fs.createReadStream(file).pipe(res);
    return;
   }
@@ -264,6 +276,60 @@ async function main(){
   await text('#errorBox','Unable to read this document completely. Use a supported text-based PDF or a clear single-page scan (max 50 pages / 20 MB).');
   assert.equal(await page.locator('#txnBody tr').count(),0);
   console.log('Real PDF.js: single/multiple page extraction, missing text layer and 50-page limit verified.');
+ });
+ // Image-only PDF containing a compressed grayscale raster (no text layer).
+ function makeScannedPdf(width,height,gray){
+  const zlib=require('node:zlib'), compressed=zlib.deflateSync(gray);
+  const draw='q 600 0 0 '+(600*height/width)+' 6 550 cm /Im0 Do Q';
+  const parts=[
+   Buffer.from('<< /Type /Catalog /Pages 2 0 R >>'),
+   Buffer.from('<< /Type /Pages /Count 1 /Kids [3 0 R] >>'),
+   Buffer.from('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'),
+   Buffer.concat([Buffer.from('<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length '+compressed.length+' >>\nstream\n'),compressed,Buffer.from('\nendstream')]),
+   Buffer.from('<< /Length '+Buffer.byteLength(draw)+' >>\nstream\n'+draw+'\nendstream')
+  ];
+  const chunks=[Buffer.from('%PDF-1.4\n')], offsets=[0];let length=chunks[0].length;
+  for(let i=0;i<parts.length;i++){
+   offsets.push(length);
+   const obj=Buffer.concat([Buffer.from((i+1)+' 0 obj\n'),parts[i],Buffer.from('\nendobj\n')]);chunks.push(obj);length+=obj.length;
+  }
+  chunks.push(Buffer.from('xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+length+'\n%%EOF\n'));
+  return Buffer.concat(chunks);
+ }
+ await check('ocr-real-library',async()=>{
+  await start(390,844);
+  await page.route(origin+'/pdf-insight.html',r=>{
+   const source=fs.readFileSync(path.join(root,'pdf-insight.html'),'utf8')
+    .replaceAll('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/','/__test_pdf/')
+    .replace('https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js','/__test_ocr/tesseract.min.js')
+    .replace('https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.1/dist/worker.min.js','/__test_ocr/worker.min.js')
+    .replace('https://cdn.jsdelivr.net/npm/tesseract.js-core@v4.0.4','/__test_ocr')
+    .replace('https://tessdata.projectnaptha.com/4.0.0','/__test_ocr');
+   return r.fulfill({contentType:'text/html',body:source});
+  });
+  await go('/pdf-insight.html');await click('[data-view=demo]');
+  const raster=await page.evaluate(()=>{
+   const c=document.createElement('canvas');c.width=1320;c.height=320;const g=c.getContext('2d');
+   g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+   g.fillStyle='#000';g.font='40px monospace';g.textBaseline='top';
+   ['01/01 SALES 100.00 1000.00','01/02 DEPOSIT 50.00 1050.00','01/03 SALES 20.00 1070.00'].forEach((s,i)=>g.fillText(s,40,40+i*72));
+   const rgba=g.getImageData(0,0,c.width,c.height).data,gray=new Uint8Array(c.width*c.height);
+   for(let i=0;i<gray.length;i++)gray[i]=rgba[i*4];
+   // Encode grayscale in chunks to avoid large spread calls.
+   let binary='';for(let i=0;i<gray.length;i+=8192)binary+=String.fromCharCode(...gray.subarray(i,i+8192));
+   return {png:c.toDataURL('image/png').split(',')[1],gray:btoa(binary),width:c.width,height:c.height};
+  });
+  async function verifyOCR(name,buffer,mimeType){
+   await page.locator('#fileInput').setInputFiles({name,buffer,mimeType});
+   await page.waitForFunction(()=>document.querySelector('#txnCount').textContent==='3'||getComputedStyle(document.querySelector('#errorBox')).display!=='none',null,{timeout:90000});
+   assert.equal(await page.locator('#txnCount').textContent(),'3',await page.locator('#errorBox').textContent());
+   assert.match(await page.locator('#metrics').textContent(),/Balances tie out/);
+   assert.deepEqual(await page.locator('#txnBody .desc').allTextContents(),['SALES','DEPOSIT','SALES']);
+   await click('#resetBtn');
+  }
+  await verifyOCR('generated-scan.png',Buffer.from(raster.png,'base64'),'image/png');
+  await verifyOCR('generated-scan.pdf',makeScannedPdf(raster.width,raster.height,Buffer.from(raster.gray,'base64')),'application/pdf');
+  console.log('Real Tesseract.js: synthetic PNG and image-only PDF OCR and balances verified.');
  });
  await check('ai-mobile-reset',async()=>{
   await start(390,844);await mockSdk(false);

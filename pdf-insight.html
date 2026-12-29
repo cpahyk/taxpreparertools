@@ -519,7 +519,11 @@ async function renderFirstPdfPageToImage(file){
 }
 
 async function extractLinesFromImageOCR(imageSourceOrFile){
-  const { data } = await Tesseract.recognize(imageSourceOrFile, 'eng');
+  const { data } = await Tesseract.recognize(imageSourceOrFile, 'eng', {
+    workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.1/dist/worker.min.js',
+    corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@v4.0.4',
+    langPath:'https://tessdata.projectnaptha.com/4.0.0'
+  });
   return data.text.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
 }
 

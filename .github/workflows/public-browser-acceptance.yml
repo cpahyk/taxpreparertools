@@ -31,11 +31,23 @@ jobs:
           done
           cd "$RUNNER_TEMP/public-pdf"
           printf '%s\n' '3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440  pdf.min.mjs' '1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa  pdf.worker.min.mjs' | sha256sum --check --strict
+      - name: Fetch versioned OCR assets for isolated scanned-document tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/public-ocr"
+          cd "$RUNNER_TEMP/public-ocr"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js' -o tesseract.min.js
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 'https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.1/dist/worker.min.js' -o worker.min.js
+          for asset in tesseract-core.wasm.js tesseract-core-simd.wasm.js tesseract-core.wasm tesseract-core-simd.wasm; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 "https://cdn.jsdelivr.net/npm/tesseract.js-core@v4.0.4/$asset" -o "$asset"
+          done
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 120 'https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz' -o eng.traineddata.gz
+          sha256sum ./*
       - name: Exercise public site locally in Chromium
         env:
           BROWSER_TEST_NODE_MODULES: ${{ runner.temp }}/public-browser/node_modules
           BROWSER_TEST_OUTPUT: ${{ runner.temp }}/public-browser-results
           BROWSER_PDF_ASSETS: ${{ runner.temp }}/public-pdf
+          BROWSER_OCR_ASSETS: ${{ runner.temp }}/public-ocr
         run: node scripts/check-public-browser.cjs
       - name: Upload screenshots and accessibility findings
         if: always()
