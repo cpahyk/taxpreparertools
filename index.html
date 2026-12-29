@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
 <style>
+  #toolsGrid [hidden],.deadline-item[hidden]{display:none!important;}
   :root {
     --navy: #0a1628;
     --navy-mid: #122040;
@@ -1191,7 +1192,7 @@
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://www.taxpreparertools.com/tools?q={search_term_string}"
+          "urlTemplate": "https://www.taxpreparertools.com/tools?search={search_term_string}"
         },
         "query-input": "required name=search_term_string"
       }
@@ -1377,22 +1378,233 @@
 <section class="tools-section" id="tools">
   <div class="section-header">
     <div class="section-tag">The Toolkit</div>
-    <h2>54 Tax Tools, All in One Place</h2>
-    <p class="section-sub">31 live tools plus an expanding roadmap of professional tax utilities — current-year planning, prior-year review, and reference resources in one place.</p>
+    <h2>30 Available Tax Tools</h2>
+    <p class="section-sub">Explore available calculators and reference tools. Visit the full directory for upcoming tools and advanced search.</p>
   </div>
 
+  <form action="/tools" method="get" style="display:flex;gap:8px;max-width:520px;margin:0 auto 20px;flex-wrap:wrap;"><input type="search" name="search" aria-label="Search all tax tools" placeholder="Search tax tools…" maxlength="120" style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;"><button type="submit" class="btn-primary">Search directory</button></form>
   <div class="tools-filter">
-    <button class="filter-btn active" onclick="filterTools('all', this)">All Tools</button>
-    <button class="filter-btn" onclick="filterTools('pro', this)">CPA / EA Pro</button>
-    <button class="filter-btn" onclick="filterTools('calc', this)">Calculators</button>
-    <button class="filter-btn" onclick="filterTools('individual', this)">Individual</button>
-    <button class="filter-btn" onclick="filterTools('business', this)">Business</button>
-    <button class="filter-btn" onclick="filterTools('deadline', this)">Deadlines</button>
-    <button class="filter-btn" onclick="filterTools('ref', this)">Reference</button>
+    <button class="filter-btn active" type="button" aria-pressed="true" onclick="filterTools('all', this)">All Tools</button>
+    <button class="filter-btn" type="button" aria-pressed="false" onclick="filterTools('pro', this)">CPA / EA Pro</button>
+    <button class="filter-btn" type="button" aria-pressed="false" onclick="filterTools('calc', this)">Calculators</button>
+    <button class="filter-btn" type="button" aria-pressed="false" onclick="filterTools('individual', this)">Individual</button>
+    <button class="filter-btn" type="button" aria-pressed="false" onclick="filterTools('business', this)">Business</button>
+    <button class="filter-btn" type="button" aria-pressed="false" onclick="filterTools('deadline', this)">Deadlines</button>
+    <button class="filter-btn" type="button" aria-pressed="false" onclick="filterTools('ref', this)">Reference</button>
   </div>
 
+  <p id="toolFilterStatus" role="status" aria-live="polite" style="text-align:center;margin-bottom:12px;">30 available tools</p>
   <div class="tools-grid" id="toolsGrid">
-    <!-- Cards injected by JS -->
+    <a href="federal-tax-estimator.html" class="tool-card" data-tool-id="1" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🧮</span>
+      <div class="tool-name">Federal Income Tax Estimator</div>
+      <div class="tool-desc">Estimate 2025 or 2026 federal taxes across all filing statuses with full bracket breakdown and effective rate.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="se-tax-calculator.html" class="tool-card" data-tool-id="2" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">💼</span>
+      <div class="tool-name">Self-Employment Tax Calculator</div>
+      <div class="tool-desc">Calculate 2025–2026 Schedule SE tax, Social Security and Medicare components, Additional Medicare Tax, and the deductible employer-equivalent portion.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="quarterly-payments.html" class="tool-card" data-tool-id="3" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">📆</span>
+      <div class="tool-name">Quarterly Estimated Payment Calc</div>
+      <div class="tool-desc">Determine safe-harbor amounts and generate a full quarterly payment schedule for the year.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="home-office.html" class="tool-card" data-tool-id="4" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🏠</span>
+      <div class="tool-name">Home Office Deduction Calculator</div>
+      <div class="tool-desc">Calculate home office deduction using both simplified and regular methods — pick the better outcome.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="mileage.html" class="tool-card" data-tool-id="5" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🚗</span>
+      <div class="tool-name">Mileage Deduction Calculator</div>
+      <div class="tool-desc">Standard mileage calculator for 2025 and both 2026 IRS rate periods, including the July 1 mid-year increase.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="depreciation.html" class="tool-card" data-tool-id="6" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">📉</span>
+      <div class="tool-name">Depreciation Calculator (MACRS)</div>
+      <div class="tool-desc">Full MACRS depreciation schedules, Section 179 election, and bonus depreciation for any asset class.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="ctc-estimator.html" class="tool-card" data-tool-id="7" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">👨‍👩‍👧</span>
+      <div class="tool-name">Child Tax Credit Estimator</div>
+      <div class="tool-desc">Calculate CTC and Additional Child Tax Credit based on qualifying children and income phase-outs.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="eitc-calculator.html" class="tool-card" data-tool-id="52" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">💵</span>
+      <div class="tool-name">Earned Income Tax Credit (EITC) Calculator</div>
+      <div class="tool-desc">Estimate the 2026 EITC by filing status, qualifying children, earned income, and AGI, including the $12,200 investment-income limit.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="no-tax-on-tips-calculator.html" class="tool-card" data-tool-id="53" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🧾</span>
+      <div class="tool-name">No Tax on Tips Deduction Calculator</div>
+      <div class="tool-desc">Estimate the OBBBA qualified-tips deduction (up to $25,000) for 2025-2028 by filing status and modified AGI, with the phase-out.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="no-tax-on-overtime-calculator.html" class="tool-card" data-tool-id="54" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">⏱️</span>
+      <div class="tool-name">No Tax on Overtime Deduction Calculator</div>
+      <div class="tool-desc">Estimate the OBBBA qualified-overtime deduction ($12,500 single / $25,000 joint) for 2025-2028, with the one-third method and MAGI phase-out.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="car-loan-interest-calculator.html" class="tool-card" data-tool-id="55" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🚗</span>
+      <div class="tool-name">Car Loan Interest Deduction Calculator</div>
+      <div class="tool-desc">Estimate the OBBBA new car loan interest deduction (up to $10,000) for 2025-2028, with the eligibility rules and MAGI phase-out.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="education-credits.html" class="tool-card" data-tool-id="8" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🎓</span>
+      <div class="tool-name">Education Tax Credits Calc</div>
+      <div class="tool-desc">Compare American Opportunity Credit vs Lifetime Learning Credit and find the maximum benefit.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="state-tax-rates.html" class="tool-card" data-tool-id="9" data-tool-category="ref">
+      <div class="tool-tag tag-ref">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🗺️</span>
+      <div class="tool-name">State Tax Rate Lookup</div>
+      <div class="tool-desc">Quick reference for income, sales, and property tax rates across all 50 states plus DC.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="capital-gains.html" class="tool-card" data-tool-id="10" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">💰</span>
+      <div class="tool-name">Capital Gains Tax Calculator</div>
+      <div class="tool-desc">Short-term and long-term capital gains tax rates with NIIT overlay for high-income taxpayers.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="amt-calculator.html" class="tool-card" data-tool-id="12" data-tool-category="calc">
+      <div class="tool-tag tag-calc">Calculator</div>
+      <span class="tool-icon" aria-hidden="true">🔢</span>
+      <div class="tool-name">AMT Calculator</div>
+      <div class="tool-desc">Determine Alternative Minimum Tax exposure and AMT credit carryforward for Form 6251.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="penalty-calculator.html" class="tool-card" data-tool-id="13" data-tool-category="pro">
+      <div class="tool-tag tag-pro">CPA / EA Pro</div>
+      <span class="tool-icon" aria-hidden="true">⚠️</span>
+      <div class="tool-name">IRS Penalty Calculator</div>
+      <div class="tool-desc">Failure-to-file, failure-to-pay, and underpayment penalty computations with daily interest accrual.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="amended-return-checklist.html" class="tool-card" data-tool-id="19" data-tool-category="pro">
+      <div class="tool-tag tag-pro">CPA / EA Pro</div>
+      <span class="tool-icon" aria-hidden="true">🔄</span>
+      <div class="tool-name">Amended Return Checklist</div>
+      <div class="tool-desc">Step-by-step 1040-X preparation checklist with common triggers and timing guidance.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="itemized-vs-standard.html" class="tool-card" data-tool-id="24" data-tool-category="individual">
+      <div class="tool-tag tag-individual">Individual</div>
+      <span class="tool-icon" aria-hidden="true">🔖</span>
+      <div class="tool-name">Itemized vs Standard Deduction</div>
+      <div class="tool-desc">Input your deductions and instantly see whether itemizing or taking the standard deduction saves more.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="refund-tracker.html" class="tool-card" data-tool-id="26" data-tool-category="individual">
+      <div class="tool-tag tag-individual">Individual</div>
+      <span class="tool-icon" aria-hidden="true">📬</span>
+      <div class="tool-name">Refund Tracker &amp; Timeline</div>
+      <div class="tool-desc">Step-by-step guide to checking your refund status and understanding IRS processing timelines.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="deadlines.html" class="tool-card" data-tool-id="39" data-tool-category="deadline">
+      <div class="tool-tag tag-deadline">Deadlines</div>
+      <span class="tool-icon" aria-hidden="true">📅</span>
+      <div class="tool-name">2025–26 Tax Deadline Calendar</div>
+      <div class="tool-desc">Complete filing calendar with all individual, business, payroll, and estimated payment due dates.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="extension-toolkit.html" class="tool-card" data-tool-id="41" data-tool-category="deadline">
+      <div class="tool-tag tag-deadline">Deadlines</div>
+      <span class="tool-icon" aria-hidden="true">🕐</span>
+      <div class="tool-name">Extension Toolkit</div>
+      <div class="tool-desc">File Form 4868 or 7004 correctly — includes payment due with extension calculator and confirmation checklist.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="irs-notice-decoder.html" class="tool-card" data-tool-id="43" data-tool-category="ref">
+      <div class="tool-tag tag-ref">Reference</div>
+      <span class="tool-icon" aria-hidden="true">📋</span>
+      <div class="tool-name">IRS Notice Decoder</div>
+      <div class="tool-desc">Paste any IRS notice number (CP2000, CP14, CP504, LT11, Letter 226-J…) and get a plain-English explanation, response deadline, and downloadable response template.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="property-tax-search.html" class="tool-card" data-tool-id="44" data-tool-category="individual">
+      <div class="tool-tag tag-individual">Individual</div>
+      <span class="tool-icon" aria-hidden="true">🏠</span>
+      <div class="tool-name">Property Tax Search</div>
+      <div class="tool-desc">Free property tax record lookup for all 50 US states and 300+ counties. Direct deep-links to official assessor portals — search by address, parcel/PIN, or owner name.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="irs-transcript-decoder.html" class="tool-card" data-tool-id="45" data-tool-category="ref">
+      <div class="tool-tag tag-ref">Reference</div>
+      <span class="tool-icon" aria-hidden="true">📊</span>
+      <div class="tool-name">IRS Transcript Code Decoder</div>
+      <div class="tool-desc">Decode any IRS account transcript transaction code (TC 150, 290, 570, 766, 846, 922, 971…) in plain English with action steps. Essential reference for tax preparers reading IRS account transcripts.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="irs-efile-reject-decoder.html" class="tool-card" data-tool-id="46" data-tool-category="ref">
+      <div class="tool-tag tag-ref">Reference</div>
+      <span class="tool-icon" aria-hidden="true">⚠️</span>
+      <div class="tool-name">IRS E-File Reject Code Lookup</div>
+      <div class="tool-desc">Decode IRS e-file rejection codes (R0000-504, IND-031, IND-181, FW2-502, F8962-006…) with cause and step-by-step fix instructions. Built for the moment a tax software returns a cryptic reject and you need to re-file fast.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="reasonable-compensation-calculator.html" class="tool-card" data-tool-id="47" data-tool-category="pro">
+      <div class="tool-tag tag-pro">CPA / EA Pro</div>
+      <span class="tool-icon" aria-hidden="true">💼</span>
+      <div class="tool-name">Reasonable Compensation Calculator (S-Corp)</div>
+      <div class="tool-desc">Free calculator for determining reasonable compensation for S-Corp shareholder-employees. BLS-based wage benchmarks across 40+ occupations with geographic, experience, hours, and specialty adjustments. Includes IRS audit risk gauge based on Watson v. US framework. Saves $300-500/yr vs RCReports.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="s-corp-audit-exposure-calculator.html" class="tool-card" data-tool-id="48" data-tool-category="pro">
+      <div class="tool-tag tag-pro">CPA / EA Pro</div>
+      <span class="tool-icon" aria-hidden="true">⚠️</span>
+      <div class="tool-name">S-Corp Audit Exposure Calculator</div>
+      <div class="tool-desc">Calculate IRS audit exposure if S-Corp distributions get reclassified as wages. Multi-year FICA/Medicare tax + FTF/FTP/§6662 penalties + compound interest at federal short-term + 3%. Companion to the Reasonable Compensation Calculator.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="self-employed-retirement-calculator.html" class="tool-card" data-tool-id="49" data-tool-category="pro">
+      <div class="tool-tag tag-pro">CPA / EA Pro</div>
+      <span class="tool-icon" aria-hidden="true">🌱</span>
+      <div class="tool-name">Self-Employed Retirement Plan Calculator</div>
+      <div class="tool-desc">Free 2025 retirement plan comparison for sole proprietors, S-Corp owner-employees, and partnership members. Side-by-side comparison of SEP-IRA, Solo 401(k), SIMPLE IRA, Traditional and Roth IRA with max contributions and tax savings at your marginal rate.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="qbi-deduction-calculator.html" class="tool-card" data-tool-id="50" data-tool-category="pro">
+      <div class="tool-tag tag-pro">CPA / EA Pro</div>
+      <span class="tool-icon" aria-hidden="true">📊</span>
+      <div class="tool-name">QBI Deduction Calculator (§199A)</div>
+      <div class="tool-desc">Free Section 199A QBI deduction calculator for 2025 and 2026 tax years. Handles below-threshold simple calc, phase-in range with SSTB rules, and above-phase-out wages/UBIA test. Updated for the One Big Beautiful Bill Act (OBBBA): permanent §199A, expanded phase-in ranges, and $400 minimum deduction effective 2026.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
+    <a href="acronyms.html" class="tool-card" data-tool-id="51" data-tool-category="ref">
+      <div class="tool-tag tag-ref">Reference</div>
+      <span class="tool-icon" aria-hidden="true">🔤</span>
+      <div class="tool-name">Tax Acronym Decoder</div>
+      <div class="tool-desc">Searchable glossary of 136 US tax acronyms — AGI, MAGI, QBI, SSTB, AOTC, EITC, RMD, FBAR, TFRP, OBBBA and more. Definitions, context, and form references for every term a tax preparer encounters.</div>
+      <span class="tool-link">Open Tool →</span>
+    </a>
   </div>
 </section>
 
@@ -1402,13 +1614,13 @@
     <div>
       <div class="featured-label">⭐ Featured Tool</div>
       <h2 class="featured-title">Federal Income Tax<br>Estimator 2026</h2>
-      <p class="featured-desc">Quickly estimate your federal tax liability using the latest 2026 tax brackets. Perfect for planning, paycheck adjustments, or client consultations.</p>
+      <p class="featured-desc">Quickly estimate ordinary federal income tax for 2025 or 2026. Assumes the basic standard deduction is available. Excludes credits, payroll and SE tax, preferential capital gains rates, AMT and state taxes.</p>
       <ul class="feature-list">
         <li>Updated 2026 tax brackets (all filing statuses)</li>
         <li>Standard deduction auto-applied</li>
         <li>Effective vs. marginal rate breakdown</li>
-        <li>Self-employment tax included</li>
-        <li>Quarterly estimated payment calculator</li>
+        <li>Ordinary federal income tax only</li>
+        <li>For payroll, SE tax or estimated payments, use the <a href="federal-tax-estimator.html">full estimator</a>.</li>
       </ul>
     </div>
     <div class="calc-widget">
@@ -1430,15 +1642,17 @@
         </select>
       </div>
       <div class="calc-field">
-        <label>Gross Income ($)</label>
-        <input type="number" id="grossIncome" placeholder="e.g. 85000"  aria-label="Gross Income ($)"/>
+        <label for="grossIncome">Ordinary gross income ($)</label>
+        <input type="number" id="grossIncome" min="0" max="1000000000" step="0.01" placeholder="e.g. 85000"  aria-label="Gross Income ($)"/>
       </div>
       <div class="calc-field">
-        <label>Additional Deductions ($)</label>
-        <input type="number" id="extraDeductions" placeholder="e.g. 5000"  aria-label="Additional Deductions ($)"/>
+        <label for="extraDeductions">Eligible income adjustments ($)</label>
+        <input type="number" id="extraDeductions" min="0" max="1000000000" step="0.01" placeholder="e.g. 5000"  aria-label="Eligible income adjustments ($)"/>
       </div>
-      <button class="calc-btn" onclick="calculateTax()">Calculate Tax →</button>
-      <div class="calc-result" id="calcResult">
+      <p style="font-size:.8rem;">Enter only eligible adjustments to income; do not enter itemized deductions here. Not suitable if you must itemize or are a dependent.</p>
+      <button class="calc-btn" type="button" onclick="calculateTax()">Calculate Tax →</button>
+      <p id="calcError" role="status" aria-live="polite"></p>
+      <div class="calc-result" id="calcResult" aria-live="polite">
         <div class="calc-result-row"><span>Standard Deduction</span><span id="stdDed">—</span></div>
         <div class="calc-result-row"><span>Taxable Income</span><span id="taxableInc">—</span></div>
         <div class="calc-result-row"><span>Marginal Rate</span><span id="margRate">—</span></div>
@@ -1458,16 +1672,17 @@
       <h2>Next Key Tax Deadlines</h2>
       <p class="section-sub">A short list of the next major federal dates from the current filing calendar.</p>
     </div>
+    <p id="deadlineStatus" role="status">General federal deadlines; special extensions may apply.</p>
     <div class="deadline-list">
-      <div class="deadline-item">
+      <div class="deadline-item" data-deadline="2026-10-15">
         <div class="deadline-date">Oct 15, 2026</div>
         <div>
           <div class="deadline-name">Extended Individual Return Deadline</div>
           <div class="deadline-who">Form 1040 filers who requested a valid extension; tax was still due by the April deadline.</div>
         </div>
-        <span class="deadline-badge upcoming">Next</span>
+        <span class="deadline-badge">Oct 2026</span>
       </div>
-      <div class="deadline-item">
+      <div class="deadline-item" data-deadline="2027-01-15">
         <div class="deadline-date">Jan 15, 2027</div>
         <div>
           <div class="deadline-name">Q4 2026 Estimated Tax Payment</div>
@@ -1475,7 +1690,7 @@
         </div>
         <span class="deadline-badge later">2027</span>
       </div>
-      <div class="deadline-item">
+      <div class="deadline-item" data-deadline="2027-04-15">
         <div class="deadline-date">Apr 15, 2027</div>
         <div>
           <div class="deadline-name">2026 Individual Return &amp; Q1 2027 Estimated Tax</div>
@@ -1583,10 +1798,10 @@
   <div class="cta-inner">
     <div class="section-tag">Get Started Today</div>
     <h2>Stay Ahead of Tax Season</h2>
-    <p class="section-sub">Get deadline reminders, new tool alerts, and tax law updates delivered to your inbox.</p>
+    <p class="section-sub">Explore tax resources and get in touch for professional tax preparation or CPA software support.</p>
     <div class="input-group">
       <input type="email" placeholder="your@email.com"  aria-label="Email address"/>
-      <a href="signup.html" class="btn-primary">Subscribe</a>
+      <a href="signup.html" class="btn-primary">Create an account</a>
     </div>
   </div>
 </section>
@@ -1612,84 +1827,36 @@
 </footer>
 
 <script>
-const tools = [
-  { name: "Federal Tax Estimator", icon: "🧮", cat: "calc", tag: "tag-calc", label: "Calculator", desc: "Estimate 2025 or 2026 federal income tax across all filing statuses with bracket breakdown.", url: "federal-tax-estimator.html" },
-  { name: "Self-Employment Tax Calc", icon: "💼", cat: "calc", tag: "tag-calc", label: "Calculator", desc: "Calculate SE tax (Social Security + Medicare) and the deductible portion on Schedule SE.", url: "se-tax-calculator.html" },
-  { name: "Quarterly Estimated Payments", icon: "📆", cat: "calc", tag: "tag-calc", label: "Calculator", desc: "Determine safe-harbor amounts and compute quarterly payment schedules automatically.", url: "quarterly-payments.html" },
-  { name: "W-4 Withholding Optimizer", icon: "📝", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Help employees complete Form W-4 to withhold the right amount from each paycheck.", url: "/tools/w4-optimizer", coming_soon: true },
-  { name: "Mileage Log & Tracker", icon: "🚗", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Track business miles and calculate deductions using current IRS standard mileage rates.", url: "mileage.html" },
-  { name: "Depreciation Calculator", icon: "📉", cat: "business", tag: "tag-business", label: "Business", desc: "MACRS depreciation schedules, Section 179 election, and bonus depreciation for 2025.", url: "depreciation.html" },
-  { name: "S-Corp Payroll Optimizer", icon: "🏢", cat: "business", tag: "tag-business", label: "Business", desc: "Determine reasonable compensation and model S-Corp tax savings versus LLC/sole prop.", url: "se-tax-calculator.html" },
-  { name: "IRS Penalty Calculator", icon: "⚠️", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Compute failure-to-file and failure-to-pay penalties with daily interest accruals.", url: "penalty-calculator.html" },
-  { name: "QBI Deduction Calculator", icon: "🏗️", cat: "business", tag: "tag-business", label: "Business", desc: "Calculate your Section 199A qualified business income deduction with SSTB phase-out and W-2 wage limits.", url: "qbi-deduction-calculator.html" },
-  { name: "Capital Gains Tax Calculator", icon: "📈", cat: "calc", tag: "tag-calc", label: "Calculator", desc: "Calculate short-term and long-term capital gains tax for 2025, including NIIT on investment income.", url: "capital-gains.html" },
-  { name: "Home Office Deduction Calculator", icon: "🏠", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Calculate your home office deduction using the simplified or actual expense method — picks the larger.", url: "home-office.html" },
-  { name: "IRS Notice Decoder", icon: "📋", cat: "ref", tag: "tag-ref", label: "Reference", desc: "Paste any IRS notice number (CP2000, CP14, CP504, LT11…) and get a plain-English explanation, deadline, and response action plan.", url: "irs-notice-decoder.html" },
-  { name: "Property Tax Search", icon: "🏠", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Free property tax record lookup for all 50 states and 300+ counties. Deep-links to official assessor portals — search by address, parcel, or owner.", url: "property-tax-search.html" },
-  { name: "Installment Agreement Planner", icon: "🤝", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Model IRS payment plan options including OIC eligibility and PPIA calculations.", url: "/tools/installment-agreement", coming_soon: true },
-  { name: "Audit Risk Indicator", icon: "🔍", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Assess return red flags based on income type, deduction ratios, and industry benchmarks.", url: "/tools/audit-risk", coming_soon: true },
-  { name: "Deadline Calendar", icon: "📅", cat: "deadline", tag: "tag-deadline", label: "Deadlines", desc: "Full 2025–2026 tax deadline calendar with export to Google Calendar or iCal.", url: "deadlines.html" },
-  { name: "Refund Tracker Guide", icon: "💰", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Step-by-step guide to checking IRS Where's My Refund and understanding refund timelines.", url: "/tools/refund-tracker", coming_soon: true },
-  { name: "Child Tax Credit Estimator", icon: "👨‍👩‍👧", cat: "individual", tag: "tag-individual", label: "Individual", desc: "2025 CTC ($2,000/child), refundable ACTC (up to $1,700), and Credit for Other Dependents ($500) with MAGI phase-out.", url: "ctc-estimator.html" },
-  { name: "Education Credits (AOTC vs LLC)", icon: "🎓", cat: "individual", tag: "tag-individual", label: "Individual", desc: "American Opportunity vs Lifetime Learning credit comparison with phase-out math and a winner recommendation.", url: "education-credits.html" },
-  { name: "Itemized vs Standard Deduction", icon: "⚖️", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Compare Schedule A against the standard deduction for 2025/2026. Includes SALT cap, mortgage, charitable, medical.", url: "itemized-vs-standard.html" },
-  { name: "AMT Calculator (Form 6251)", icon: "⚡", cat: "calc", tag: "tag-calc", label: "Calculators", desc: "Alternative Minimum Tax estimator with AMTI, exemption phase-out, ISO bargain element add-back, and 26%/28% rate tiers for tax year 2025.", url: "amt-calculator.html" },
-  { name: "2025–26 Tax Deadline Calendar", icon: "📅", cat: "deadline", tag: "tag-deadline", label: "Deadlines", desc: "Every key filing deadline through the 2025-2026 cycle. Filter by category, see the next deadline highlighted, includes individual, business, payroll, and estimated payments.", url: "deadline-calendar.html" },
-  { name: "Tax Extension Toolkit", icon: "⏳", cat: "deadline", tag: "tag-deadline", label: "Deadlines", desc: "Form 4868 (individual) and 7004 (business) extension guide with payment estimator. Avoid the failure-to-pay penalty.", url: "extension-toolkit.html" },
-  { name: "State Tax Rate Lookup", icon: "🗺️", cat: "calc", tag: "tag-calc", label: "Calculator", desc: "Quick reference for state income, sales, and property tax rates across all 50 states.", url: "/tools/state-taxes", coming_soon: true },
-  { name: "Child Tax Credit Estimator", icon: "👨‍👩‍👧", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Calculate your CTC and ACTC based on number of qualifying children and income level.", url: "/tools/ctc", coming_soon: true },
-  { name: "Business Entity Comparison", icon: "⚖️", cat: "business", tag: "tag-business", label: "Business", desc: "Side-by-side comparison of LLC, S-Corp, C-Corp, and Sole Prop for tax planning.", url: "/tools/entity-comparison", coming_soon: true },
-  { name: "Extension Toolkit", icon: "🕐", cat: "deadline", tag: "tag-deadline", label: "Deadlines", desc: "File Form 4868 or 7004 properly — includes payment due with extension calculator.", url: "deadlines.html" },
-  { name: "IRS Transcript Code Decoder", icon: "📋", cat: "ref", tag: "tag-ref", label: "Reference", desc: "Decode IRS account transcript transaction codes (TC 150, 766, 846, 922…) into plain English with action steps.", url: "irs-transcript-decoder.html" },
-  { name: "IRS E-File Reject Code Lookup", icon: "❌", cat: "ref", tag: "tag-ref", label: "Reference", desc: "Decode IRS e-file rejection codes (R0000-504, IND-031, FW2-502…) with cause and step-by-step fix instructions.", url: "irs-efile-reject-decoder.html" },
-  { name: "Reasonable Compensation Calc", icon: "💼", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Determine reasonable comp for S-Corp shareholder-employees using BLS wage benchmarks across 40+ occupations.", url: "reasonable-compensation-calculator.html" },
-  { name: "S-Corp Audit Exposure Calculator", icon: "🛡️", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Calculate IRS audit exposure if S-Corp distributions get reclassified as wages — multi-year FICA + penalties.", url: "s-corp-audit-exposure-calculator.html" },
-  { name: "Self-Employed Retirement Calc", icon: "🌱", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Compare SEP-IRA, Solo 401(k), and SIMPLE IRA contribution limits for sole props, S-Corps, and partnerships.", url: "self-employed-retirement-calculator.html" },
-  { name: "QBI Deduction Calculator (§199A)", icon: "📐", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Updated §199A calculator for TY 2025 & 2026 with OBBBA changes — phase-in with SSTB rules and W-2/UBIA limits.", url: "qbi-deduction-calculator.html" },
-  { name: "Child Tax Credit Estimator", icon: "👨‍👩‍👧", cat: "individual", tag: "tag-individual", label: "Individual", desc: "2025 CTC ($2,000/child), refundable ACTC (up to $1,700), and Credit for Other Dependents ($500) with MAGI phase-out.", url: "ctc-estimator.html" },
-  { name: "Education Credits (AOTC vs LLC)", icon: "🎓", cat: "individual", tag: "tag-individual", label: "Individual", desc: "American Opportunity vs Lifetime Learning credit comparison with phase-out math and a winner recommendation.", url: "education-credits.html" },
-  { name: "Itemized vs Standard Deduction", icon: "⚖️", cat: "individual", tag: "tag-individual", label: "Individual", desc: "Compare Schedule A against the standard deduction for 2025/2026. Includes SALT cap, mortgage, charitable, medical.", url: "itemized-vs-standard.html" },
-  { name: "AMT Calculator (Form 6251)", icon: "⚡", cat: "calc", tag: "tag-calc", label: "Calculators", desc: "Alternative Minimum Tax estimator with AMTI, exemption phase-out, ISO bargain element add-back, and 26%/28% rate tiers for tax year 2025.", url: "amt-calculator.html" },
-  { name: "2025–26 Tax Deadline Calendar", icon: "📅", cat: "deadline", tag: "tag-deadline", label: "Deadlines", desc: "Every key filing deadline through the 2025-2026 cycle. Filter by category, see the next deadline highlighted, includes individual, business, payroll, and estimated payments.", url: "deadline-calendar.html" },
-  { name: "Tax Extension Toolkit", icon: "⏳", cat: "deadline", tag: "tag-deadline", label: "Deadlines", desc: "Form 4868 (individual) and 7004 (business) extension guide with payment estimator. Avoid the failure-to-pay penalty.", url: "extension-toolkit.html" },
-  { name: "State Tax Rate Lookup", icon: "🗺️", cat: "ref", tag: "tag-ref", label: "Reference", desc: "Top income, sales, and property tax rates for all 50 states plus DC. Search by state, switch between tax types, link to each state DOR.", url: "state-tax-rates.html" },
-  { name: "Amended Return Checklist", icon: "🔄", cat: "pro", tag: "tag-pro", label: "CPA / EA Pro", desc: "Interactive 1040-X preparation checklist with progress saving — common triggers, the 3-year RSED window, and step-by-step filing guidance.", url: "amended-return-checklist.html" },
-  { name: "Refund Tracker & Timeline", icon: "⏱️", cat: "individual", tag: "tag-individual", label: "Individual", desc: "When will your refund arrive? Processing timelines for e-file vs paper, what each status means, and what to do when refunds are delayed.", url: "refund-tracker.html" },
-  { name: "Tax Acronym Decoder", icon: "🔤", cat: "ref", tag: "tag-ref", label: "Reference", desc: "Searchable glossary of 136 US tax acronyms — AGI, MAGI, QBI, SSTB, AOTC, EITC, RMD, FBAR, TFRP, OBBBA and more. Definitions, context, and form references.", url: "acronyms.html" },
-];
-
-function renderTools(filter = 'all') {
-  const grid = document.getElementById('toolsGrid');
-  const filtered = filter === 'all' ? tools : tools.filter(t => t.cat === filter);
-  grid.innerHTML = filtered.map(t => {
-    const tag  = t.coming_soon ? 'div' : 'a';
-    const href = t.coming_soon ? '' : `href="${t.url}"`;
-    const cs   = t.coming_soon ? ' tool-card-soon' : '';
-    return `
-    <${tag} ${href} class="tool-card${cs}">
-      <div class="tool-tag ${t.tag}">${t.label}</div>
-      <span class="tool-icon">${t.icon}</span>
-      <div class="tool-name">${t.name}</div>
-      <div class="tool-desc">${t.desc}</div>
-      <span class="tool-link${t.coming_soon ? ' tool-link-disabled' : ''}">${t.coming_soon ? 'Coming Soon' : 'Open Tool →'}</span>
-    </${tag}>`;
-  }).join('');
-}
-
 function filterTools(cat, btn) {
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderTools(cat);
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    const active=b===btn;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+  let count=0;
+  document.querySelectorAll('#toolsGrid [data-tool-category]').forEach(card=>{
+    const visible=cat==='all'||card.dataset.toolCategory===cat;
+    card.hidden=!visible;
+    if(visible)count++;
+  });
+  document.getElementById('toolFilterStatus').textContent=count?count+' available tools':'No available tools in this category. See the full directory for planned tools.';
 }
-
-renderTools();
 
 // ─── TAX CALCULATOR ───
 function calculateTax() {
-  const gross = parseFloat(document.getElementById('grossIncome').value) || 0;
-  const extra = parseFloat(document.getElementById('extraDeductions').value) || 0;
+  const grossInput=document.getElementById('grossIncome');
+  const extraInput=document.getElementById('extraDeductions');
+  const gross=Number(grossInput.value),extra=Number(extraInput.value||0);
   const status = document.getElementById('filingStatus').value;
-  const year = Number(document.getElementById('quickTaxYear')?.value || 2026);
+  const year = Number(document.getElementById('quickTaxYear').value);
+  const error=document.getElementById('calcError');
+  error.textContent='';
+  if(!grossInput.value.trim()||![gross,extra].every(n=>Number.isFinite(n)&&n>=0&&n<=1000000000)||extra>gross||
+  !['single','mfj','mfs','hoh'].includes(status)||![2025,2026].includes(year)){
+    document.getElementById('calcResult').classList.remove('visible');
+    error.textContent='Enter valid nonnegative amounts, with adjustments no greater than income, and choose a supported year and filing status.';
+    return;
+  }
 
   const taxData = {
     2025: {
@@ -1718,7 +1885,7 @@ function calculateTax() {
 
   let tax = 0;
   let prev = 0;
-  let marginalRate = .10;
+  let marginalRate = 0;
 
   for (const [upper, rate] of data.brackets[status]) {
     if (taxable <= prev) break;
@@ -1729,7 +1896,7 @@ function calculateTax() {
     if (taxable <= upper) break;
   }
 
-  const fmt = n => '$' + Math.round(n).toLocaleString();
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
   document.getElementById('stdDed').textContent = fmt(stdDed);
   document.getElementById('taxableInc').textContent = fmt(taxable);
   document.getElementById('margRate').textContent = (marginalRate * 100).toFixed(0) + '%';
@@ -1739,25 +1906,27 @@ function calculateTax() {
 }
 </script>
 <script>
+function deadlineDayDifference(due,now=new Date()){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const date=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  const today=Date.UTC(Number(date.year),Number(date.month)-1,Number(date.day));
+  return Math.round((Date.parse(due+'T00:00:00Z')-today)/86400000);
+}
 function refreshDeadlineBadges() {
-  const now = new Date();
-  now.setHours(0,0,0,0);
+  let nextMarked=false;
   document.querySelectorAll('.deadline-item[data-deadline]').forEach(item => {
-    const due = new Date(item.dataset.deadline + 'T23:59:59');
-    const badge = item.querySelector('.deadline-badge');
-    if (!badge || Number.isNaN(due.getTime())) return;
-    const days = Math.ceil((due - now) / 86400000);
+    const days=deadlineDayDifference(item.dataset.deadline);
+    const badge=item.querySelector('.deadline-badge');
+    if(!badge||!Number.isFinite(days))return;
     badge.classList.remove('upcoming','later');
-    if (days < 0) {
-      badge.textContent = 'Past';
-    } else if (days <= 30) {
-      badge.textContent = days === 0 ? 'Today' : 'Upcoming';
-      badge.classList.add('upcoming');
-    } else {
-      badge.textContent = 'Later';
-      badge.classList.add('later');
-    }
+    item.hidden=days<0;
+    if(days<0){badge.textContent='Past';return;}
+    if(days===0){badge.textContent='Today';badge.classList.add('upcoming');}
+    else if(!nextMarked){badge.textContent='Next';badge.classList.add('upcoming');}
+    else {badge.textContent=days<=30?'Upcoming':'Later';badge.classList.add(days<=30?'upcoming':'later');}
+    nextMarked=true;
   });
+  document.getElementById('deadlineStatus').textContent=nextMarked?'General federal deadlines; special extensions may apply.':'See the full calendar for upcoming dates.';
 }
 refreshDeadlineBadges();
 </script>

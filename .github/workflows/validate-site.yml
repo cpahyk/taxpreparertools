@@ -55,6 +55,9 @@ jobs:
         shell: bash
         run: node scripts/check-secret-hygiene.cjs
 
+      - name: Homepage functional regression checks
+        run: node scripts/check-homepage-functionality.cjs
+
       - name: Validate isolated public build
         run: node scripts/check-public-build.cjs
 

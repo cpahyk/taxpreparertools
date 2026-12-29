@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const home=fs.readFileSync('index.html','utf8'),dir=fs.readFileSync('tools.html','utf8');
+const data=dir.match(/const ALL_TOOLS = \[([\s\S]*?)\];\s*let currentCat/);
+assert.ok(data);
+const tools=vm.runInNewContext('['+data[1]+']',Object.create(null),{timeout:1000});
+const live=tools.filter(t=>!t.comingSoon);
+assert.equal(new Set(tools.map(t=>t.id)).size,tools.length);
+assert.equal(new Set(live.map(t=>t.url)).size,live.length);
+const cards=[...home.matchAll(/<a href="([^"]+)" class="tool-card" data-tool-id="(\d+)" data-tool-category="([^"]+)"/g)];
+assert.equal(cards.length,live.length);
+for(const [,url,id] of cards){assert.ok(live.some(t=>t.id===Number(id)&&t.url===url));assert.ok(fs.existsSync(url));}
+assert.ok(home.includes(live.length+' Available Tax Tools'));
+assert.equal((home.match(/<\/html>/gi)||[]).length,1);
+assert.match(dir,/get\('search'\) \?\? searchParams\.get\('q'\)/);
+assert.doesNotMatch(home,/Self-employment tax included/);
+const elements={grossIncome:{value:'85000'},extraDeductions:{value:'0'},filingStatus:{value:'single'},quickTaxYear:{value:'2026'},calcError:{},calcResult:{classList:{add(){},remove(){}}},stdDed:{},taxableInc:{},margRate:{},effRate:{},totalTax:{}};
+const ctx={document:{getElementById:id=>elements[id]},Intl,Date,Number,Object,Math};
+vm.runInNewContext(home.slice(home.indexOf('function calculateTax()'),home.indexOf('</script>',home.indexOf('function calculateTax()'))),ctx);
+ctx.calculateTax();assert.equal(elements.totalTax.textContent,'$9,870');
+for(const value of ['-1','Infinity','NaN','']){elements.grossIncome.value=value;ctx.calculateTax();assert.ok(elements.calcError.textContent);}
+elements.grossIncome.value='0';ctx.calculateTax();assert.equal(elements.totalTax.textContent,'$0');assert.equal(elements.margRate.textContent,'0%');
+vm.runInNewContext(home.slice(home.indexOf('function deadlineDayDifference'),home.indexOf('function refreshDeadlineBadges')),ctx);
+assert.equal(ctx.deadlineDayDifference('2027-01-15',new Date('2027-01-15T05:00:00Z')),0);
+assert.equal(ctx.deadlineDayDifference('2027-01-15',new Date('2027-01-16T05:00:00Z')),-1);
+assert.equal(ctx.deadlineDayDifference('2027-01-15',new Date('2027-01-15T04:59:00Z')),1);
+const contact=fs.readFileSync('contact.html','utf8');
+assert.match(contact,/<form class="form-card" id="contactForm"/);
+assert.match(contact,/getElementById\('contactForm'\)\.addEventListener\('submit'/);
+console.log('Homepage registry, quick estimate, calendar-day and enquiry form checks passed.');

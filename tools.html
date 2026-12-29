@@ -400,9 +400,9 @@
     <h1>The Complete Tax Tools<br>Directory</h1>
     <p class="header-sub">50+ purpose-built tools for CPAs, Enrolled Agents, tax preparers, and individuals. Free to use, always current.</p>
     <div class="header-meta">
-      <div class="meta-pill"><span class="dot dot-green"></span><span id="toolTotalMeta">54</span> Tools Available</div>
+      <div class="meta-pill"><span class="dot dot-green"></span><span id="toolTotalMeta">53</span> Tools Available</div>
       <div class="meta-pill"><span class="dot dot-gold"></span>Updated for 2025–2026 Tax Years</div>
-      <div class="meta-pill"><span class="dot dot-blue"></span><span id="liveToolMeta">31</span> Live Tools</div>
+      <div class="meta-pill"><span class="dot dot-blue"></span><span id="liveToolMeta">30</span> Live Tools</div>
     </div>
   </div>
 </div>
@@ -462,7 +462,7 @@
   <!-- TOOLS GRID -->
   <div class="tools-content">
     <div class="results-bar">
-      <div class="results-count">Showing <strong id="resultCount">54</strong> tools</div>
+      <div class="results-count">Showing <strong id="resultCount">53</strong> tools</div>
       <select class="sort-sel" id="sortSelect" onchange="applyFilters()" aria-label="Sort tools">
         <option>Most Popular</option>
         <option>Newest First</option>
@@ -588,7 +588,6 @@ const ALL_TOOLS = [
   // BUSINESS
   { id:32, emoji:"⚖️", name:"Entity Comparison Tool", desc:"Side-by-side tax analysis of Sole Prop, LLC, S-Corp, and C-Corp across multiple income scenarios.", cat:"biz", catLabel:"Business", avail:"free", url:"/tools/entity-comparison", tags:["LLC","S-Corp","C-Corp","sole proprietor","entity","business structure"], comingSoon:true },
   { id:33, emoji:"💼", name:"S-Corp Payroll Optimizer", desc:"Model reasonable compensation vs distributions to minimize self-employment tax for S-Corp owners.", cat:"biz", catLabel:"Business", avail:"free", url:"/tools/scorp-optimizer", tags:["S-Corp","reasonable compensation","payroll","distributions","FICA","owner"], comingSoon:true },
-  { id:34, emoji:"📈", name:"QBI Deduction Calculator", desc:"Qualified Business Income deduction with W-2 wages and UBIA limitation analysis for specified service trades.", cat:"biz", catLabel:"Business", avail:"free", url:"qbi-deduction-calculator.html", tags:["QBI","section 199A","pass through","SSTB","W-2 wages","deduction"] },
   { id:35, emoji:"🧑‍💼", name:"Payroll Tax Estimator", desc:"Employer and employee payroll tax obligations — FICA, FUTA, SUTA, and withholding estimates.", cat:"biz", catLabel:"Business", avail:"free", url:"/tools/payroll-tax", tags:["payroll","FICA","FUTA","SUTA","employer","941","940"], comingSoon:true },
   { id:36, emoji:"🏗️", name:"Cost Segregation Estimator", desc:"Estimate potential tax acceleration from a cost segregation study on commercial real estate.", cat:"biz", catLabel:"Business", avail:"pro", isNew:true, url:"/tools/cost-seg", tags:["cost segregation","real estate","depreciation","commercial","accelerated"], comingSoon:true },
   { id:37, emoji:"🌱", name:"ERC Eligibility Checker", desc:"Employee Retention Credit eligibility pre-screen with revenue decline test and qualifying period analysis.", cat:"biz", catLabel:"Business", avail:"free", url:"/tools/erc", tags:["ERC","employee retention credit","COVID","941-X","credit","payroll"], comingSoon:true },
@@ -610,7 +609,7 @@ const ALL_TOOLS = [
   { id:47, emoji:"💼", name:"Reasonable Compensation Calculator (S-Corp)", desc:"Free calculator for determining reasonable compensation for S-Corp shareholder-employees. BLS-based wage benchmarks across 40+ occupations with geographic, experience, hours, and specialty adjustments. Includes IRS audit risk gauge based on Watson v. US framework. Saves $300-500/yr vs RCReports.", cat:"pro", catLabel:"CPA / EA Pro", avail:"free", isNew:true, url:"reasonable-compensation-calculator.html", tags:["reasonable compensation","S-Corp","S corp","owner comp","officer comp","Watson v United States","Rev Rul 59-60","RCReports alternative","BLS","audit defense","shareholder employee","officer wages","calculator"] },
   { id:48, emoji:"⚠️", name:"S-Corp Audit Exposure Calculator", desc:"Calculate IRS audit exposure if S-Corp distributions get reclassified as wages. Multi-year FICA/Medicare tax + FTF/FTP/§6662 penalties + compound interest at federal short-term + 3%. Companion to the Reasonable Compensation Calculator.", cat:"pro", catLabel:"CPA / EA Pro", avail:"free", isNew:true, url:"s-corp-audit-exposure-calculator.html", tags:["S-Corp","audit","reclassification","reasonable comp","FICA","Medicare","penalty","interest","Watson","6662","exposure","calculator"] },
   { id:49, emoji:"🌱", name:"Self-Employed Retirement Plan Calculator", desc:"Free 2025 retirement plan comparison for sole proprietors, S-Corp owner-employees, and partnership members. Side-by-side comparison of SEP-IRA, Solo 401(k), SIMPLE IRA, Traditional and Roth IRA with max contributions and tax savings at your marginal rate.", cat:"pro", catLabel:"CPA / EA Pro", avail:"free", isNew:true, url:"self-employed-retirement-calculator.html", tags:["retirement","Solo 401k","SEP-IRA","SIMPLE IRA","Roth","Traditional IRA","self-employed","sole prop","S-Corp","retirement plan","contribution limit","2025"] },
-  { id:50, emoji:"📊", name:"QBI Deduction Calculator (§199A)", desc:"Free Section 199A QBI deduction calculator for 2025 and 2026 tax years. Handles below-threshold simple calc, phase-in range with SSTB rules, and above-phase-out wages/UBIA test. Updated for the One Big Beautiful Bill Act (OBBBA): permanent §199A, expanded phase-in ranges, and $400 minimum deduction effective 2026.", cat:"pro", catLabel:"CPA / EA Pro", avail:"free", isNew:true, url:"qbi-deduction-calculator.html", tags:["QBI","Section 199A","199A","pass-through","S-Corp","sole proprietor","partnership","SSTB","OBBBA","wages cap","UBIA","Form 8995","Form 8995-A","2026","phase-out"] },
+  { id:50, emoji:"📊", name:"QBI Deduction Calculator (§199A)", desc:"Free Section 199A QBI deduction calculator for 2025 and 2026 tax years. Handles below-threshold simple calc, phase-in range with SSTB rules, and above-phase-out wages/UBIA test. Updated for the One Big Beautiful Bill Act (OBBBA): permanent §199A, expanded phase-in ranges, and $400 minimum deduction effective 2026.", cat:"pro", catLabel:"CPA / EA Pro", avail:"free", isNew:true, url:"qbi-deduction-calculator.html", tags:["business","QBI","Section 199A","199A","pass-through","S-Corp","sole proprietor","partnership","SSTB","OBBBA","wages cap","UBIA","Form 8995","Form 8995-A","2026","phase-out"] },
   { id:51, emoji:"🔤", name:"Tax Acronym Decoder", desc:"Searchable glossary of 136 US tax acronyms — AGI, MAGI, QBI, SSTB, AOTC, EITC, RMD, FBAR, TFRP, OBBBA and more. Definitions, context, and form references for every term a tax preparer encounters.", cat:"ref", catLabel:"Reference", avail:"free", isNew:true, url:"acronyms.html", tags:["acronym","glossary","definitions","reference","terminology","abbreviations","AGI","QBI","SSTB","MAGI","decoder","tax terms"] }
 ];
 
@@ -840,7 +839,8 @@ document.getElementById('toolsContainer')?.addEventListener('click', event => {
 });
 
 // Init
-const initialSearch = new URLSearchParams(window.location.search).get('search');
+const searchParams = new URLSearchParams(window.location.search);
+const initialSearch = searchParams.get('search') ?? searchParams.get('q');
 if (initialSearch) {
   document.getElementById('searchInput').value = initialSearch.slice(0, 120);
 }
