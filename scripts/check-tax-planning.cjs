@@ -49,3 +49,29 @@ vm.runInContext(eic.slice(eic.indexOf('function estimateEitc('),eic.indexOf('fun
 close(ec.estimateEitc({rate:.34,max:4427,poBegin:23890,poRate:.1598},5000,25000),1700);
 close(ec.estimateEitc({rate:.34,max:4427,poBegin:23890,poRate:.1598},20000,30000),4427-.1598*6110);
 console.log('QBI, Schedule 8812 and EITC regression checks passed.');
+
+const dep=fs.readFileSync('depreciation.html','utf8'),dc={};vm.createContext(dc);
+vm.runInContext(dep.slice(dep.indexOf('function depreciationPlan('),dep.indexOf('function fmt(n)')),dc);
+const da={cost:10000,bizPct:100,cls:5,convention:'half',month:1,year:2025,use179:false,sec179:0,useBonus:false,acquisition:''};
+const ds=dc.depreciationPlan(da);
+close(ds.rows[0].total,2000);close(ds.rows.reduce((sum,r)=>sum+r.total,0),10000);
+close(dc.depreciationPlan({...da,convention:'mid-quarter',month:12}).rows[0].total,500);
+close(dc.depreciationPlan({...da,cls:27.5,convention:'mid-month',month:12}).rows[0].total,10000/27.5/24);
+close(dc.depreciationPlan({...da,useBonus:true,acquisition:'legacy'}).rows[0].total,5200);
+close(dc.depreciationPlan({...da,useBonus:true,acquisition:'new'}).rows[0].total,10000);
+close(dc.depreciationPlan({...da,year:2026,useBonus:true,acquisition:'legacy'}).rows[0].total,3600);
+assert.throws(()=>dc.depreciationPlan({...da,cls:39,convention:'mid-month',useBonus:true,acquisition:'new'}));
+assert.throws(()=>dc.depreciationPlan({...da,bizPct:0,use179:true,sec179:1}));
+close(dc.depreciationPlan({...da,bizPct:0}).rows[0].total,0);
+const amtHtml=fs.readFileSync('amt-calculator.html','utf8'),ac={};vm.createContext(ac);
+vm.runInContext(amtHtml.slice(amtHtml.indexOf('const AMT_PARAMS='),amtHtml.indexOf('function num(id)')),ac);
+const ar={year:2025,status:'mfj',ti:700000,regTax:140000,pref:0};
+close(ac.computeAMT(ar).amt,12858);
+close(ac.computeAMT({...ar,year:2026,status:'single',ti:550000}).exempt,65100);
+close(ac.computeAMT({...ar,status:'mfs',ti:920350}).amtiPre,925350);
+for(const name of ['no-tax-on-tips-calculator.html','no-tax-on-overtime-calculator.html','car-loan-interest-calculator.html']){
+ const text=fs.readFileSync(name,'utf8');assert.doesNotMatch(text,/above-the-line/i);
+ assert.match(text,name.startsWith('car')?/Math.ceil\(\(magi - threshold\)\/1000\)/:/Math.floor\(\(magi - threshold\)\/1000\)/);
+ if(!name.startsWith('car'))assert.match(text,/status==="mfs"\|\|!\$\("confirmEligible"\).checked/);
+}
+console.log('Depreciation, AMT and Schedule 1-A scope regressions passed.');

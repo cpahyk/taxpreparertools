@@ -11,7 +11,7 @@
 <title>AMT Calculator (Form 6251) 2025 | TaxPreparerTools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Estimate Alternative Minimum Tax exposure for tax year 2025. Calculates AMTI, exemption with phase-out, tentative minimum tax, and AMT owed using Form 6251 logic.">
+<meta name="description" content="Estimate Alternative Minimum Tax exposure for tax years 2025 and 2026. Calculates AMTI, exemption with phase-out, tentative minimum tax, and AMT owed using Form 6251 logic.">
 <link rel="canonical" href="https://www.taxpreparertools.com/amt-calculator" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500;600&display=swap"></noscript>
@@ -153,7 +153,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
           "name": "Did OBBBA change the AMT?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. The One Big Beautiful Bill Act made the elevated TCJA exemption amounts permanent, but it lowered the exemption phase-out thresholds starting in 2026 to $500,000 (single) and $1,000,000 (joint), expanding AMT exposure for upper-income filers in future years."
+            "text": "Yes. The One Big Beautiful Bill Act made the elevated TCJA exemption amounts permanent, but it doubled the phase-out rate to 50% and lowered the exemption phase-out thresholds starting in 2026 to $500,000 (single) and $1,000,000 (joint), expanding AMT exposure for upper-income filers in future years."
           }
         }
       ]
@@ -216,7 +216,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <div style="display:flex;gap:7px;margin-bottom:9px;flex-wrap:wrap;">
 <span class="badge bf">Free</span><span class="badge bu">TY 2025</span><span class="badge bp">Form 6251</span></div>
 <h1>AMT Calculator (Form 6251)</h1>
-<p class="td">Determine your Alternative Minimum Tax exposure for tax year 2025. Calculates AMTI, exemption with phase-out, tentative minimum tax at 26%/28%, and the AMT owed (if any) above your regular tax liability.</p>
+<p class="td">Determine your Alternative Minimum Tax exposure for tax years 2025 and 2026. Calculates AMTI, exemption with phase-out, tentative minimum tax at 26%/28%, and the AMT owed (if any) above your regular tax liability.</p>
 </div>
 </div>
 
@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <h2>Your filing status &amp; base figures</h2>
 <div class="input-row">
 <div class="input-label">Filing status<span class="input-hint">Determines exemption amount and bracket thresholds</span></div>
-<select class="input-select" id="filing" onchange="recalc()" aria-label="Filing status">
+<label for="amtYear">Tax year</label><select class="input-select" id="amtYear" onchange="recalc()"><option value="2026" selected>2026</option><option value="2025">2025</option></select><label for="deductionAddback">Standard deduction addback (if used)</label><input class="input-field" type="number" id="deductionAddback" min="0" placeholder="0" oninput="recalc()"><label for="seniorAddback">Enhanced senior deduction addback</label><input class="input-field" type="number" id="seniorAddback" min="0" placeholder="0" oninput="recalc()"><p>Enter actual disallowed deduction amounts. Do not also enter SALT if standard deduction was claimed. Enter verified regular tax for Form 6251 line 10, not total Form 1040 tax.</p><p>Ordinary-income estimate only; excludes preferential gains, Form 2555, AMT foreign tax credit, kiddie tax and other special rules. <a href="https://www.irs.gov/forms-pubs/about-form-6251">IRS Form 6251</a>.</p><select class="input-select" id="filing" onchange="recalc()" aria-label="Filing status">
 <option value="single">Single</option>
 <option value="mfj">Married Filing Jointly</option>
 <option value="mfs">Married Filing Separately</option>
@@ -240,8 +240,8 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <input type="number" class="input-field" id="taxableIncome" placeholder="0" oninput="recalc()" aria-label="Regular taxable income (Form 1040 line 15)">
 </div>
 <div class="input-row">
-<div class="input-label">Regular tax liability (Form 1040 line 16)<span class="input-hint">Calculated tax before credits</span></div>
-<input type="number" class="input-field" id="regularTax" placeholder="0" oninput="recalc()" aria-label="Regular tax liability (Form 1040 line 16)">
+<div class="input-label">Regular tax for Form 6251 line 10<span class="input-hint">Calculated tax before credits</span></div>
+<input type="number" class="input-field" id="regularTax" placeholder="0" oninput="recalc()" aria-label="Regular tax for Form 6251 line 10">
 </div>
 </div>
 
@@ -305,7 +305,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 </div>
 
 <div class="callout">
-<p><strong>Suspended through 2025 (TCJA):</strong> personal exemption add-back, miscellaneous itemized deductions, standard deduction add-back. These return only if TCJA provisions sunset — OBBBA permanently extended most individual provisions, so these likely remain suspended.</p>
+<p><strong>Standard deduction:</strong> generally disallowed for AMT and must be added back. Enter the enhanced senior deduction separately if claimed. Adjustments can be positive or negative; enter the correct AMT differences.</p>
 </div>
 </div>
 
@@ -324,7 +324,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <div class="result-line"><span class="result-label">Tentative minimum tax</span><span class="result-value" id="rTMT">$0</span></div>
 <div class="result-line"><span class="result-label">− Regular tax liability</span><span class="result-value" id="rReg">$0</span></div>
 <div class="result-line"><span class="result-label result-final">Alternative Minimum Tax owed</span><span class="result-value result-final" id="rAMT">$0</span></div>
-<div class="amt-status clear" id="amtStatus">No AMT exposure based on inputs</div>
+<div class="amt-status clear" id="amtStatus">No estimated AMT under these simplified inputs</div>
 </div>
 
 <div class="sc">
@@ -334,8 +334,8 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <div class="scr"><span class="sck">Exemption — MFS</span><span class="scv">$66,650</span></div>
 <div class="scr"><span class="sck">26% / 28% threshold (MFJ, S, HoH)</span><span class="scv">$232,600</span></div>
 <div class="scr"><span class="sck">26% / 28% threshold (MFS)</span><span class="scv">$116,300</span></div>
-<div class="scr"><span class="sck">Phase-out starts (MFJ)</span><span class="scv">$1,218,700</span></div>
-<div class="scr"><span class="sck">Phase-out starts (Single/HoH)</span><span class="scv">$609,350</span></div>
+<div class="scr"><span class="sck">Phase-out starts (MFJ)</span><span class="scv">$1,252,700</span></div>
+<div class="scr"><span class="sck">Phase-out starts (Single/HoH)</span><span class="scv">$626,350</span></div>
 </div>
 
 <div class="sc">
@@ -370,7 +370,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--white,#fff);margin:26px 0 14px;">Frequently asked questions</h3>
 <div style="margin-bottom:14px;"><div style="font-weight:700;color:var(--white,#fff);margin-bottom:4px;">What is the AMT exemption for 2025?</div><p style="color:var(--muted,#7a8fac);margin:0;">$88,100 for single and head-of-household filers, $137,000 for married filing jointly, and $68,500 for married filing separately, with a 25%-per-dollar phase-out beginning at $626,350 of AMTI (single/HoH) and $1,252,700 (joint).</p></div>
 <div style="margin-bottom:14px;"><div style="font-weight:700;color:var(--white,#fff);margin-bottom:4px;">What commonly triggers the AMT?</div><p style="color:var(--muted,#7a8fac);margin:0;">Exercising incentive stock options and holding the shares is the most common trigger today, because the bargain element is an AMT preference. Large state and local tax deductions, certain accelerated depreciation, and private-activity-bond interest also add to AMTI.</p></div>
-<div style="margin-bottom:14px;"><div style="font-weight:700;color:var(--white,#fff);margin-bottom:4px;">Did OBBBA change the AMT?</div><p style="color:var(--muted,#7a8fac);margin:0;">Yes. The One Big Beautiful Bill Act made the elevated TCJA exemption amounts permanent, but it lowered the exemption phase-out thresholds starting in 2026 to $500,000 (single) and $1,000,000 (joint), expanding AMT exposure for upper-income filers in future years.</p></div>
+<div style="margin-bottom:14px;"><div style="font-weight:700;color:var(--white,#fff);margin-bottom:4px;">Did OBBBA change the AMT?</div><p style="color:var(--muted,#7a8fac);margin:0;">Yes. The One Big Beautiful Bill Act made the elevated TCJA exemption amounts permanent, but it doubled the phase-out rate to 50% and lowered the exemption phase-out thresholds starting in 2026 to $500,000 (single) and $1,000,000 (joint), expanding AMT exposure for upper-income filers in future years.</p></div>
 </section>
 
   <footer>
@@ -379,53 +379,39 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 </footer>
 
 <script>
-// 2025 AMT parameters per Rev. Proc. 2024-40
-const AMT_PARAMS = {
-  single: {exempt: 88100, phaseStart: 626350, phaseEnd: 978750, rateBreak: 239100},
-  mfj:    {exempt: 137000, phaseStart: 1252700, phaseEnd: 1800700, rateBreak: 239100},
-  mfs:    {exempt: 68500, phaseStart: 626350, phaseEnd: 900350, rateBreak: 119550},
-  hoh:    {exempt: 88100, phaseStart: 626350, phaseEnd: 978750, rateBreak: 239100},
+const AMT_PARAMS={
+ 2025:{single:[88100,626350,239100],hoh:[88100,626350,239100],mfj:[137000,1252700,239100],mfs:[68500,626350,119550]},
+ 2026:{single:[90100,500000,244500],hoh:[90100,500000,244500],mfj:[140200,1000000,244500],mfs:[70100,500000,122250]}
 };
+function computeAMT({year,status,ti,regTax,pref}){
+ const p=AMT_PARAMS[year]?.[status];
+ if(!p||![ti,regTax,pref].every(n=>Number.isFinite(n)&&Math.abs(n)<=1e9)||ti<0||regTax<0)return null;
+ const [full,start,rateBreak]=p,phaseRate=year===2026?.5:.25;
+ let amtiPre=ti+pref;
+ // MFS special high-income addition. 2025 final; 2026 exemption rule uses published phase-out.
+ if(status==='mfs')amtiPre+=Math.min(full,Math.max(0,amtiPre-(start+full/phaseRate))*phaseRate);
+ const exempt=Math.max(0,full-Math.max(0,amtiPre-start)*phaseRate);
+ const base=Math.max(0,amtiPre-exempt);
+ const tmt=Math.min(base,rateBreak)*.26+Math.max(0,base-rateBreak)*.28;
+ return {amtiPre,exempt,base,tmt,amt:Math.max(0,tmt-regTax)};
+}
+function num(id){return Number(document.getElementById(id).value||0);}
 
-function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
 function checked(id) { return document.getElementById(id).checked; }
 function fmt(v) { return '$' + Math.round(v).toLocaleString('en-US'); }
 
 function recalc() {
-  const fs = document.getElementById('filing').value;
-  const p = AMT_PARAMS[fs];
-  const ti = num('taxableIncome');
-  const regTax = num('regularTax');
-
-  // Sum preferences (only if checked)
-  let pref = 0;
-  ['Salt','ISO','Depl','PAB','Depr','Other'].forEach(k => {
-    if (checked('pref'+k)) pref += num('amt'+k);
-  });
-
-  // AMTI before exemption (simplified — actual Form 6251 has many line items)
-  const amtiPre = ti + pref;
-
-  // Exemption with phase-out: reduced by 25% of AMTI above phase-start
-  let exempt = p.exempt;
-  if (amtiPre > p.phaseStart) {
-    const reduction = (amtiPre - p.phaseStart) * 0.25;
-    exempt = Math.max(0, p.exempt - reduction);
+  const fs=document.getElementById('filing').value,year=num('amtYear'),ti=num('taxableIncome'),regTax=num('regularTax');
+  const standard=num('deductionAddback'),senior=num('seniorAddback');
+  let pref=standard+senior;
+  ['Salt','ISO','Depl','PAB','Depr','Other'].forEach(k=>{if(checked('pref'+k))pref+=num('amt'+k);});
+  const r=standard>=0&&senior>=0&&!(standard>0&&checked('prefSalt')&&num('amtSalt')!==0)?computeAMT({year,status:fs,ti,regTax,pref}):null;
+  if(!r){
+    ['rTI','rPref','rAMTI','rExempt','rBase','rTMT','rReg','rAMT'].forEach(id=>document.getElementById(id).textContent='—');
+    document.getElementById('amtStatus').textContent='Review inputs; standard deduction and SALT addback cannot both apply.';
+    return;
   }
-
-  // Taxable AMTI base
-  const base = Math.max(0, amtiPre - exempt);
-
-  // Tentative minimum tax: 26% up to rateBreak, 28% above
-  let tmt;
-  if (base <= p.rateBreak) {
-    tmt = base * 0.26;
-  } else {
-    tmt = p.rateBreak * 0.26 + (base - p.rateBreak) * 0.28;
-  }
-
-  // AMT = max(TMT - regularTax, 0)
-  const amt = Math.max(0, tmt - regTax);
+  const {amtiPre,exempt,base,tmt,amt}=r;
 
   document.getElementById('rTI').textContent = fmt(ti);
   document.getElementById('rPref').textContent = fmt(pref);
@@ -438,13 +424,13 @@ function recalc() {
 
   const status = document.getElementById('amtStatus');
   if (amt > 0) {
-    status.textContent = `AMT exposure: ${fmt(amt)} owed in addition to regular tax`;
+    status.textContent = `Estimated additional AMT: ${fmt(amt)}`;
     status.className = 'amt-status owe';
   } else if (ti === 0 && regTax === 0) {
     status.textContent = 'Enter taxable income and regular tax to calculate';
     status.className = 'amt-status clear';
   } else {
-    status.textContent = 'No AMT exposure based on inputs';
+    status.textContent = 'No estimated AMT under these simplified inputs';
     status.className = 'amt-status clear';
   }
 }

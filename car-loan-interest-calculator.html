@@ -50,7 +50,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type":"Question","name":"How much car loan interest can I deduct in 2025?","acceptedAnswer":{"@type":"Answer","text":"Up to $10,000 of interest per year on a qualifying new car loan. The deduction is reduced once modified AGI exceeds $100,000 (single/HoH) or $200,000 (married filing jointly), by $200 for every $1,000 over, and is fully phased out at $150,000 / $250,000."}},
+    {"@type":"Question","name":"How much car loan interest can I deduct in 2025?","acceptedAnswer":{"@type":"Answer","text":"Up to $10,000 of interest per year on a qualifying new car loan. The deduction is reduced once modified AGI exceeds $100,000 (single/HoH) or $200,000 (married filing jointly), by $200 for every $1,000 or fraction over, and is fully phased out by $150,000 / $250,000 at the maximum deduction."}},
     {"@type":"Question","name":"Which vehicles and loans qualify?","acceptedAnswer":{"@type":"Answer","text":"The vehicle must be new (not used), have its final assembly in the United States, be for personal use, and have a gross vehicle weight rating under 14,000 pounds. The loan must originate after December 31, 2024 and be a first lien secured by the vehicle. Leased vehicles do not qualify."}},
     {"@type":"Question","name":"Do I have to itemize to claim it?","acceptedAnswer":{"@type":"Answer","text":"No. The car loan interest deduction is above-the-line, so you can claim it whether you itemize or take the standard deduction. It is claimed on the new IRS Schedule 1-A, Part IV, where you also enter the vehicle's VIN."}},
     {"@type":"Question","name":"How long is the deduction available?","acceptedAnswer":{"@type":"Answer","text":"For tax years 2025 through 2028. You can deduct qualifying interest paid each year during that window, as long as the loan and vehicle continue to meet the requirements."}}
@@ -150,7 +150,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
       <label>Filing status</label>
       <div class="seg" id="segStatus">
         <button type="button" data-v="single" class="on">Single / HoH</button>
-        <button type="button" data-v="mfj">Married Filing Jointly</button>
+        <button type="button" data-v="mfj">Married Filing Jointly</button><button type="button" data-v="mfs">Married Filing Separately</button>
       </div>
     </div>
     <div class="row">
@@ -188,7 +188,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     <div class="result">
       <div class="rl">Estimated 2025 car loan interest deduction</div>
       <div class="amt" id="amt">$0</div>
-      <div class="note" id="note">Enter your interest and confirm eligibility to estimate the deduction.</div>
+      <div class="note" id="note" role="status" aria-live="polite">Enter your interest and confirm eligibility to estimate the deduction.</div>
     </div>
     <div class="brk" id="brk">
       <div class="brk-row"><span>Eligible interest (lesser of paid or $10,000)</span><span id="bMax">—</span></div>
@@ -205,20 +205,20 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
       <tbody>
         <tr><td>Maximum deduction</td><td>$10,000 of car loan interest per year</td></tr>
         <tr><td>Phase-out begins (MAGI)</td><td>$100,000 single / HoH · $200,000 married filing jointly</td></tr>
-        <tr><td>Phase-out rate</td><td>−$200 for each $1,000 of MAGI over the threshold (gone at $150,000 / $250,000)</td></tr>
+        <tr><td>Phase-out rate</td><td>−$200 for each $1,000 (or fraction) of MAGI over the threshold (gone at $150,000 / $250,000)</td></tr>
         <tr><td>Vehicle rules</td><td>New, U.S. final assembly, personal use, GVWR under 14,000 lbs</td></tr>
         <tr><td>Loan rules</td><td>Originated after Dec 31, 2024; first lien securing the vehicle; not a lease</td></tr>
         <tr><td>Tax years</td><td>2025 through 2028</td></tr>
         <tr><td>How to claim</td><td>Schedule 1-A, Part IV (with the VIN) — above-the-line</td></tr>
       </tbody>
     </table>
-    <p>Created by the One Big Beautiful Bill Act (OBBBA), this <strong>above-the-line</strong> deduction lets you deduct interest on a qualifying <strong>new</strong> car loan — whether or not you itemize. The catch is the eligibility: the vehicle must have its <strong>final assembly in the U.S.</strong>, be for <strong>personal use</strong>, weigh under 14,000 lbs, and the loan must have <strong>originated after December 31, 2024</strong> as a first lien on the vehicle. Leased vehicles and used cars don't qualify, and the phase-out is steep — $200 per $1,000 of MAGI over the threshold.</p>
+    <p>Created by the One Big Beautiful Bill Act (OBBBA), this <strong>after-AGI</strong> deduction lets you deduct interest on a qualifying <strong>new</strong> car loan — whether or not you itemize. The catch is the eligibility: the vehicle must have its <strong>final assembly in the U.S.</strong>, be for <strong>personal use</strong>, weigh under 14,000 lbs, and the loan must have <strong>originated after December 31, 2024</strong> as a first lien on the vehicle. Leased vehicles and used cars don't qualify, and the phase-out is steep — $200 per $1,000 of MAGI over the threshold.</p>
     <p>The deduction is claimed on the new <strong>Schedule 1-A, Part IV</strong>, where you enter the vehicle's VIN. For 2025, lenders received transition relief (Notice 2025-57) but should still provide a statement of total interest; in later years they'll issue a form similar to a 1098.</p>
 
     <h2>Questions</h2>
     <div class="faq-item"><div class="q">How much can I deduct?</div><div class="a">Up to $10,000 of interest, reduced once MAGI passes $100,000 (single/HoH) or $200,000 (joint) by $200 per $1,000 over, and gone entirely at $150,000 / $250,000.</div></div>
     <div class="faq-item"><div class="q">Which vehicles qualify?</div><div class="a">New (not used), final assembly in the U.S., personal use, GVWR under 14,000 lbs, financed with a first-lien loan taken after Dec 31, 2024. Leases don't qualify.</div></div>
-    <div class="faq-item"><div class="q">Do I have to itemize?</div><div class="a">No — it's above-the-line and works with the standard deduction. Claim it on Schedule 1-A, Part IV with the VIN.</div></div>
+    <div class="faq-item"><div class="q">Do I have to itemize?</div><div class="a">No — it reduces taxable income after AGI and works with the standard deduction. Claim it on Schedule 1-A, Part IV with the VIN.</div></div>
     <div class="faq-item"><div class="q">How long is it available?</div><div class="a">Tax years 2025 through 2028, as long as the loan and vehicle keep meeting the rules.</div></div>
 
     <div class="related">
@@ -256,6 +256,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
   function num(id){ var v=parseFloat($(id).value); return (isFinite(v)&&v>0)?v:0; }
 
   function compute(){
+    if(["interest","magi"].some(id=>{const v=Number($(id).value||0);return !Number.isFinite(v)||v<0||v>1e9;})){ $("amt").textContent="—";$("note").textContent="Enter valid nonnegative amounts."; $("brk").classList.remove("show");return; }
     var interest = num("interest");
     var magi = num("magi");
     var rate = parseFloat($("bracket").value) || 0;
