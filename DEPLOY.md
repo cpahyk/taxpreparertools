@@ -12,7 +12,7 @@ Use Node.js 22 and run `node scripts/build-public-site.cjs --preview`. Output is
 
 ## Production gate
 
-The current Windows executable is 101,679,235 bytes, larger than the Cloudflare Pages 25 MiB single asset limit. The owner has explicitly chosen unsigned distribution for version 4.0.0. Publish only the exact approved binary as a GitHub release asset or on the approved downloads.taxpreparertools.com host (e.g. R2), after verifying version, byte length and SHA-256. Publisher authenticity is not established. Obtain the real public HTTPS URL, configure `CONVERTER_DOWNLOAD_URL` in the hosting build environment, and run `node scripts/build-public-site.cjs --release`. The command first requires an explicit exact-binary approval matching converter/latest.json, then performs a full read-only streaming size and SHA-256 verification before generating the package. It fails closed on missing, inaccessible, unapproved or mismatched URL. It does not upload the executable or create a release.
+The current Windows executable is 101,679,235 bytes, larger than the Cloudflare Pages 25 MiB single asset limit. The owner has explicitly chosen unsigned distribution for version 4.0.0. Publish only the exact approved binary as a GitHub release asset or on the approved downloads.taxpreparertools.com host (e.g. R2), after verifying version, byte length and SHA-256. Publisher authenticity is not established. The verified public GitHub asset is recorded in converter/latest.json. Run `node scripts/build-public-site.cjs --release`; the optional `CONVERTER_DOWNLOAD_URL` environment override must pass the same HTTPS and digest checks. The command first requires an explicit exact-binary approval matching converter/latest.json, then performs a full read-only streaming size and SHA-256 verification before generating the package. It fails closed on missing, inaccessible, unapproved or mismatched URL. It does not upload the executable or create a release.
 
 Cloudflare Pages settings after verified acceptance:
 
@@ -20,7 +20,7 @@ Cloudflare Pages settings after verified acceptance:
 - Framework: None; Node 22
 - Build command: node scripts/build-public-site.cjs --release
 - Output directory: public-dist
-- Environment: CONVERTER_DOWNLOAD_URL (verified actual release URL)
+- Environment: optional CONVERTER_DOWNLOAD_URL (leave unset to use the verified manifest URL); Node 22
 
 The build excludes internal docs, backend source, administration scripts, migrations, configuration and the oversized executable. The original installer URL is retained as a redirect; generated updater metadata points to the verified mirror. Netlify fallback uses the same gated build command. Do not use GitHub Pages main/root or the legacy deploy.sh script for production.
 
@@ -46,6 +46,8 @@ After an approved production deployment, `node scripts/check-production-acceptan
 
 The owner has declined code signing for the current PDF to QBO Converter 4.0.0. scripts/installer-release-policy.json approves only that exact 101679235-byte artifact and SHA-256 a965438fa67b640a2e38c179a90a3764c2f326b537324b077d74d9de0397abc3 in unsigned mode. A new version or any byte change requires separate reviewed approval. Do not misrepresent the installer as signed or verified by a publisher; retain Windows protections. Run an appropriate malware scan and review the build provenance before distribution; the repository checks do not execute or scan the executable.
 
-After all PR checks pass, an authorized maintainer can upload the exact existing artifact to a GitHub release using the repository UI or authenticated GitHub CLI, or use the approved downloads host. Do not overwrite an existing release asset. The expected GitHub asset URL would be https://github.com/cpahyk/taxpreparertools/releases/download/v4.0.0/PDF_to_QBO_Converter.exe if the release/tag and filename are created exactly as shown; this is not a confirmed live URL. Verify the actual URL and entire download against metadata before setting CONVERTER_DOWNLOAD_URL. The public build fails closed on unapproved/missing/mismatched hosting. No publishing or hosting changes are performed by the checklist.
+Phase 18: the actual v4.0.0 GitHub release is published at https://github.com/cpahyk/taxpreparertools/releases/tag/v4.0.0. Isolated release workflow 52469567592 verified the draft re-download and then the anonymous public HTTPS stream (exact size and SHA-256). The default asset URL is https://github.com/cpahyk/taxpreparertools/releases/download/v4.0.0/PDF_to_QBO_Converter.exe. Do not overwrite the release asset. Release builds still fail closed on unapproved, missing or mismatched hosting. The separate release branch was not merged into main; public website hosting settings have not been changed.
 
 The alternative signed policy remains supported if the owner later chooses it; signed mode must use actual Valid Authenticode, timestamp, pinned publisher identity and exact artifact. Never store signing secrets in the repo.
+
+Run `node scripts/check-release-package.cjs` to test the actual release build and canonical sitemap, sensitive-page policy, legacy redirect and installer metadata without deploying. Confirm Cloudflare Pages uses the isolated output directory before merging, and run the live acceptance script after production deployment.

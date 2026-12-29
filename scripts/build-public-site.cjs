@@ -83,7 +83,7 @@ async function main(){
  // Read-only, no download hosting or billing changes. Failed verification leaves no build.
  const meta=JSON.parse(fs.readFileSync(path.join(root,metadataPath),'utf8'));
  if(mode==='--release')requireInstallerApproval(meta);
- const external=mode==='--release'?await verifyInstaller(process.env.CONVERTER_DOWNLOAD_URL||'',meta):null;
+ const external=mode==='--release'?await verifyInstaller(process.env.CONVERTER_DOWNLOAD_URL??meta.url,meta):null;
  fs.mkdirSync(output);
  try{
   for(const [rel,src] of sources){
