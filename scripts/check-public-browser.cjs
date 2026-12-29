@@ -74,7 +74,9 @@ async function main(){
     assert.equal(await page.evaluate(()=>document.activeElement.id),'navHamburger');
    }else assert.ok(await page.locator('#primaryNav a').first().isVisible());
    await page.screenshot({path:path.join(out,'homepage-'+w+'.png'),fullPage:true});
-   if(w===1440||w===390)await audit('homepage-'+w);
+   await audit('homepage-'+w);
+   const audience=await page.locator('.who-grid').evaluate(el=>({scroll:el.scrollWidth,view:el.clientWidth}));
+   assert.ok(audience.scroll<=audience.view+1,'Audience cards must reflow without horizontal scrolling');
    await click('.filter-btn[onclick*="filterTools(\'calc\'"]');
    const visible=await page.locator('#toolsGrid .tool-card:visible').count();
    assert.ok(visible>0&&visible<30);
@@ -163,5 +165,6 @@ async function main(){
   await browser.close();
  }
  assert.ok(checks.every(c=>c.status==='passed')&&errors.length===0,'Browser acceptance failed; inspect checks.json.');
+ assert.ok(reports.every(r=>r.findings.every(f=>!['serious','critical'].includes(f.impact))),'Serious accessibility findings; inspect accessibility.json.');
 }
 main().catch(err=>{console.error(err.message);process.exitCode=1;}).finally(()=>server.close());

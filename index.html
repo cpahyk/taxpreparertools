@@ -19,10 +19,6 @@
 <meta name="description" content="US tax return preparation and filing, CPA firm outsourcing, white-label client portal, PDF to QBO software and free tax calculators. Explore TaxPreparerTools." />
 
 <title>US Tax Preparation, CPA Support &amp; Software | TaxPreparerTools</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
 <style>
   #toolsGrid [hidden],.deadline-item[hidden]{display:none!important;}
   :root {
@@ -46,7 +42,7 @@
   html { scroll-behavior: smooth; }
 
   body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     background: var(--navy);
     color: var(--text);
     overflow-x: hidden;
@@ -96,7 +92,7 @@
   }
 
   .logo-text {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--white);
@@ -171,7 +167,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -193,7 +189,7 @@
     50% { opacity: 0.5; transform: scale(1.4); }
   }
   .launch-title {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: clamp(1.6rem, 3vw, 2.2rem);
     font-weight: 700;
     color: var(--white);
@@ -219,14 +215,14 @@
     flex-direction: column;
   }
   .launch-stat-num {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 1.5rem;
     font-weight: 700;
     color: var(--gold);
     line-height: 1;
   }
   .launch-stat-label {
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 0.66rem;
     color: var(--muted);
     text-transform: uppercase;
@@ -267,13 +263,13 @@
   .launch-mini:nth-child(3) { transform: rotateY(-6deg) translateX(-16px); margin-left: -16px; }
   .launch-card:hover .launch-mini { transform: rotateY(-2deg) translateX(0); margin-left: 0; }
   .launch-mini-acro {
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 0.92rem;
     font-weight: 700;
     color: var(--gold);
   }
   .launch-mini-name {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 0.85rem;
     color: var(--white);
     margin-top: 2px;
@@ -352,7 +348,7 @@
   }
 
   h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: clamp(2.6rem, 6vw, 5rem);
     font-weight: 900;
     line-height: 1.08;
@@ -449,7 +445,7 @@
   .stat-item { text-align: center; }
 
   .stat-num {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 2rem;
     font-weight: 700;
     color: var(--gold);
@@ -483,11 +479,11 @@
     text-transform: uppercase;
     color: var(--gold);
     margin-bottom: 14px;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
 
   h2 {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: clamp(1.8rem, 4vw, 3rem);
     font-weight: 700;
     color: var(--white);
@@ -520,30 +516,18 @@
     margin: 0 auto;
   }
 
-  /* ── Mobile carousel ── */
-  @media (max-width: 900px) {
-    .who-grid {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      gap: 14px;
-      padding-bottom: 16px;
-      /* hide scrollbar visually but keep functionality */
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      /* full-width so cards don't collapse */
-      max-width: 100%;
-    }
-    .who-grid::-webkit-scrollbar { display: none; }
-    .who-card {
-      flex: 0 0 72vw;
-      max-width: 280px;
-      scroll-snap-align: start;
-    }
+  /* Audience cards: accessible reflow instead of a hidden-scrollbar carousel. */
+  @media (max-width: 1200px) {
+    .who-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 480px) {
-    .who-card { flex: 0 0 80vw; }
+  @media (max-width: 900px) {
+    .who-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .who-card { min-width: 0; }
+  }
+  @media (max-width: 520px) {
+    .who-grid { grid-template-columns: minmax(0, 1fr); }
+    .who-grid .who-card { padding: 22px 18px; text-align: left; }
+    .who-grid .who-icon { font-size: 1.8rem; margin-bottom: 8px; }
   }
 
   .who-card {
@@ -570,7 +554,7 @@
   }
 
   .who-title {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--white);
@@ -586,7 +570,7 @@
   .carousel-hint {
     display: none;
     text-align: center;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 0.7rem;
     color: var(--muted);
     letter-spacing: 0.08em;
@@ -621,7 +605,7 @@
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     letter-spacing: 0.02em;
   }
 
@@ -677,7 +661,7 @@
     padding: 4px 12px;
     border-radius: 50px;
     margin-bottom: 20px;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
 
   .tag-pro { background: rgba(200,168,75,0.15); color: var(--gold); }
@@ -694,7 +678,7 @@
   }
 
   .tool-name {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 1.2rem;
     font-weight: 700;
     color: var(--white);
@@ -748,12 +732,12 @@
     color: var(--gold);
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     margin-bottom: 16px;
   }
 
   .featured-title {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 2.2rem;
     font-weight: 700;
     color: var(--white);
@@ -807,7 +791,7 @@
   }
 
   .calc-title {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 1.1rem;
     color: var(--white);
     margin-bottom: 24px;
@@ -826,7 +810,7 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     margin-bottom: 8px;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
 
   .calc-field input, .calc-field select {
@@ -837,7 +821,7 @@
     color: var(--white);
     padding: 11px 14px;
     font-size: 0.9rem;
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     outline: none;
     transition: border-color 0.2s;
     appearance: none;
@@ -861,7 +845,7 @@
     cursor: pointer;
     margin-top: 8px;
     transition: all 0.2s;
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   }
 
   .calc-btn:hover {
@@ -931,7 +915,7 @@
   .deadline-item:hover { background: var(--card-hover); border-radius: 8px; }
 
   .deadline-date {
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 0.85rem;
     color: var(--gold);
     font-weight: 500;
@@ -954,7 +938,7 @@
     font-weight: 700;
     padding: 4px 12px;
     border-radius: 50px;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -994,7 +978,7 @@
 
   .resource-type {
     font-size: 0.7rem;
-    font-family: 'DM Mono', monospace;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1003,7 +987,7 @@
   }
 
   .resource-title {
-    font-family: 'Playfair Display', serif;
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 1.05rem;
     font-weight: 700;
     color: var(--white);
@@ -1061,7 +1045,7 @@
     color: var(--white);
     padding: 13px 16px;
     font-size: 0.9rem;
-    font-family: 'DM Sans', sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     outline: none;
     transition: border-color 0.2s;
   }
@@ -1310,9 +1294,9 @@ body::before{display:none!important}
 .home-hero{padding:38px 0}
 .home-hero-grid{grid-template-columns:1fr;gap:24px}
 .home-guide{padding:20px}
-.business-grid{grid-template-columns:1fr}
 .business-banner{flex-direction:column;align-items:flex-start}
 }
+@media(max-width:700px){.business-grid{grid-template-columns:1fr}}
 @media(max-width:480px){
 .home-shell,.business-offerings{padding-left:16px;padding-right:16px}
 .home-actions{flex-direction:column}
