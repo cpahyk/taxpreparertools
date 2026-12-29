@@ -307,7 +307,25 @@ async function main(){
     .replace('https://tessdata.projectnaptha.com/4.0.0','/__test_ocr');
    return r.fulfill({contentType:'text/html',body:source});
   });
+  // Capture sanitized diagnostics only for these generated fixtures. Do not log
+  // document content or error details in the production page.
+  const diagnostics=[];
+  function record(kind,message){const item={kind,message:String(message).slice(0,1000)};diagnostics.push(item);console.log('OCR '+kind+' '+item.message);}
+  page.on('console',m=>{if(['error','warning','warn'].includes(m.type())||m.text().startsWith('OCR_FIXTURE'))record('console',m.text());});
+  page.on('requestfailed',req=>{if(req.url().includes('/__test_ocr/')||req.url().includes('/__test_pdf/'))record('requestfailed',req.url()+' '+req.failure()?.errorText);});
+  page.on('response',res=>{if(res.url().includes('/__test_ocr/')||res.url().includes('/__test_pdf/'))record('response',res.status()+' '+res.url());});
   await go('/pdf-insight.html');await click('[data-view=demo]');
+  await page.evaluate(()=>{
+   if(typeof Tesseract==='undefined')throw Error('OCR script did not load');
+   const recognize=Tesseract.recognize.bind(Tesseract);
+   Tesseract.recognize=async(image,langs,options)=>{
+    try{
+     // Test the actual worker, using same-origin assets and avoiding blob
+     // importScripts routing ambiguity in the isolated test server.
+     return await recognize(image,langs,{...options,workerBlobURL:false,logger:m=>console.log('OCR_FIXTURE progress '+m.status),errorHandler:e=>console.error('OCR_FIXTURE worker '+String(e))});
+    }catch(e){console.error('OCR_FIXTURE exception '+String(e?.stack||e));throw e;}
+   };
+  });
   const raster=await page.evaluate(()=>{
    const c=document.createElement('canvas');c.width=1320;c.height=320;const g=c.getContext('2d');
    g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
@@ -327,9 +345,12 @@ async function main(){
    assert.deepEqual(await page.locator('#txnBody .desc').allTextContents(),['SALES','DEPOSIT','SALES']);
    await click('#resetBtn');
   }
-  await verifyOCR('generated-scan.png',Buffer.from(raster.png,'base64'),'image/png');
-  await verifyOCR('generated-scan.pdf',makeScannedPdf(raster.width,raster.height,Buffer.from(raster.gray,'base64')),'application/pdf');
-  console.log('Real Tesseract.js: synthetic PNG and image-only PDF OCR and balances verified.');
+  try{
+   await verifyOCR('generated-scan.png',Buffer.from(raster.png,'base64'),'image/png');
+   console.log('Real Tesseract.js: generated PNG passed.');
+   await verifyOCR('generated-scan.pdf',makeScannedPdf(raster.width,raster.height,Buffer.from(raster.gray,'base64')),'application/pdf');
+   console.log('Real Tesseract.js: generated image-only PDF passed.');
+  }finally{fs.writeFileSync(path.join(out,'ocr-diagnostics.json'),JSON.stringify(diagnostics,null,2));}
  });
  await check('ai-mobile-reset',async()=>{
   await start(390,844);await mockSdk(false);

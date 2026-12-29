@@ -77,3 +77,8 @@ Phase 13 static 52462297794 and Chromium 52462297801 passed 25 scenarios, zero p
 Phase 14 OCR extension: pinned explicit upstream Tesseract 4.1.1 default worker, core 4.0.4 and English training-data path in public PDF Insights. Chromium fixture test serves those downloaded assets from a test-only local route, generates PNG raster and image-only PDF with no text layer, checks three transactions and reconciliation; no taxpayer data. OCR asset SHA-256s logged (not yet approved/pinned); CI result pending at commit creation. OCR compatibility remains unverified until the run passes.
 
 Phase 14 intermediate verification: static 52463516113 passed; browser 52463516199 passed all 25 functional checks but failed the new accessibility gate. Artifact 18120212412 confirms 12/13 audits clear, with the shared theme overriding PDF score text color. Added a scoped higher-specificity color declaration; verification pending. No gate bypass.
+
+
+## Phase 15 — OCR diagnostics and dependency integrity
+
+Static 52463880891 passed; browser 52463880873 verified all 13 axe audits have zero findings and 25/26 functional scenarios passed. Artifact 18121080845 records zero uncaught page errors; local mobile LCP 752 ms, observed layout shift 0. OCR failed on a generated fixture with the general document error; root cause not yet established. Added test-only error/progress/request diagnostics and direct same-origin worker mode (production worker settings unchanged), and fail-closed hashes for all seven previously observed OCR test assets. Signature audit 52463880961 remains failed. No production deployment or sensitive data used.

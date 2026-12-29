@@ -41,7 +41,7 @@ jobs:
             curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 "https://cdn.jsdelivr.net/npm/tesseract.js-core@v4.0.4/$asset" -o "$asset"
           done
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 120 'https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz' -o eng.traineddata.gz
-          sha256sum ./*
+          printf '%s\n' 'ed350f3752f81ee8f38769edc14d92d997dababe23b565c59879372cc46a2468  eng.traineddata.gz' 'c1dfae4179ae98f0942d60f3ed38a7e528627b200ee7a6bd8e2e28b78202a5c5  tesseract-core-simd.wasm' '747cc0ffb4ba10a4ef2c6c82fca5c969742c26cb06c7607f8fd4d5f4a285ab6b  tesseract-core-simd.wasm.js' 'a26ae92906331aa6303bda75e940ed56ae7d3f80ee60ad4074572405b25a83f7  tesseract-core.wasm' 'c7309ce105c085c6afffc18090d29a271c4991526a179b0a78b61ee708f5a09d  tesseract-core.wasm.js' '8f7b4d7bf094a01248ef838300bd70087fc4897d85b57ce7f15758c30b6d27c4  tesseract.min.js' 'c4b123de950bee47c418b7ee1c46f4d91b06c8eea3c447d27465900d344b47f4  worker.min.js' | sha256sum --check --strict
       - name: Exercise public site locally in Chromium
         env:
           BROWSER_TEST_NODE_MODULES: ${{ runner.temp }}/public-browser/node_modules
