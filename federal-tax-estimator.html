@@ -460,10 +460,10 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
 
             <div class="quarterly-box">
               <div class="qb-title">📆 Illustrative equal payments (not safe harbor; before withholding)</div>
-              <div class="qb-row"><span class="qb-q">Q1 2026</span><span class="qb-due">Due Apr 15, 2026</span><span class="qb-amt" id="q1">$0</span></div>
-              <div class="qb-row"><span class="qb-q">Q2 2026</span><span class="qb-due">Due Jun 15, 2026</span><span class="qb-amt" id="q2">$0</span></div>
-              <div class="qb-row"><span class="qb-q">Q3 2026</span><span class="qb-due">Due Sep 15, 2026</span><span class="qb-amt" id="q3">$0</span></div>
-              <div class="qb-row"><span class="qb-q">Q4 2026</span><span class="qb-due">Due Jan 15, 2027</span><span class="qb-amt" id="q4">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q1label">Q1 2026</span><span class="qb-due" id="q1due">Due Apr 15, 2026</span><span class="qb-amt" id="q1">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q2label">Q2 2026</span><span class="qb-due" id="q2due">Due Jun 15, 2026</span><span class="qb-amt" id="q2">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q3label">Q3 2026</span><span class="qb-due" id="q3due">Due Sep 15, 2026</span><span class="qb-amt" id="q3">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q4label">Q4 2026</span><span class="qb-due" id="q4due">Due Jan 15, 2027</span><span class="qb-amt" id="q4">$0</span></div>
             </div>
           </div>
         </div>
@@ -622,6 +622,14 @@ function getSaltDeduction(amount, status, magi) {
   const phasedCap = magi > threshold ? Math.max(floor, maxCap - 0.30 * (magi - threshold)) : maxCap;
   return Math.min(amount, phasedCap);
 }
+function illustrativePaymentDates(year){
+  const dates={
+    2025:['Apr 15, 2025','Jun 16, 2025','Sep 15, 2025','Jan 15, 2026'],
+    2026:['Apr 15, 2026','Jun 15, 2026','Sep 15, 2026','Jan 15, 2027'],
+    2027:['Apr 15, 2027','Jun 15, 2027','Sep 15, 2027','Jan 18, 2028 (projected)']
+  };
+  return dates[year]||dates[2026];
+}
 function handleTaxYearChange() {
   const year = getTaxYear();
   const d = getTaxData();
@@ -630,6 +638,11 @@ function handleTaxYearChange() {
   byId('calcYearSub', `Using ${year} IRS tax-year figures. Switch years anytime for planning or return review.`);
   byId('calcButton', `Calculate My ${year} Tax →`);
   byId('resultYearLabel', `Estimated ${year} Federal Tax`);
+  const paymentDates=illustrativePaymentDates(year);
+  paymentDates.forEach((due,i)=>{
+    byId('q'+(i+1)+'label','Q'+(i+1)+' '+year);
+    byId('q'+(i+1)+'due','Due '+due);
+  });
   byId('taxRefTitle', `📊 ${year} Tax Reference`);
   byId('refStdSingle', fmt0(d.stdDed.single));
   byId('refStdMFJ', fmt0(d.stdDed.mfj));

@@ -22,3 +22,7 @@ console.log('Tax planning formula and source regressions passed.');
 
 close(m.payroll({year:2027,status:'single',profit:100000,ssWages:192300,medicareWages:192300}).ss,0);
 close(m.preferential({year:2027,status:'single',taxable:60000,qualified:20000}).tax,1342.5);
+
+vm.runInNewContext(f.slice(f.indexOf('function illustrativePaymentDates('),f.indexOf('function handleTaxYearChange(')),ctx);
+assert.equal(ctx.illustrativePaymentDates(2025)[1],'Jun 16, 2025');
+assert.equal(ctx.illustrativePaymentDates(2027)[3],'Jan 18, 2028 (projected)');
