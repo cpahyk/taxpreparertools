@@ -204,7 +204,10 @@ async function main(){
   await go('/pdf-insight.html');await click('[data-view=demo]');
   await page.locator('#fileInput').setInputFiles({name:'empty.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(0)});await text('#errorBox','Choose a non-empty file of 20 MB or less.');
   await page.locator('#fileInput').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from('synthetic fixture; mocked reader')});
-  await text('#txnCount','3');assert.ok((await page.locator('#txnBody').textContent()).includes(malicious));assert.equal(await page.locator('#txnBody img').count(),0);
+  await text('#txnCount','3');assert.ok((await page.locator('#txnBody').textContent()).includes(malicious.replace(/[^a-zA-Z0-9 .,#&'-]/g,'')));assert.equal(await page.locator('#txnBody img').count(),0);
+  // Exercise the renderer directly as well, independently of parser normalization.
+  await page.evaluate(value=>{const rows=[{date:'01/01',desc:value,amount:100,balance:1000}];renderResults(rows,analyze(rows));},malicious);
+  await text('#txnCount','1');assert.equal(await page.locator('#txnBody .desc').textContent(),malicious);assert.equal(await page.locator('#txnBody img').count(),0);
   await click('#resetBtn');await text('#txnCount','0');assert.equal(await page.locator('#txnBody tr').count(),0);assert.equal(await page.locator('#metrics').textContent(),'');assert.equal(await page.locator('#flagsContainer').textContent(),'');assert.equal(await page.evaluate(()=>window.__fixtureExecuted),undefined);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'dropzone');
  });
