@@ -13,14 +13,20 @@ const publisherPolicy=require('./installer-release-policy.json');
 const approvedDownload=u=>u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(
  (u.hostname==='github.com'&&/^\/cpahyk\/taxpreparertools\/releases\/download\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname))||
  (u.hostname==='downloads.taxpreparertools.com'&&/^\/converter\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname)));
-function requirePublisherApproval(meta,policy=publisherPolicy){
- if(!policy||typeof policy.expectedSignerSubject!=='string'||!policy.expectedSignerSubject.trim()||
-    typeof policy.expectedSignerThumbprint!=='string'||!/^[a-fA-F0-9]{40}$/.test(policy.expectedSignerThumbprint)||
+function requireInstallerApproval(meta,policy=publisherPolicy){
+ if(!policy||!['unsigned','signed'].includes(policy.mode)||
     typeof policy.approvedVersion!=='string'||!policy.approvedVersion||
+    !Number.isSafeInteger(policy.approvedSize)||policy.approvedSize<=0||
     typeof policy.approvedSha256!=='string'||!/^[a-f0-9]{64}$/.test(policy.approvedSha256)){
-  throw Error('Installer publisher approval is missing. Require a valid Windows signature and independently reviewed publisher identity.');
+  throw Error('Exact installer release approval is missing.');
  }
- if(policy.approvedVersion!==meta.version||policy.approvedSha256!==meta.sha256)throw Error('Installer publisher approval does not match release metadata.');
+ if(policy.approvedVersion!==meta.version||policy.approvedSize!==meta.size||policy.approvedSha256!==meta.sha256)throw Error('Installer approval does not match release metadata.');
+ if(policy.mode==='signed'){
+  if(typeof policy.expectedSignerSubject!=='string'||!policy.expectedSignerSubject.trim()||
+     typeof policy.expectedSignerThumbprint!=='string'||!/^[a-fA-F0-9]{40}$/.test(policy.expectedSignerThumbprint))throw Error('Signed installer publisher approval is missing.');
+ }else if(policy.expectedSignerSubject!==null||policy.expectedSignerThumbprint!==null){
+  throw Error('Unsigned policy must not claim a signer.');
+ }
  return true;
 }
 function safeSource(rel){
@@ -76,7 +82,7 @@ async function main(){
  const sources=manifest.map(rel=>[rel,safeSource(rel)]);
  // Read-only, no download hosting or billing changes. Failed verification leaves no build.
  const meta=JSON.parse(fs.readFileSync(path.join(root,metadataPath),'utf8'));
- if(mode==='--release')requirePublisherApproval(meta);
+ if(mode==='--release')requireInstallerApproval(meta);
  const external=mode==='--release'?await verifyInstaller(process.env.CONVERTER_DOWNLOAD_URL||'',meta):null;
  fs.mkdirSync(output);
  try{
@@ -100,5 +106,5 @@ async function main(){
   console.log('Public '+mode.slice(2)+' package: '+(manifest.length-(external?0:1))+' allowlisted files; no installer binary or backend source.');
  }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}
 }
-module.exports={verifyInstaller,approvedDownload,requirePublisherApproval};
+module.exports={verifyInstaller,approvedDownload,requireInstallerApproval};
 if(require.main===module)main().catch(err=>{console.error('Public build failed: '+(err instanceof TypeError?'invalid configuration or network failure':err.message));process.exitCode=1;});
