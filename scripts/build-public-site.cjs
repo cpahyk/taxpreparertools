@@ -9,9 +9,20 @@ const manifest=require('./public-site-files.json');
 const MAX_ASSET=25*1024*1024;
 const legacy='/converter/PDF_to_QBO_Converter.exe';
 const metadataPath='converter/latest.json';
+const publisherPolicy=require('./installer-release-policy.json');
 const approvedDownload=u=>u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(
  (u.hostname==='github.com'&&/^\/cpahyk\/taxpreparertools\/releases\/download\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname))||
  (u.hostname==='downloads.taxpreparertools.com'&&/^\/converter\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname)));
+function requirePublisherApproval(meta,policy=publisherPolicy){
+ if(!policy||typeof policy.expectedSignerSubject!=='string'||!policy.expectedSignerSubject.trim()||
+    typeof policy.expectedSignerThumbprint!=='string'||!/^[a-fA-F0-9]{40}$/.test(policy.expectedSignerThumbprint)||
+    typeof policy.approvedVersion!=='string'||!policy.approvedVersion||
+    typeof policy.approvedSha256!=='string'||!/^[a-f0-9]{64}$/.test(policy.approvedSha256)){
+  throw Error('Installer publisher approval is missing. Require a valid Windows signature and independently reviewed publisher identity.');
+ }
+ if(policy.approvedVersion!==meta.version||policy.approvedSha256!==meta.sha256)throw Error('Installer publisher approval does not match release metadata.');
+ return true;
+}
 function safeSource(rel){
  if(typeof rel!=='string'||rel.includes('\\')||rel.split('/').some(p=>!p||p==='.'||p==='..')||path.isAbsolute(rel))throw Error('Invalid public manifest path');
  if(!/^(?:[a-z0-9-]+\.html|(?:blog|tools|embed)\/[a-z0-9-]+\.html|assets\/(?:js\/)?[a-z0-9-]+\.(?:js|png|svg)|\.nojekyll|\.well-known\/microsoft-identity-association\.json|218cc93d80664dadab37fb57bed01ef0\.txt|CNAME|_headers|_redirects|acronyms\.json|ads\.txt|browserconfig\.xml|favicon\.ico|llms\.txt|professional-light\.css|robots\.txt|site\.webmanifest|sitemap\.xml|converter\/latest\.json)$/.test(rel))throw Error('Disallowed public manifest path: '+rel);
@@ -65,6 +76,7 @@ async function main(){
  const sources=manifest.map(rel=>[rel,safeSource(rel)]);
  // Read-only, no download hosting or billing changes. Failed verification leaves no build.
  const meta=JSON.parse(fs.readFileSync(path.join(root,metadataPath),'utf8'));
+ if(mode==='--release')requirePublisherApproval(meta);
  const external=mode==='--release'?await verifyInstaller(process.env.CONVERTER_DOWNLOAD_URL||'',meta):null;
  fs.mkdirSync(output);
  try{
@@ -88,5 +100,5 @@ async function main(){
   console.log('Public '+mode.slice(2)+' package: '+(manifest.length-(external?0:1))+' allowlisted files; no installer binary or backend source.');
  }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}
 }
-module.exports={verifyInstaller,approvedDownload};
+module.exports={verifyInstaller,approvedDownload,requirePublisherApproval};
 if(require.main===module)main().catch(err=>{console.error('Public build failed: '+(err instanceof TypeError?'invalid configuration or network failure':err.message));process.exitCode=1;});

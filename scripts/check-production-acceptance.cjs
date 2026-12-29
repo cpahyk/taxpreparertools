@@ -1,7 +1,7 @@
 'use strict';
 // Read-only production acceptance. Never sends data or credentials.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {approvedDownload,verifyInstaller}=require('./build-public-site.cjs');
+const {approvedDownload,verifyInstaller,requirePublisherApproval}=require('./build-public-site.cjs');
 const origin='https://www.taxpreparertools.com';
 const paths=['/admin/','/server/','/scripts/build-public-site.cjs','/supabase/','/.git/config','/cloudflare-worker.js','/wrangler.toml','/deploy.sh','/DEPLOY.md'];
 async function request(route,{follow=true}={}){
@@ -17,6 +17,8 @@ async function request(route,{follow=true}={}){
 }
 const isNoindex=res=>/noindex/i.test(res.headers.get('x-robots-tag')||'');
 async function main(){
+ const local=JSON.parse(fs.readFileSync('converter/latest.json','utf8'));
+ requirePublisherApproval(local);
  const sitemap=await request('/sitemap.xml');assert.equal(sitemap.status,200);
  const urls=[...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
  const expected=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
@@ -46,7 +48,6 @@ async function main(){
   assert.ok([403,404,410].includes(res.status),route+' unexpectedly accessible: '+res.status);
   await res.body?.cancel();
  }
- const local=JSON.parse(fs.readFileSync('converter/latest.json','utf8'));
  const res=await request('/converter/latest.json');assert.equal(res.status,200);
  const live=await res.json();
  for(const k of ['version','size','sha256'])assert.equal(live[k],local[k],'Updater metadata mismatch: '+k);

@@ -33,7 +33,27 @@ jobs:
           }
           $report | ConvertTo-Json | Tee-Object -FilePath "$env:RUNNER_TEMP/installer-publisher.json"
           if ($sig.Status -ne 'Valid') { throw 'Publisher signature not valid; do not publish installer' }
-          Write-Host 'Signature valid; independently confirm expected publisher and thumbprint before release.'
+          $policy = Get-Content scripts/installer-release-policy.json -Raw | ConvertFrom-Json
+          if ([string]::IsNullOrWhiteSpace($policy.expectedSignerSubject) -or $policy.expectedSignerThumbprint -notmatch '^[0-9A-Fa-f]{40}
+      - name: Upload publisher report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-publisher
+          path: ${{ runner.temp }}/installer-publisher.json
+          if-no-files-found: error
+          retention-days: 7
+) {
+            throw 'Publisher approval missing; obtain independently verified signer identity before release'
+          }
+          if ($sig.SignerCertificate.Thumbprint -ne $policy.expectedSignerThumbprint -or $sig.SignerCertificate.Subject -cne $policy.expectedSignerSubject) {
+            throw 'Valid signature but publisher identity does not match approved policy'
+          }
+          if ($policy.approvedVersion -cne $meta.version -or $policy.approvedSha256 -cne $hash) {
+            throw 'Publisher approval does not match exact installer version and digest'
+          }
+          if (-not $sig.TimeStamperCertificate) { throw 'Trusted timestamp missing; do not publish installer' }
+          Write-Host 'Valid timestamped signature; signer and exact release digest match reviewed policy.'
       - name: Upload publisher report
         if: always()
         uses: actions/upload-artifact@v4
