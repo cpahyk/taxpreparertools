@@ -1,84 +1,35 @@
-# TaxPreparerTools Deployment Guide
+# TaxPreparerTools deployment guide
 
-TaxPreparerTools is a **static site** published directly from the repository root. There is no application build step for the public site.
+## Current state / migration gate
 
-## Recommended production setup: Cloudflare Pages
+The previous root-publish setup must be replaced, not merely hidden with robots.txt. This branch introduces an explicit reviewed manifest and a separate output directory. The repository itself is public: the build is not a way to make GitHub source private.
 
-Connect the GitHub repository:
+Do not merge or change the production build configuration until the installer has a verified external distribution URL and the preview is accepted. No external installer upload or hosting setting change is performed by these scripts.
 
-- Repository: `cpahyk/taxpreparertools`
-- Production branch: `main`
-- Framework preset: **None**
-- Build command: `exit 0`
-- Build output directory: `.`
+## Preview (no credentials or downloads)
 
-Every commit pushed to `main` should create a new production deployment.
+Use Node.js 22 and run `node scripts/build-public-site.cjs --preview`. Output is `public-dist`. The preview excludes the Windows executable and updater manifest, disables the converter download button, and sets noindex/disallow. Never use preview mode for a production deployment. It does not verify live third-party services.
 
-### Custom domains
+## Production gate
 
-Attach both:
+The current Windows executable is 101,679,235 bytes, larger than the Cloudflare Pages 25 MiB single asset limit. Publish the unchanged binary as a reviewed GitHub release asset or on the approved downloads.taxpreparertools.com host (e.g. R2), after verifying publisher and SHA-256. Obtain the real public HTTPS URL, configure `CONVERTER_DOWNLOAD_URL` in the hosting build environment, and run `node scripts/build-public-site.cjs --release`. The command performs a full read-only streaming size and SHA-256 verification against converter/latest.json before generating the package. It fails closed on missing, inaccessible, unapproved or mismatched URL. It does not upload the executable or create a release.
 
-- `taxpreparertools.com`
-- `www.taxpreparertools.com`
+Cloudflare Pages settings after verified acceptance:
 
-Choose one canonical host and redirect the other to it. The HTML currently uses `https://www.taxpreparertools.com/` as the canonical public origin.
+- Repository: cpahyk/taxpreparertools; production branch main
+- Framework: None; Node 22
+- Build command: node scripts/build-public-site.cjs --release
+- Output directory: public-dist
+- Environment: CONVERTER_DOWNLOAD_URL (verified actual release URL)
 
-Before changing DNS or removing an older host, verify:
+The build excludes internal docs, backend source, administration scripts, migrations, configuration and the oversized executable. The original installer URL is retained as a redirect; generated updater metadata points to the verified mirror. Netlify fallback uses the same gated build command. Do not use GitHub Pages main/root or the legacy deploy.sh script for production.
 
-1. Homepage loads over HTTPS.
-2. `/tools.html`, `/resources.html`, `/deadlines.html`, and `/blog/` load.
-3. Calculator pages execute JavaScript normally.
-4. `professional-light.css` is served and the white theme is visible.
-5. Images, downloads, PDF tools, and converter pages load.
-6. `sitemap.xml`, `robots.txt`, `ads.txt`, and `llms.txt` are accessible.
-7. Legacy routes in `_redirects` resolve correctly.
-8. The custom 404 page works.
-9. Both apex and `www` domains have valid SSL.
+## Acceptance and rollback
 
-## Static-host compatibility files
+Run `node scripts/check-public-build.cjs` and the existing GitHub validation suite. Verify the preview pages, all sitemap routes, HTTPS/canonical domains, mobile navigation, calculator interactions, login/recovery, PDF and AI pages, contact form and embed routes. Check HTTP status/headers for clean and .html URLs, including blocked administrative/backend paths. Ensure iframe embeds remain functional.
 
-The repository includes:
+Verify the real installer download from the original stable URL, compare byte length and SHA-256, and verify the updater manifest and licensing (without modifying payment configuration). A SHA-256 check does not prove publisher authenticity; use Windows code signing and publisher verification separately.
 
-- `_headers` — Cloudflare Pages/static-host security headers.
-- `_redirects` — legacy-route redirects for Cloudflare Pages-compatible hosts.
-- `404.html` — branded not-found and clean-URL recovery page.
-- `.nojekyll` — prevents GitHub Pages Jekyll processing if GitHub Pages is used as a fallback.
-- `CNAME` — retained for GitHub Pages compatibility.
-- `netlify.toml` — compatibility configuration if the site is temporarily deployed through Netlify.
-- `_config.yml` — legacy GitHub Pages metadata only; the production site does not require a Jekyll build.
+Only then change production build settings and deploy the reviewed commit. Retain rollback to the previous verified deployment if a required workflow fails. Avoid deleting previous hosting configuration before acceptance.
 
-## GitHub validation
-
-The workflow at `.github/workflows/validate-site.yml` runs on every push to `main` and checks:
-
-- inline JavaScript syntax,
-- JSON-LD validity,
-- sitemap file coverage,
-- professional-light theme coverage,
-- internal HTML links,
-- tools-directory integrity, and
-- live tool routes.
-
-A failed validation should be fixed before treating the deployment as production-ready.
-
-## Normal update workflow
-
-1. Make the site change.
-2. Commit it to `main`.
-3. Confirm the validation workflow passes.
-4. Confirm the hosting provider created a deployment for the same commit.
-5. Verify the live site before considering the change complete.
-
-## Deployment troubleshooting
-
-If GitHub `main` contains newer content but the public site still shows an older version:
-
-1. Check the hosting provider's latest production deployment SHA.
-2. Confirm the connected repository is `cpahyk/taxpreparertools`.
-3. Confirm the production branch is `main`.
-4. Confirm build output is the repository root (`.`).
-5. Trigger a new deployment from the latest `main` commit.
-6. Purge the CDN cache only after confirming the deployment contains the new files.
-7. Verify `index.html` and `professional-light.css` directly on the production domain.
-
-Do not delete the old hosting configuration until the new production host, custom domains, SSL, redirects, calculators, images, downloads, and principal pages have all been verified.
+Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/

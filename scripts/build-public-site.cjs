@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..');
+const output=path.join(root,'public-dist');
+const manifest=require('./public-site-files.json');
+const MAX_ASSET=25*1024*1024;
+const legacy='/converter/PDF_to_QBO_Converter.exe';
+const metadataPath='converter/latest.json';
+const approvedDownload=u=>u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(
+ (u.hostname==='github.com'&&/^\/cpahyk\/taxpreparertools\/releases\/download\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname))||
+ (u.hostname==='downloads.taxpreparertools.com'&&/^\/converter\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname)));
+function safeSource(rel){
+ if(typeof rel!=='string'||rel.includes('\\')||rel.split('/').some(p=>!p||p==='.'||p==='..')||path.isAbsolute(rel))throw Error('Invalid public manifest path');
+ if(!/^(?:[a-z0-9-]+\.html|(?:blog|tools|embed)\/[a-z0-9-]+\.html|assets\/(?:js\/)?[a-z0-9-]+\.(?:js|png|svg)|\.nojekyll|\.well-known\/microsoft-identity-association\.json|218cc93d80664dadab37fb57bed01ef0\.txt|CNAME|_headers|_redirects|acronyms\.json|ads\.txt|browserconfig\.xml|favicon\.ico|llms\.txt|professional-light\.css|robots\.txt|site\.webmanifest|sitemap\.xml|converter\/latest\.json)$/.test(rel))throw Error('Disallowed public manifest path: '+rel);
+ let current=root;
+ for(const part of rel.split('/')){
+  current=path.join(current,part);
+  if(fs.lstatSync(current).isSymbolicLink())throw Error('Symlink in public asset path: '+rel);
+ }
+ const stat=fs.statSync(current);
+ if(!stat.isFile()||stat.size>MAX_ASSET)throw Error('Invalid or oversized public asset: '+rel);
+ return current;
+}
+async function verifyInstaller(raw,meta){
+ const url=new URL(raw);
+ if(!approvedDownload(url))throw Error('Installer URL must be an approved HTTPS release or downloads host.');
+ if(!Number.isSafeInteger(meta.size)||meta.size<=0||meta.size>200*1024*1024||!/^[a-f0-9]{64}$/.test(meta.sha256))throw Error('Invalid installer metadata.');
+ let current=url;let response;
+ const signal=AbortSignal.timeout(180000);
+ for(let i=0;i<5;i++){
+  response=await fetch(current,{redirect:'manual',signal,headers:{Accept:'application/octet-stream'}});
+  if(![301,302,303,307,308].includes(response.status))break;
+  const location=response.headers.get('location');
+  await response.body?.cancel();
+  if(!location)throw Error('Missing installer redirect');
+  current=new URL(location,current);
+  // GitHub release CDN is the only approved redirect destination.
+  if(current.protocol!=='https:'||current.username||current.password||current.port||current.hash||
+     !['release-assets.githubusercontent.com','objects.githubusercontent.com','github.com','downloads.taxpreparertools.com'].includes(current.hostname))throw Error('Unapproved installer redirect');
+ }
+ if(!response?.ok||!response.body)throw Error('Installer mirror not downloadable');
+ let bytes=0;
+ const digest=crypto.createHash('sha256');
+ for await(const chunk of response.body){
+  bytes+=chunk.length;
+  if(bytes>meta.size)throw Error('Installer size mismatch');
+  digest.update(chunk);
+ }
+ if(bytes!==meta.size||digest.digest('hex')!==meta.sha256)throw Error('Installer integrity mismatch');
+ return url.href;
+}
+async function main(){
+ const mode=process.argv[2];
+ if(!['--preview','--release'].includes(mode)||process.argv.length!==3)throw Error('Choose --preview or --release.');
+ if(fs.existsSync(output)){
+  if(fs.lstatSync(output).isSymbolicLink()||!fs.statSync(output).isDirectory())throw Error('Unsafe output path');
+  fs.rmSync(output,{recursive:true});
+ }
+ const unique=new Set(manifest);
+ if(unique.size!==manifest.length)throw Error('Duplicate manifest path');
+ for(const p of ['index.html','_headers','_redirects','sitemap.xml',metadataPath,'pdf-to-qbo-converter.html'])if(!unique.has(p))throw Error('Missing required asset: '+p);
+ const sources=manifest.map(rel=>[rel,safeSource(rel)]);
+ // Read-only, no download hosting or billing changes. Failed verification leaves no build.
+ const meta=JSON.parse(fs.readFileSync(path.join(root,metadataPath),'utf8'));
+ const external=mode==='--release'?await verifyInstaller(process.env.CONVERTER_DOWNLOAD_URL||'',meta):null;
+ fs.mkdirSync(output);
+ try{
+  for(const [rel,src] of sources){
+   const dest=path.join(output,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(src,dest);
+  }
+  const page=path.join(output,'pdf-to-qbo-converter.html');
+  const html=fs.readFileSync(page,'utf8');
+  const link=/<a class="btn btn-ghost" href="https:\/\/www\.taxpreparertools\.com\/converter\/PDF_to_QBO_Converter\.exe" download>Download →<\/a>/;
+  if(!link.test(html))throw Error('Converter download anchor missing');
+  if(external){
+   // Preserve the original stable download route for existing links and updater clients.
+   fs.appendFileSync(path.join(output,'_redirects'),'\n'+legacy+' '+external+' 302\n');
+   fs.writeFileSync(path.join(output,metadataPath),JSON.stringify({...meta,url:external},null,2)+'\n');
+  }else{
+   fs.writeFileSync(page,html.replace(link,'<span class="btn btn-ghost" aria-disabled="true">Download unavailable in preview</span>').replace('<a href="/converter/latest.json">Release metadata and SHA-256 checksum</a>','Release metadata available in verified production builds'));
+   fs.rmSync(path.join(output,metadataPath));
+   fs.writeFileSync(path.join(output,'_headers'),fs.readFileSync(path.join(output,'_headers'),'utf8')+'\n/*\n  X-Robots-Tag: noindex, nofollow\n');
+   fs.writeFileSync(path.join(output,'robots.txt'),'User-agent: *\nDisallow: /\n');
+  }
+  console.log('Public '+mode.slice(2)+' package: '+(manifest.length-(external?0:1))+' allowlisted files; no installer binary or backend source.');
+ }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}
+}
+main().catch(err=>{console.error('Public build failed: '+(err instanceof TypeError?'invalid configuration or network failure':err.message));process.exitCode=1;});
