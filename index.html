@@ -18,7 +18,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="US tax return preparation and filing, CPA firm outsourcing, white-label client portal, PDF to QBO software and free tax calculators. Explore TaxPreparerTools." />
 
-<title>US Tax Services &amp; CPA Software | TaxPreparerTools</title>
+<title>US Tax Preparation, CPA Support &amp; Software | TaxPreparerTools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
@@ -1249,129 +1249,146 @@
 </script>
   
   <link rel="stylesheet" href="/professional-light.css">
+
+<style id="professional-home-layout">
+:root{--home-ink:#122b43;--home-muted:#52647a;--home-accent:#155fa0;--home-border:#dce5ee}
+body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body::before{display:none!important}
+.home-skip{position:fixed;top:8px;left:12px;z-index:1000;padding:12px 16px;background:#fff;color:#155fa0;transform:translateY(-180%);border:2px solid #155fa0;border-radius:6px}
+.home-skip:focus{transform:none}
+.home-nav{position:sticky;top:0;padding:14px clamp(16px,3vw,40px);gap:18px;min-height:66px}
+.home-nav .logo-text{font-family:inherit;font-size:1.1rem;white-space:nowrap}
+.home-nav ul{gap:14px}
+.home-nav ul a{font-size:.82rem}
+.home-nav .home-portal-login{font-weight:700;color:#155fa0!important}
+.home-nav .nav-cta{display:inline-block;padding:9px 14px}
+.home-shell{max-width:1200px;margin:0 auto;padding:0 24px}
+.home-hero{background:linear-gradient(125deg,#fff 12%,#f0f6fb 100%);border-bottom:1px solid var(--home-border);padding:64px 0 52px}
+.home-hero-grid{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:clamp(32px,5vw,72px)}
+.home-eyebrow{font:700 .76rem/1.5 system-ui,sans-serif;letter-spacing:.075em;text-transform:uppercase;color:var(--home-accent)!important;margin:0 0 12px}
+.home-hero h1{font-family:inherit;font-weight:760;font-size:clamp(2.1rem,4.3vw,3.8rem);line-height:1.12;letter-spacing:-.045em;margin:0 0 20px}
+.home-hero h1 span{color:var(--home-accent)}
+.home-lead{font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.7;max-width:620px}
+.home-actions{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 18px}
+.home-actions a{padding:12px 20px;border-radius:8px;min-height:44px;text-align:center}
+.home-small{font-size:.83rem;line-height:1.6}
+.home-small a{color:var(--home-accent);font-weight:650}
+.home-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0 12px}
+.home-forms div{border-left:2px solid #b9d4e9;padding-left:12px;min-width:0}
+.home-forms strong,.home-forms span{display:block}
+.home-forms strong{font-size:clamp(.88rem,1.4vw,1.15rem);color:var(--home-ink)}
+.home-forms span{font-size:.75rem;color:var(--home-muted)}
+.home-guide{background:#fff;border:1px solid var(--home-border);border-radius:16px;padding:26px;box-shadow:0 12px 35px rgba(18,43,67,.07)}
+.home-guide h2{font-family:inherit;font-size:1.35rem;line-height:1.3;margin:0 0 12px;text-align:left}
+.home-guide a{display:flex;gap:16px;justify-content:space-between;align-items:center;color:var(--home-ink);border-top:1px solid var(--home-border);padding:16px 3px;text-decoration:none}
+.home-guide a:hover{color:var(--home-accent);background:#f5f9fd}
+.home-guide a strong,.home-guide a small{display:block}
+.home-guide a small{color:var(--home-muted);font-size:.82rem;margin-top:3px}
+.home-section-head{margin-bottom:24px}
+.home-section-head h2{font-family:inherit;font-size:clamp(1.5rem,3vw,2.15rem);line-height:1.25;letter-spacing:-.025em;margin:0 0 10px}
+.business-offerings{max-width:1200px;padding:48px 24px}
+.business-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.business-card{padding:24px;gap:12px}
+.business-card h3,.business-banner h3{font-family:inherit}
+.business-card .business-cta,.business-banner .business-cta{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.tools-section,.featured-section,.deadlines-section,.resources-section,.launch-section,.who-section,.cta-section{padding-top:44px;padding-bottom:44px}
+.section-header{margin-bottom:24px}
+.tools-filter{flex-wrap:wrap}
+.filter-btn{min-height:40px}
+.tools-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.tool-card{min-width:0}
+.home-nav .nav-hamburger{min-height:44px;min-width:44px;align-items:center;justify-content:center}
+@media(max-width:1350px){
+.home-nav .nav-hamburger{display:flex}
+.home-nav ul{display:none!important;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:#fff!important;padding:8px 20px 18px;max-height:calc(100dvh - 70px);overflow:auto}
+.home-nav ul.mobile-open{display:flex!important}
+.home-nav ul li{width:100%;text-align:left}
+.home-nav ul li a{display:block;padding:12px;font-size:1rem}
+.home-nav ul .nav-cta{margin-top:4px;text-align:center}
+}
+@media(max-width:820px){
+.home-hero{padding:38px 0}
+.home-hero-grid{grid-template-columns:1fr;gap:24px}
+.home-guide{padding:20px}
+.business-grid{grid-template-columns:1fr}
+.business-banner{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:480px){
+.home-shell,.business-offerings{padding-left:16px;padding-right:16px}
+.home-actions{flex-direction:column}
+.home-actions a{width:100%}
+.home-forms{grid-template-columns:1fr 1fr}
+.home-forms div:last-child{grid-column:1/-1}
+.home-nav .logo-text{font-size:1rem}
+.business-card{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){.home-hero *,.home-nav *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
 <!-- NAV -->
-<nav>
-  <a href="index.html" class="logo">
+<a class="home-skip" href="#main-content">Skip to main content</a>
+<nav aria-label="Primary navigation" class="home-nav">
+  <a href="/" class="logo" aria-label="TaxPreparerTools home">
     <div class="logo-icon">⚖</div>
     <span class="logo-text">TaxPreparer<span>Tools</span></span>
   </a>
-  <button id="navHamburger" class="nav-hamburger" aria-label="Menu" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
+  <button type="button" id="navHamburger" class="nav-hamburger" aria-label="Menu" aria-expanded="false" aria-controls="primaryNav"><span></span><span></span><span></span></button>
   <ul id="primaryNav">
     <li><a href="/tax-services">Tax Services</a></li>
     <li><a href="/cpa-portal">CPA Portal</a></li>
-    <li><a href="/white-label">White Label</a></li>
+    <li><a href="/bookkeeping">CPA Support</a></li>
     <li><a href="downloads.html">Software</a></li>
     <li><a href="tools.html">Free Tools</a></li>
     <li><a href="resources.html">Resources</a></li>
     <li><a href="about.html">About</a></li>
-    <li><a href="contact.html" class="nav-cta">Contact Us</a></li>
+    <li><a href="login.html">Tools sign in</a></li>
+    <li><a href="https://portal.taxpreparertools.com/" class="home-portal-login">Portal sign in</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
   </ul>
 </nav>
 
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 
 <!-- HERO -->
-<div class="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-  <div class="hero-content">
-    <div class="hero-badge">Tax expertise · Practical technology</div>
-    <h1>U.S. Tax Services &amp;<br><em>Accounting Technology</em></h1>
-    <p class="hero-sub">Tax return preparation and filing for individuals and businesses, CPA firm support, practice management software, and free tax tools — all from TaxPreparerTools.</p>
-    <div class="hero-actions"><a href="contact.html" class="btn-primary">Request Tax Services</a><a href="/cpa-portal" class="btn-outline">Explore CPA Portal</a></div>
-    <div class="hero-quick"><a href="/white-label">White-label solutions</a><a href="pdf-to-qbo-converter.html">PDF to QBO Converter</a><a href="#tools">Free tax calculators</a></div>
-    <div class="hero-stats">
-      <div class="stat-item"><span class="stat-num">1040</span><span class="stat-label">Individual returns</span></div>
-      <div class="stat-item"><span class="stat-num">1065</span><span class="stat-label">Partnership returns</span></div>
-      <div class="stat-item"><span class="stat-num">1120 / 1120-S</span><span class="stat-label">Corporate returns</span></div>
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-shell home-hero-grid">
+    <div class="home-intro">
+      <p class="home-eyebrow">U.S. tax services &amp; accounting technology</p>
+      <h1 id="home-title">Expert tax support.<br><span>Smarter practice tools.</span></h1>
+      <p class="home-lead">Individual and business tax preparation, extra capacity for CPA firms, and practical software built for tax and accounting workflows.</p>
+      <div class="home-actions">
+        <a href="contact.html?topic=Individual%20tax%20preparation%20and%20filing" class="btn-primary">Request a consultation</a>
+        <a href="contact.html?topic=CPA%20portal%20demo" class="btn-outline">Request a portal demo</a>
+      </div>
+      <p class="home-small">Preparing for the 2027 filing season? <a href="deadlines.html">See federal deadlines</a>.</p>
+      <div class="home-forms" aria-label="Return types supported">
+        <div><strong>1040</strong><span>Individuals</span></div>
+        <div><strong>1065</strong><span>Partnerships</span></div>
+        <div><strong>1120 / 1120-S</strong><span>Corporations</span></div>
+      </div>
+      <p class="home-small">Filing and review services are subject to engagement scope and applicable authorization.</p>
     </div>
+    <aside class="home-guide" aria-labelledby="guide-title">
+      <p class="home-eyebrow">Find the right solution</p>
+      <h2 id="guide-title">What brings you here?</h2>
+      <a href="/tax-services"><span><strong>File my tax return</strong><small>Individual and business tax services</small></span><span aria-hidden="true">→</span></a>
+      <a href="/bookkeeping"><span><strong>Get CPA firm support</strong><small>Preparation, review and bookkeeping</small></span><span aria-hidden="true">→</span></a>
+      <a href="/cpa-portal"><span><strong>Manage my practice</strong><small>Client portal and workflow software</small></span><span aria-hidden="true">→</span></a>
+      <a href="tools.html"><span><strong>Use free tax tools</strong><small>Calculators, deadlines and reference</small></span><span aria-hidden="true">→</span></a>
+    </aside>
   </div>
-</div>
+</section>
 <section class="business-offerings" id="business-solutions" aria-labelledby="business-heading">
-  <div class="section-header"><div class="section-tag">Our services and products</div><h2 id="business-heading">Everything for your tax and accounting workflow</h2><p class="section-sub">Choose the service or software that fits your needs, from preparing a return to managing an entire CPA practice.</p></div>
+  <div class="home-section-head"><p class="home-eyebrow">Services and software</p><h2 id="business-heading">Built around your tax workflow</h2><p>Choose the right service or product for your needs.</p></div>
   <div class="business-grid">
-    <article class="business-card"><span class="business-kicker">01 · Tax services</span><h3>US Tax Preparation &amp; Filing</h3><p>Individual and business federal and state returns, tax review, extensions, estimated payments and bookkeeping support. Filing arrangements depend on engagement and applicable authorization.</p><a href="/tax-services">Explore tax services</a><a class="business-cta" href="contact.html">Request a consultation</a></article>
-    <article class="business-card"><span class="business-kicker">02 · CPA practices</span><h3>CPA Client Portal &amp; White Label</h3><p>Organize clients, documents, tax organizers, preparation and review tasks, staff access and billing. Ask about firm-branded packages, custom-domain rollout and TaxDome migration assistance.</p><a href="https://portal.taxpreparertools.com/">Open CPA portal</a><a class="business-cta" href="/white-label">White-label solutions</a><a href="/taxdome-alternative">TaxDome migration and alternatives</a><a href="/cpa-portal-pricing">CPA portal pricing</a></article>
-    <article class="business-card"><span class="business-kicker">03 · Accounting software</span><h3>PDF to QBO &amp; Financial Utilities</h3><p>Convert supported bank statements into QuickBooks-compatible QBO files, review financial PDFs and create spreadsheet-ready transactions.</p><a href="pdf-to-qbo-converter.html">PDF to QBO Converter</a><a href="pdf-insight.html">PDF Insights</a><a href="spreadsheet-converters-benefits.html">Spreadsheet Converter</a><a class="business-cta" href="downloads.html">Software downloads</a></article>
-    <article class="business-card"><span class="business-kicker">04 · Free resources</span><h3>Tax Calculators &amp; IRS Tools</h3><p>Use tax estimators, QBI and self-employment calculators, IRS notice and transcript decoders, property tax resources and filing deadline references.</p><a href="tools.html">Browse free tax tools</a><a href="#calculator">Try the federal tax estimator</a><a class="business-cta" href="resources.html">Tax reference library</a></article>
+    <article class="business-card"><span class="business-kicker">01 · Tax services</span><h3>Individual &amp; business tax</h3><p>Federal and state return preparation, review, extensions and estimated tax support.</p><a href="/tax-services">Explore tax services →</a><a href="contact.html?topic=Business%20tax%20preparation%20and%20filing">Business tax enquiries →</a><a class="business-cta" href="contact.html?topic=Individual%20tax%20preparation%20and%20filing">Request a consultation</a></article>
+    <article class="business-card"><span class="business-kicker">02 · CPA firm support</span><h3>Additional tax-season capacity</h3><p>Remote tax preparation, workpaper review and bookkeeping support for professional firms.</p><a href="/bookkeeping">Explore outsourced support →</a><a class="business-cta" href="contact.html?topic=Bookkeeping%20and%20CPA%20outsourcing">Discuss your workload</a></article>
+    <article class="business-card"><span class="business-kicker">03 · Practice management</span><h3>CPA Client Portal</h3><p>Manage client documents, organizers, staff and preparation workflows. Ask about white-label options and migration assistance.</p><a href="/cpa-portal">Explore portal features →</a><a href="/white-label">White-label options →</a><a href="/taxdome-alternative">TaxDome alternatives and migration →</a><a href="/cpa-portal-pricing">Current portal pricing →</a><a class="business-cta" href="contact.html?topic=CPA%20portal%20demo">Request a demonstration</a></article>
+    <article class="business-card"><span class="business-kicker">04 · Accounting software</span><h3>PDF to QBO &amp; utilities</h3><p>Convert supported bank statements for QuickBooks, explore document tools and spreadsheet utilities.</p><a href="pdf-to-qbo-converter.html">PDF to QBO Converter →</a><a href="pdf-insight.html">PDF Insights →</a><a href="spreadsheet-converters-benefits.html">Spreadsheet utilities →</a><a class="business-cta" href="downloads.html">Explore software</a></article>
   </div>
-  <div class="business-banner"><div><h3>Need additional tax season capacity?</h3><p>Talk to us about remote tax preparation, review, bookkeeping and CPA firm outsourcing.</p></div><a href="/bookkeeping" class="business-cta">CPA firm support</a></div>
-</section>
-
-<!-- JUST LAUNCHED -->
-<section class="launch-section">
-  <div class="launch-card">
-    <div class="launch-content">
-      <div class="launch-eyebrow">Just Launched</div>
-      <h2 class="launch-title">Tax Acronym Decoder — <span>136 terms</span><br>every tax preparer encounters</h2>
-      <p class="launch-desc">AGI, MAGI, QBI, SSTB, UBIA, TCJA, OBBBA, TFRP, AOTC, NIIT, FBAR, CSED — searchable glossary with practitioner context, form references, and deep links you can paste in client emails. Free, no signup.</p>
-      <div class="launch-stats">
-        <div class="launch-stat"><div class="launch-stat-num">136</div><div class="launch-stat-label">Acronyms</div></div>
-        <div class="launch-stat"><div class="launch-stat-num">14</div><div class="launch-stat-label">Categories</div></div>
-        <div class="launch-stat"><div class="launch-stat-num">A&ndash;Z</div><div class="launch-stat-label">Jump Rail</div></div>
-        <div class="launch-stat"><div class="launch-stat-num">∞</div><div class="launch-stat-label">Deep Links</div></div>
-      </div>
-      <a href="acronyms.html" class="launch-cta">Open the decoder <span>→</span></a>
-    </div>
-    <div class="launch-cards" aria-hidden="true">
-      <div class="launch-mini">
-        <div class="launch-mini-acro">QBI</div>
-        <div class="launch-mini-name">Qualified Business Income</div>
-        <div class="launch-mini-def">Pass-through deduction under §199A — made permanent by OBBBA.</div>
-      </div>
-      <div class="launch-mini">
-        <div class="launch-mini-acro">SSTB</div>
-        <div class="launch-mini-name">Specified Service Trade or Business</div>
-        <div class="launch-mini-def">SSTB phase-out hits law, health, accounting, consulting.</div>
-      </div>
-      <div class="launch-mini">
-        <div class="launch-mini-acro">OBBBA</div>
-        <div class="launch-mini-name">One Big Beautiful Bill Act</div>
-        <div class="launch-mini-def">P.L. 119-21 — permanent §199A, expanded phase-ins, $400 minimum.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- WHO IT'S FOR -->
-<section class="who-section">
-  <div class="section-header">
-    <div class="section-tag">Who It's For</div>
-    <h2>Built for Every Tax Professional</h2>
-    <p class="section-sub">From solo practitioners to large firms — and individuals navigating their own returns.</p>
-  </div>
-  <div class="who-grid">
-    <div class="who-card">
-      <span class="who-icon">🏛️</span>
-      <div class="who-title">CPAs</div>
-      <div class="who-desc">Advanced tools for complex returns, multi-state filings, business clients, and practice management.</div>
-    </div>
-    <div class="who-card">
-      <span class="who-icon">📋</span>
-      <div class="who-title">Enrolled Agents</div>
-      <div class="who-desc">IRS representation tools, audit defense calculators, and penalty abatement resources.</div>
-    </div>
-    <div class="who-card">
-      <span class="who-icon">💼</span>
-      <div class="who-title">Tax Preparers</div>
-      <div class="who-desc">Checklists, client organizers, e-filing guides, and quick-reference tax tables.</div>
-    </div>
-    <div class="who-card">
-      <span class="who-icon">🏠</span>
-      <div class="who-title">Individuals</div>
-      <div class="who-desc">Simple calculators, deduction finders, W-4 helpers, and plain-English tax explainers.</div>
-    </div>
-    <div class="who-card">
-      <span class="who-icon">🏢</span>
-      <div class="who-title">Small Businesses</div>
-      <div class="who-desc">Entity comparison, payroll tax estimators, quarterly payment tools, and depreciation calculators.</div>
-    </div>
-  </div>
-  <!-- Mobile swipe hint -->
-  <p class="carousel-hint">← Swipe to explore →</p>
+  <div class="business-banner"><div><h3>Professional support, clearly scoped</h3><p>Learn about our team, approach, and available services before engaging us. Never send confidential taxpayer documents through public enquiry forms.</p></div><a href="about.html" class="business-cta">About our team</a></div>
 </section>
 
 <!-- TOOLS GRID -->
@@ -1379,7 +1396,7 @@
   <div class="section-header">
     <div class="section-tag">The Toolkit</div>
     <h2>30 Available Tax Tools</h2>
-    <p class="section-sub">Explore available calculators and reference tools. Visit the full directory for upcoming tools and advanced search.</p>
+    <p class="section-sub">Search calculators and reference tools by topic, or use the filters below. Estimates are for planning; verify actual return amounts against IRS guidance.</p>
   </div>
 
   <form action="/tools" method="get" style="display:flex;gap:8px;max-width:520px;margin:0 auto 20px;flex-wrap:wrap;"><input type="search" name="search" aria-label="Search all tax tools" placeholder="Search tax tools…" maxlength="120" style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;"><button type="submit" class="btn-primary">Search directory</button></form>
@@ -1626,14 +1643,14 @@
     <div class="calc-widget">
       <div class="calc-title">Quick Tax Estimate</div>
     <div class="calc-field">
-      <label>Tax Year</label>
+      <label for="quickTaxYear">Tax Year</label>
       <select id="quickTaxYear" aria-label="Tax Year">
         <option value="2026" selected>2026</option>
         <option value="2025">2025</option><option value="2027">2027 (planning)</option>
       </select>
     </div>
     <div class="calc-field">
-      <label>Filing Status</label>
+      <label for="filingStatus">Filing Status</label>
         <select id="filingStatus" aria-label="Filing Status">
           <option value="single">Single</option>
           <option value="mfj">Married Filing Jointly</option>
@@ -1703,6 +1720,79 @@
       </div>
     </div>
   </div>
+</section>
+
+<!-- JUST LAUNCHED -->
+<section class="launch-section">
+  <div class="launch-card">
+    <div class="launch-content">
+      <div class="launch-eyebrow">Tax reference spotlight</div>
+      <h2 class="launch-title">Tax Acronym Decoder — <span>136 terms</span><br>every tax preparer encounters</h2>
+      <p class="launch-desc">AGI, MAGI, QBI, SSTB, UBIA, TCJA, OBBBA, TFRP, AOTC, NIIT, FBAR, CSED — searchable glossary with practitioner context, form references, and deep links you can paste in client emails. Free, no signup.</p>
+      <div class="launch-stats">
+        <div class="launch-stat"><div class="launch-stat-num">136</div><div class="launch-stat-label">Acronyms</div></div>
+        <div class="launch-stat"><div class="launch-stat-num">14</div><div class="launch-stat-label">Categories</div></div>
+        <div class="launch-stat"><div class="launch-stat-num">A&ndash;Z</div><div class="launch-stat-label">Jump Rail</div></div>
+        <div class="launch-stat"><div class="launch-stat-num">∞</div><div class="launch-stat-label">Deep Links</div></div>
+      </div>
+      <a href="acronyms.html" class="launch-cta">Open the decoder <span>→</span></a>
+    </div>
+    <div class="launch-cards" aria-hidden="true">
+      <div class="launch-mini">
+        <div class="launch-mini-acro">QBI</div>
+        <div class="launch-mini-name">Qualified Business Income</div>
+        <div class="launch-mini-def">Pass-through deduction under §199A — made permanent by OBBBA.</div>
+      </div>
+      <div class="launch-mini">
+        <div class="launch-mini-acro">SSTB</div>
+        <div class="launch-mini-name">Specified Service Trade or Business</div>
+        <div class="launch-mini-def">SSTB phase-out hits law, health, accounting, consulting.</div>
+      </div>
+      <div class="launch-mini">
+        <div class="launch-mini-acro">OBBBA</div>
+        <div class="launch-mini-name">One Big Beautiful Bill Act</div>
+        <div class="launch-mini-def">P.L. 119-21 — permanent §199A, expanded phase-ins, $400 minimum.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section class="who-section">
+  <div class="section-header">
+    <div class="section-tag">Who It's For</div>
+    <h2>Built for Every Tax Professional</h2>
+    <p class="section-sub">From solo practitioners to large firms — and individuals navigating their own returns.</p>
+  </div>
+  <div class="who-grid">
+    <div class="who-card">
+      <span class="who-icon">🏛️</span>
+      <div class="who-title">CPAs</div>
+      <div class="who-desc">Advanced tools for complex returns, multi-state filings, business clients, and practice management.</div>
+    </div>
+    <div class="who-card">
+      <span class="who-icon">📋</span>
+      <div class="who-title">Enrolled Agents</div>
+      <div class="who-desc">IRS representation tools, audit defense calculators, and penalty abatement resources.</div>
+    </div>
+    <div class="who-card">
+      <span class="who-icon">💼</span>
+      <div class="who-title">Tax Preparers</div>
+      <div class="who-desc">Checklists, client organizers, e-filing guides, and quick-reference tax tables.</div>
+    </div>
+    <div class="who-card">
+      <span class="who-icon">🏠</span>
+      <div class="who-title">Individuals</div>
+      <div class="who-desc">Simple calculators, deduction finders, W-4 helpers, and plain-English tax explainers.</div>
+    </div>
+    <div class="who-card">
+      <span class="who-icon">🏢</span>
+      <div class="who-title">Small Businesses</div>
+      <div class="who-desc">Entity comparison, payroll tax estimators, quarterly payment tools, and depreciation calculators.</div>
+    </div>
+  </div>
+  <!-- Mobile swipe hint -->
+  <p class="carousel-hint">← Swipe to explore →</p>
 </section>
 
 <!-- RESOURCES -->
@@ -1944,22 +2034,19 @@ refreshDeadlineBadges();
 </script>
 <script>
 (function(){
-  var btn = document.getElementById('navHamburger');
-  var ul  = document.querySelector('nav ul, nav .nav-links');
-  if(!btn || !ul) return;
-  btn.addEventListener('click', function(){
-    btn.classList.toggle('open');
-    ul.classList.toggle('mobile-open');
-    btn.setAttribute('aria-expanded',String(ul.classList.contains('mobile-open')));
-  });
-  // Close on outside click
-  document.addEventListener('click', function(e){
-    if(!e.target.closest('nav')){
-      btn.classList.remove('open');
-      ul && ul.classList.remove('mobile-open');
-      btn.setAttribute('aria-expanded','false');
-    }
-  });
+  const btn=document.getElementById('navHamburger'),nav=document.getElementById('primaryNav');
+  if(!btn||!nav)return;
+  function setMenu(open,restoreFocus=false){
+    btn.classList.toggle('open',open);nav.classList.toggle('mobile-open',open);
+    btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close menu':'Open menu');
+    if(restoreFocus)btn.focus();
+  }
+  btn.addEventListener('click',()=>setMenu(btn.getAttribute('aria-expanded')!=='true'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&btn.getAttribute('aria-expanded')==='true')setMenu(false,true);});
+  document.addEventListener('click',e=>{if(!e.target.closest('.home-nav'))setMenu(false);});
+  nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false);});
+  const desktop=matchMedia('(min-width:1351px)');
+  desktop.addEventListener('change',()=>setMenu(false));
 })();
 </script>
 </body>

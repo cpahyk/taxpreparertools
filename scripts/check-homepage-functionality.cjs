@@ -40,3 +40,17 @@ assert.ok(deadlines.some(d=>d.date==='2027-08-02'&&d.name.includes('941')));
 assert.ok(deadlines.some(d=>d.date==='2028-01-18'));
 vm.runInNewContext(calendar.slice(calendar.indexOf('function nextDate('),calendar.indexOf('function downloadICS(')),ctx);
 assert.equal(ctx.nextDate('2027-12-31'),'20280101');
+
+assert.match(home,/class="home-skip" href="#main-content"/);
+assert.match(home,/<main id="main-content" tabindex="-1">/);
+assert.ok(home.indexOf('class="home-hero"')<home.indexOf('id="toolsGrid"'));
+assert.ok(home.indexOf('id="toolsGrid"')<home.indexOf('Tax reference spotlight'));
+assert.match(home,/href="login.html">Tools sign in/);
+assert.match(home,/href="https:\/\/portal\.taxpreparertools\.com\/" class="home-portal-login">Portal sign in/);
+for(const m of home.matchAll(/href="contact\.html\?topic=([^"]+)"/g)){
+ const topic=decodeURIComponent(m[1]);assert.ok(contact.includes('<option>'+topic+'</option>'),'Unknown enquiry topic: '+topic);
+}
+assert.match(home,/e\.key==='Escape'/);
+assert.match(home,/setMenu\(false,true\)/);
+assert.match(home,/min-width:1351px/);
+console.log('Homepage positioning, sign-in separation, enquiry topics and keyboard navigation source checks passed.');
