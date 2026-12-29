@@ -295,14 +295,14 @@
   </section>
 
   <section>
-    <div class="dropzone" id="dropzone">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose a bank statement file">
       <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg,image/jpg" aria-label="Upload bank statement PDF or image">
       <h3>Drop a statement here, or click to browse</h3>
       <p>PDF, PNG, or JPG</p>
     </div>
 
-    <div class="status-line" id="statusLine">Waiting for a file…</div>
-    <div class="error-box" id="errorBox" style="display:none;"></div>
+    <div class="status-line" id="statusLine" role="status" aria-live="polite">Waiting for a file…</div>
+    <div class="error-box" id="errorBox" role="alert" style="display:none;"></div>
 
     <div class="results" id="results">
 
@@ -378,7 +378,12 @@ const statusLine = document.getElementById('statusLine');
 const errorBox = document.getElementById('errorBox');
 const resultsEl = document.getElementById('results');
 
-dropzone.addEventListener('click', ()=>fileInput.click());
+dropzone.addEventListener('click', e=>{if(e.target!==fileInput&&!processing)fileInput.click();});
+dropzone.addEventListener('keydown', e=>{
+  if(e.target===dropzone&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();if(!processing)fileInput.click();
+  }
+});
 dropzone.addEventListener('dragover', e=>{e.preventDefault(); dropzone.classList.add('drag');});
 dropzone.addEventListener('dragleave', ()=>dropzone.classList.remove('drag'));
 dropzone.addEventListener('drop', e=>{
@@ -388,12 +393,22 @@ dropzone.addEventListener('drop', e=>{
 fileInput.addEventListener('change', e=>{
   if(e.target.files.length) handleFile(e.target.files[0]);
 });
-document.getElementById('resetBtn').addEventListener('click', ()=>{
+function clearDocumentResults(){
   resultsEl.classList.remove('show');
+  for(const id of ['metrics','flagsContainer','txnBody'])document.getElementById(id).replaceChildren();
+  document.getElementById('txnCount').textContent='0';
+  const circle=document.getElementById('scoreCircle');
+  circle.textContent='—';circle.style.removeProperty('background');
+  document.getElementById('scoreSub').textContent='Based on reconciliation, balance health, and revenue quality.';
+}
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  clearDocumentResults();
   statusLine.classList.remove('show');
-  errorBox.style.display='none';
+  statusLine.textContent='Waiting for a file…';
+  errorBox.style.display='none';errorBox.textContent='';
   fileInput.value='';
   fileRun++; // Ignore results from a document that has been cleared.
+  dropzone.focus();
 });
 
 function setStatus(msg){
@@ -407,10 +422,13 @@ function showError(msg){
 
 async function handleFile(file){
   if(processing)return;
+  clearDocumentResults();
+  statusLine.classList.remove('show');
+  errorBox.style.display='none';errorBox.textContent='';
   const pdfFile=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
   const imageFile=/^image\/(png|jpeg)$/.test(file.type);
-  if(!pdfFile&&!imageFile){showError("Select a PDF, PNG or JPEG file.");return;}
-  if(!Number.isFinite(file.size)||file.size<=0||file.size>MAX_FILE_BYTES){showError("Choose a non-empty file of 20 MB or less.");return;}
+  if(!pdfFile&&!imageFile){fileInput.value='';showError("Select a PDF, PNG or JPEG file.");return;}
+  if(!Number.isFinite(file.size)||file.size<=0||file.size>MAX_FILE_BYTES){fileInput.value='';showError("Choose a non-empty file of 20 MB or less.");return;}
   processing=true;
   const run=++fileRun;
   errorBox.style.display='none';
@@ -676,7 +694,11 @@ function renderResults(txns, a){
   txns.forEach((t,i)=>{
     const tr = document.createElement('tr');
     if(a.dupIndices.has(i)) tr.className = 'dup';
-    tr.innerHTML = `<td>${t.date}</td><td class="desc">${t.desc}</td><td>${t.amount.toFixed(2)}</td><td>${t.balance!==null ? t.balance.toFixed(2) : '—'}</td>`;
+    [t.date,t.desc,t.amount.toFixed(2),t.balance!==null?t.balance.toFixed(2):'—'].forEach((value,index)=>{
+      const td=document.createElement('td');
+      if(index===1)td.className='desc';
+      td.textContent=String(value);tr.appendChild(td);
+    });
     tbody.appendChild(tr);
   });
 

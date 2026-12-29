@@ -58,3 +58,8 @@ The initial browser workflow failed before launching because ubuntu-latest moved
 ## Phase 11 — expanded acceptance and installer provenance
 
 Added local HTTP sitemap/excluded route checks, throttled mobile lab metrics, updated outdated smoke assertions, production read-only integrity checks, tracked installer digest validation and separate Windows publisher audit. No executable execution, release upload or production change. New CI results pending at commit creation.
+
+
+## Phase 12 — public integration regressions
+
+Phase 11 browser run 52460817806 passed 18 checks, all 67 sitemap routes and 10 excluded paths; five axe audits found zero violations. Mobile lab LCP 816 ms, observed layout shift 0, FCP 816 ms, load 866 ms (isolated local profile only). Static validation 52460818075 passed. Windows audit 52460817987 verified size/digest but reported NotSigned: no installer publication. Fixed PDF transaction description DOM injection and removal of extracted DOM data on reset/new file, keyboard file selection, and AI conversation context reset. Public website auth handles absent CDN SDK gracefully, hidden forms are actually hidden, and delayed social settings do not reveal controls during recovery. Added synthetic browser tests for missing/mocked auth SDK, mocked AI responses, and mocked PDF text extraction. No real user, document, email, or service call; real PDF/OCR library compatibility and real provider acceptance remain required. No production changes.

@@ -180,6 +180,7 @@
     .nav-right,.nav-cta-wrap{display:none!important;}
   }
 
+  [hidden]{display:none!important;}
 </style>
   <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
@@ -517,6 +518,7 @@ async function loadSocialProviders() {
   const microsoft = document.getElementById('microsoftSignupBtn');
 
   try {
+    if (!_supabase) throw new Error('Authentication unavailable');
     const response = await fetch(SUPABASE_URL + '/auth/v1/settings', {
       headers: { apikey: SUPABASE_ANON },
       cache: 'no-store'
@@ -539,7 +541,8 @@ async function loadSocialProviders() {
   }
 }
 
-loadSocialProviders();
+if (_supabase) loadSocialProviders();
+else setSignupGeneralError('Sign-up service is unavailable. Refresh the page and try again.');
 
 async function signInWithProvider(provider, scopes) {
   setSignupGeneralError('');
@@ -588,6 +591,7 @@ async function handleSignup() {
   if (!pw.value || pw.value.length < 8) { pw.classList.add('error'); document.getElementById('signupPwErr').classList.add('show'); valid = false; }
   if (!terms.checked) { document.getElementById('termsErr').classList.add('show'); valid = false; }
   if (!valid) return;
+  if (!_supabase) { setSignupGeneralError('Sign-up service is unavailable. Refresh the page and try again.'); return; }
 
   const btn = document.querySelector('.submit-btn');
   btn.textContent = 'Creating account…';

@@ -35,3 +35,8 @@ for(const [role,text] of [['user',input],['ai',reply]]){
 }
 assert.equal(messages.children.length,2);
 console.log('Public security regression checks passed (source and synthetic DOM).');
+
+assert.match(pdf,/td\.textContent=String\(value\)/);
+assert.doesNotMatch(pdf,/tr\.innerHTML\s*=/);
+assert.match(pdf,/function clearDocumentResults\(/);
+assert.match(ai,/document\.getElementById\('inputContext'\)\.replaceChildren\(\)/);

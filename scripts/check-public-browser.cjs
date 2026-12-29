@@ -153,6 +153,61 @@ async function main(){
   assert.equal(sent,1);assert.equal(body.topic,'CPA portal demo');
   assert.equal(await page.locator('#email').inputValue(),'');
  });
+ // All provider calls below are synthetic. Network routing still denies every unmocked external URL.
+ const sdkUrl='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js';
+ async function mockSdk(session=false){
+  await page.route(sdkUrl,r=>r.fulfill({contentType:'application/javascript',body:
+    'window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:'+ (session?'({access_token:"fixture-token"})':'null') +'}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signInWithPassword:async()=>({error:{message:"Invalid credentials"}}),resetPasswordForEmail:async()=>({error:null}),signUp:async()=>({data:{user:{id:"fixture"},session:null},error:null})}})};'}));
+  await page.route('**/auth/v1/settings',r=>r.fulfill({contentType:'application/json',body:'{"external":{"google":false,"azure":false}}',headers:{'Access-Control-Allow-Origin':'*'}}));
+ }
+ await check('auth-unavailable',async()=>{
+  await start(390,844);
+  await go('/login.html');assert.ok(await page.locator('#loginGeneralErr').isVisible());assert.ok(!await page.locator('#recoveryForm').isVisible());
+  await fill('#loginEmail','fixture@example.invalid');await fill('#loginPassword','fixture-only-password');
+  await click('#loginForm button[type=submit]');await text('#loginGeneralErr','Sign-in service is unavailable. Refresh the page and try again.');
+  await go('/forgot-password.html');await fill('#emailInput','fixture@example.invalid');await click('#formSection button[type=submit]');await text('#resetError','Password reset service is unavailable. Refresh the page and try again.');
+  await go('/signup.html');await text('#signupGeneralErr','Sign-up service is unavailable. Refresh the page and try again.');
+ });
+ await check('auth-mocked',async()=>{
+  await start(390,844);await mockSdk(false);
+  await go('/login.html');assert.ok(!await page.locator('#recoveryForm').isVisible());
+  await fill('#loginEmail','fixture@example.invalid');await fill('#loginPassword','fixture-only-password');
+  await click('#loginForm button[type=submit]');await text('#pwErr','Incorrect email or password.');
+  await go('/forgot-password.html');await fill('#emailInput','fixture@example.invalid');await click('#formSection button[type=submit]');
+  await page.locator('#successMsg').waitFor({state:'visible'});
+  await go('/signup.html');await fill('#firstName','Synthetic');await fill('#lastName','Fixture');await fill('#signupEmail','fixture@example.invalid');await fill('#signupPassword','fixture-only-password');await select('#userRole','Individual / Self-Filer');await page.locator('#termsCheck').check();await click('#signupForm button[type=submit]');await page.locator('#signupSuccess').waitFor({state:'visible'});
+ });
+ await check('ai-chat-synthetic',async()=>{
+  await start(1440,900);await mockSdk(true);
+  const sent=[];
+  const markup='<img src=x onerror="window.__fixtureExecuted=true">';
+  await page.route('https://taxprep-ai.s-suthar4233.workers.dev/',async r=>{
+   if(r.request().method()==='OPTIONS'){await r.fulfill({status:204,headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'authorization, content-type'}});return;}
+   sent.push(r.request().postDataJSON());
+   await r.fulfill({contentType:'application/json',body:JSON.stringify({content:[{text:markup}]}),headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  await go('/ai-assistant.html?q='+encodeURIComponent(markup));
+  assert.equal(await page.locator('#chatInput').inputValue(),markup);assert.equal(sent.length,0);assert.ok(!new URL(page.url()).searchParams.has('q'));
+  await click('#sendBtn');await page.locator('.msg.ai .msg-bubble').filter({hasText:markup}).waitFor();
+  assert.equal(sent.length,1);assert.equal(await page.locator('.msg-bubble img').count(),0);
+  await select('.ctx-select[aria-label="Filing Status"]','Single');assert.ok(await page.locator('.ctx-tag').count()>0);
+  await click('.new-chat-btn');assert.equal(await page.locator('#inputContext .ctx-tag').count(),0);assert.equal(await page.locator('.ctx-select[aria-label="Filing Status"]').inputValue(),'Not set');assert.equal(await page.locator('.msg').count(),0);
+  await fill('#chatInput','Second synthetic question');await click('#sendBtn');await page.locator('.msg.ai .msg-bubble').filter({hasText:markup}).waitFor();
+  assert.equal(sent.length,2);assert.equal(sent[1].messages.length,1);assert.equal(await page.evaluate(()=>window.__fixtureExecuted),undefined);
+ });
+ await check('pdf-synthetic-document',async()=>{
+  await start(390,844);
+  const malicious='<img/src=x/onerror=window.__fixtureExecuted=true>';
+  const fixtureLines=['01/01 '+malicious+' 100.00 1000.00','01/02 TEST 50.00 1050.00','01/03 TEST 20.00 1070.00'];
+  const moduleSource='export const GlobalWorkerOptions={};export function getDocument(){return {promise:Promise.resolve({numPages:1,getPage:async()=>({getTextContent:async()=>({items:'+JSON.stringify(fixtureLines.map((str,i)=>({str,transform:[1,0,0,1,0,700-i*20]})))+'})})}),destroy:async()=>{}}}';
+  await page.route('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs',r=>r.fulfill({contentType:'application/javascript',body:moduleSource,headers:{'Access-Control-Allow-Origin':'*'}}));
+  await go('/pdf-insight.html');await click('[data-view=demo]');
+  await page.locator('#fileInput').setInputFiles({name:'empty.pdf',mimeType:'application/pdf',buffer:Buffer.alloc(0)});await text('#errorBox','Choose a non-empty file of 20 MB or less.');
+  await page.locator('#fileInput').setInputFiles({name:'fixture.pdf',mimeType:'application/pdf',buffer:Buffer.from('synthetic fixture; mocked reader')});
+  await text('#txnCount','3');assert.ok((await page.locator('#txnBody').textContent()).includes(malicious));assert.equal(await page.locator('#txnBody img').count(),0);
+  await click('#resetBtn');await text('#txnCount','0');assert.equal(await page.locator('#txnBody tr').count(),0);assert.equal(await page.locator('#metrics').textContent(),'');assert.equal(await page.locator('#flagsContainer').textContent(),'');assert.equal(await page.evaluate(()=>window.__fixtureExecuted),undefined);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'dropzone');
+ });
  await check('depreciation',async()=>{
   await start(1440,900);await go('/depreciation.html');
   await fill('#costBasis',10000);await text('#r_yr1','$2,000');
