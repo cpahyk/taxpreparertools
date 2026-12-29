@@ -146,7 +146,7 @@ footer a:hover{color:var(--gold);}
       </div>
     </div>
 
-    <div class="form-card">
+    <form class="form-card" id="contactForm" action="https://formspree.io/f/mpqblboe" method="post">
       <div class="form-title">Send a Message</div>
       <div class="field">
         <label class="f-label" for="name">Your Name</label>
@@ -181,9 +181,9 @@ footer a:hover{color:var(--gold);}
         <textarea class="f-input" id="message" name="message" placeholder="Describe your service or software needs. Do not include taxpayer identifiers or financial records." aria-describedby="contactPrivacy" required></textarea>
         <p id="contactPrivacy" style="font-size:.8rem;color:var(--muted);line-height:1.5">This is a general enquiry form, not a secure document upload. Do not include SSNs, tax returns, bank statements, passwords or other sensitive information.</p>
       </div>
-      <button class="submit-btn" id="contactSubmit" type="button">Send Message →</button>
+      <button class="submit-btn" id="contactSubmit" type="submit">Send Message →</button>
       <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-    </div>
+    </form>
   </div>
 </div>
 
@@ -243,6 +243,7 @@ async function submitForm() {
   try {
     const res = await fetch('https://formspree.io/f/mpqblboe', {
       method: 'POST',
+      signal: AbortSignal.timeout(15000),
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ name, email, topic, message, _subject: 'TaxPreparerTools — ' + topic })
     });
@@ -250,7 +251,7 @@ async function submitForm() {
     if (!res.ok) throw new Error('Server error ' + res.status);
 
     document.querySelectorAll('.f-input').forEach(i => i.value = '');
-    btn.textContent = 'Sent ✓';
+    btn.textContent = 'Send another message →';
     setFormStatus("Message sent! We'll get back to you as soon as possible.", 'success');
   } catch (err) {
     btn.textContent = 'Send Message →';
@@ -261,7 +262,7 @@ async function submitForm() {
   }
 }
 
-document.getElementById('contactSubmit').addEventListener('click', submitForm);
+document.getElementById('contactForm').addEventListener('submit', event=>{event.preventDefault();if(!document.getElementById('contactSubmit').disabled)submitForm();});
 // Only preselect an existing enquiry option; never render arbitrary URL text.
 const requestedTopic = new URLSearchParams(window.location.search).get('topic');
 const topicSelect = document.getElementById('topic');

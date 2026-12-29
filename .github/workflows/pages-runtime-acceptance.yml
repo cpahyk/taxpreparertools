@@ -1,0 +1,55 @@
+name: Cloudflare Pages runtime acceptance
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build verified production assets
+        run: node scripts/check-release-package.cjs --keep
+      - name: Install pinned local Pages runtime
+        run: npm install --prefix "$RUNNER_TEMP/pages-runtime" --no-save --no-audit --no-fund wrangler@4.177.0
+      - name: Exercise Cloudflare routing and header rules without deployment
+        shell: bash
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+          CI: 'true'
+          PRODUCTION_AUDIT_OUTPUT: ${{ runner.temp }}/pages-runtime-audit.json
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/pages-local"
+          cp -a public-dist "$RUNNER_TEMP/pages-local/site"
+          cd "$RUNNER_TEMP/pages-local"
+          "$RUNNER_TEMP/pages-runtime/node_modules/.bin/wrangler" pages dev site --ip 127.0.0.1 --port 8788 --compatibility-date 2026-12-29 > "$RUNNER_TEMP/pages-runtime.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:8788/ -o /dev/null; then ready=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then cat "$RUNNER_TEMP/pages-runtime.log"; exit 1; fi
+            sleep 1
+          done
+          if [ "$ready" != 1 ]; then cat "$RUNNER_TEMP/pages-runtime.log"; exit 1; fi
+          cd "$GITHUB_WORKSPACE"
+          node scripts/check-production-acceptance.cjs --local-pages
+      - name: Upload local runtime report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pages-runtime-results
+          path: |
+            ${{ runner.temp }}/pages-runtime-audit.json
+            ${{ runner.temp }}/pages-runtime.log
+          if-no-files-found: warn
+          retention-days: 7

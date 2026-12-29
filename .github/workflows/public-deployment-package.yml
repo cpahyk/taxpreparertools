@@ -1,0 +1,30 @@
+name: Build verified public deployment package
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify actual production package
+        run: node scripts/check-release-package.cjs --keep
+      - name: Archive checked assets and verify archive bytes
+        run: python3 scripts/package-public-release.py "$RUNNER_TEMP/public-release-package"
+      - name: Upload deployment ZIP and separate provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-deployment-package
+          path: ${{ runner.temp }}/public-release-package/
+          if-no-files-found: error
+          retention-days: 14

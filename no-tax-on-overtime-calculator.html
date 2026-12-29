@@ -53,7 +53,7 @@
     {"@type":"Question","name":"How much overtime can I deduct in 2025?","acceptedAnswer":{"@type":"Answer","text":"Up to $12,500 (single or head of household) or $25,000 (married filing jointly) of qualified overtime. The deduction is reduced once modified AGI exceeds $150,000 (single/HoH) or $300,000 (joint), by $100 for every $1,000 over."}},
     {"@type":"Question","name":"What part of overtime pay qualifies?","acceptedAnswer":{"@type":"Answer","text":"Only the premium portion — the extra 'half' of time-and-a-half required by the Fair Labor Standards Act, not your full overtime pay. If your pay statement shows only total overtime, the IRS lets you estimate the premium as one-third of the total."}},
     {"@type":"Question","name":"Do I still pay Social Security and Medicare on overtime?","acceptedAnswer":{"@type":"Answer","text":"Yes. The deduction reduces federal income tax only. Overtime pay remains subject to Social Security and Medicare (FICA) tax."}},
-    {"@type":"Question","name":"How do I claim the no-tax-on-overtime deduction?","acceptedAnswer":{"@type":"Answer","text":"On the new IRS Schedule 1-A filed with Form 1040. It is an above-the-line deduction, available whether you itemize or take the standard deduction. For 2025, IRS Notice 2025-69 allows reasonable methods to determine the qualified amount."}}
+    {"@type":"Question","name":"How do I claim the no-tax-on-overtime deduction?","acceptedAnswer":{"@type":"Answer","text":"On the new IRS Schedule 1-A filed with Form 1040. It is an deduction from taxable income after AGI, available whether you itemize or take the standard deduction. For 2025, IRS Notice 2025-69 allows reasonable methods to determine the qualified amount."}}
   ]
 }
 </script>
@@ -147,14 +147,14 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
       <label>Filing status</label>
       <div class="seg" id="segStatus">
         <button type="button" data-v="single" class="on">Single / HoH</button>
-        <button type="button" data-v="mfj">Married Filing Jointly</button>
+        <button type="button" data-v="mfj">Married Filing Jointly</button><button type="button" data-v="mfs">Married Filing Separately</button>
       </div>
     </div>
     <div class="row">
       <label>What are you entering?</label>
       <div class="seg" id="segMode">
         <button type="button" data-v="premium" class="on">Overtime premium</button>
-        <button type="button" data-v="total">Total overtime pay</button>
+        <button type="button" data-v="total">Total overtime pay (1.5× only)</button>
       </div>
     </div>
     <div class="row">
@@ -167,7 +167,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     </div>
     <div class="row">
       <label for="bracket">Marginal tax bracket <span class="hint">(optional — to estimate tax savings)</span></label>
-      <select id="bracket">
+      <label style="display:flex;align-items:flex-start;gap:8px"><input id="confirmEligible" type="checkbox" style="width:auto">I have an employment-valid SSN and entered only the eligible FLSA-required overtime premium (or total pay for overtime paid at exactly time-and-a-half).</label><select id="bracket">
         <option value="0">Select to estimate savings…</option>
         <option value="10">10%</option>
         <option value="12">12%</option>
@@ -182,7 +182,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     <div class="result">
       <div class="rl">Estimated 2025 overtime deduction</div>
       <div class="amt" id="amt">$0</div>
-      <div class="note" id="note">Enter your overtime to estimate the deduction.</div>
+      <div class="note" id="note" role="status" aria-live="polite">Enter your overtime to estimate the deduction.</div>
     </div>
     <div class="brk" id="brk">
       <div class="brk-row"><span>Qualified overtime premium</span><span id="bQual">—</span></div>
@@ -203,17 +203,17 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
         <tr><td>Phase-out begins (MAGI)</td><td>$150,000 single / HoH · $300,000 married filing jointly</td></tr>
         <tr><td>Phase-out rate</td><td>−$100 for each $1,000 of MAGI over the threshold</td></tr>
         <tr><td>Tax years</td><td>2025 through 2028</td></tr>
-        <tr><td>How to claim</td><td>Schedule 1-A — above-the-line (works with the standard deduction)</td></tr>
+        <tr><td>How to claim</td><td>Schedule 1-A — deduction after AGI (works with the standard deduction)</td></tr>
       </tbody>
     </table>
-    <p>Created by the One Big Beautiful Bill Act (OBBBA), this <strong>above-the-line</strong> deduction covers only the <strong>overtime premium</strong> — the extra half of &ldquo;time-and-a-half&rdquo; required by the Fair Labor Standards Act — not your full overtime pay. It reduces federal <strong>income tax only</strong>; overtime stays subject to Social Security and Medicare (FICA) tax. Married taxpayers must file jointly to claim it.</p>
-    <p>Because 2025 W-2s won't separately report the premium, IRS Notice 2025-69 lets you estimate it with reasonable methods. The simplest: if your pay statement shows only <strong>total</strong> overtime, the qualified premium is generally <strong>one-third of the total</strong> (switch the toggle above to use it). The deduction is claimed on the new <strong>Schedule 1-A</strong>.</p>
+    <p>Created by the One Big Beautiful Bill Act (OBBBA), this <strong>after-AGI</strong> deduction covers only the <strong>overtime premium</strong> — the extra half of &ldquo;time-and-a-half&rdquo; required by the Fair Labor Standards Act — not your full overtime pay. It reduces federal <strong>income tax only</strong>; overtime stays subject to Social Security and Medicare (FICA) tax. Married taxpayers must file jointly to claim it.</p>
+    <p>Because 2025 W-2s won't separately report the premium, IRS Notice 2025-69 lets you estimate it with reasonable methods. The simplest: if your pay statement shows only <strong>total</strong> overtime, for qualifying time-and-a-half overtime, the premium is <strong>one-third of the total</strong> (switch the toggle above to use it). The deduction is claimed on the new <strong>Schedule 1-A</strong>.</p>
 
     <h2>Questions</h2>
     <div class="faq-item"><div class="q">How much overtime can I deduct in 2025?</div><div class="a">Up to $12,500 (single/HoH) or $25,000 (joint) of the overtime premium, reduced once MAGI passes $150,000 / $300,000 by $100 for every $1,000 over.</div></div>
     <div class="faq-item"><div class="q">What part of overtime qualifies?</div><div class="a">Only the premium — the extra "half" of time-and-a-half required by the FLSA, not your full overtime pay. If you only know total overtime, estimate the premium as one-third of it.</div></div>
     <div class="faq-item"><div class="q">Do I still pay Social Security and Medicare on overtime?</div><div class="a">Yes — the deduction lowers federal income tax only. Overtime remains subject to FICA.</div></div>
-    <div class="faq-item"><div class="q">How do I claim it?</div><div class="a">On the new IRS Schedule 1-A with Form 1040. It's above-the-line, so it works with the standard deduction.</div></div>
+    <div class="faq-item"><div class="q">How do I claim it?</div><div class="a">On the new IRS Schedule 1-A with Form 1040. It reduces taxable income after AGI and works with the standard deduction.</div></div>
 
     <div class="related">
       <a href="blog/obbba-tax-changes-2025.html">→ All OBBBA 2025 tax changes (full guide)</a>
@@ -225,7 +225,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
       <a href="embed.html">→ Embed this calculator free on your site</a>
     </div>
 
-    <div class="disclaimer">Estimate only, based on the One Big Beautiful Bill Act and IRS Notice 2025-69. The one-third method is an IRS-permitted approximation; the phase-out reduction is computed in whole $1,000 increments. The exact deduction is figured on IRS Schedule 1-A. This tool does not reduce Social Security or Medicare tax. Not tax advice and not affiliated with the IRS.</div>
+    <div class="disclaimer">Estimate only, based on the One Big Beautiful Bill Act and IRS Notice 2025-69. The one-third method assumes FLSA-required overtime paid at exactly 1.5 times the regular rate; the phase-out reduction is computed in whole $1,000 increments. The exact deduction is figured on IRS Schedule 1-A. This tool does not reduce Social Security or Medicare tax. Not tax advice and not affiliated with the IRS.</div>
   </section>
 </div>
 
@@ -251,6 +251,8 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
   function num(id){ var v=parseFloat($(id).value); return (isFinite(v)&&v>0)?v:0; }
 
   function compute(){
+    if(["ot","magi"].some(id=>{const v=Number($(id).value||0);return !Number.isFinite(v)||v<0||v>1e9;})){ $("amt").textContent="—";$("note").textContent="Enter valid nonnegative amounts."; $("brk").classList.remove("show");return; }
+    if(status==="mfs"||!$("confirmEligible").checked){$("amt").textContent="$0";$("note").textContent=status==="mfs"?"Married taxpayers must file jointly to claim this deduction.":"Confirm eligibility before estimating the deduction."; $("brk").classList.remove("show");return;}
     var ot = num("ot");
     var magi = num("magi");
     var rate = parseFloat($("bracket").value) || 0;
@@ -311,6 +313,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
   });
   ["ot","magi","bracket"].forEach(function(id){ $(id).addEventListener("input", compute); });
   $("bracket").addEventListener("change", compute);
+  $("confirmEligible").addEventListener("change", compute);
   compute();
 })();
 </script>

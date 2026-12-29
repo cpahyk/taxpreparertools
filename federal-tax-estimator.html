@@ -13,10 +13,10 @@
   <meta name="msapplication-TileColor" content="#08152a">
   <meta name="msapplication-config" content="/browserconfig.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Federal Income Tax Estimator 2025–2026 | TaxPreparerTools.com</title>
+<title>Federal Income Tax Estimator 2025–2027 | TaxPreparerTools.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Free 2025–2026 federal income tax calculator. Estimate liability for all filing statuses with a full bracket breakdown, effective rate, and quarterly amounts.">
+<meta name="description" content="Free 2025–2027 federal income tax calculator. Estimate liability for all filing statuses with a full bracket breakdown, effective rate, and quarterly amounts.">
 <link rel="canonical" href="https://www.taxpreparertools.com/federal-tax-estimator" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
@@ -213,12 +213,12 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.taxpreparertools.com/federal-tax-estimator" />
-  <meta property="og:title" content="Federal Income Tax Estimator 2025–2026" />
-  <meta property="og:description" content="Estimate 2025–2026 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
+  <meta property="og:title" content="Federal Income Tax Estimator 2025–2027" />
+  <meta property="og:description" content="Estimate 2025–2027 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
   <meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Federal Income Tax Estimator 2025–2026" />
-  <meta name="twitter:description" content="Estimate 2025–2026 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
+  <meta name="twitter:title" content="Federal Income Tax Estimator 2025–2027" />
+  <meta name="twitter:description" content="Estimate 2025–2027 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
   <meta name="twitter:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
 <script type="application/ld+json">
 {
@@ -226,9 +226,9 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "Federal Income Tax Estimator 2025–2026",
+      "name": "Federal Income Tax Estimator 2025–2027",
       "url": "https://www.taxpreparertools.com/federal-tax-estimator",
-      "description": "Free 2025–2026 federal income tax calculator. Estimate your tax liability across all filing statuses with full bracket breakdown, effective rate, and quarterly payment amounts.",
+      "description": "Free 2025–2027 federal income tax calculator. Estimate your tax liability across all filing statuses with full bracket breakdown, effective rate, and quarterly payment amounts.",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Web",
       "offers": {
@@ -324,7 +324,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
         <span class="badge badge-cat">Calculator</span>
       </div>
       <h1>Federal Income Tax<br>Estimator 2025</h1>
-      <p class="tool-desc">Estimate federal income tax for 2025 or 2026 with bracket-by-bracket breakdown, effective rate, marginal rate, and quarterly estimated payment amounts. Works for all four filing statuses.</p>
+      <p class="tool-desc">Estimate federal income tax for 2025–2027 with bracket-by-bracket breakdown, effective rate, marginal rate, and quarterly estimated payment amounts. Works for all four filing statuses.</p>
     </div>
   </div>
 
@@ -360,7 +360,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
               </div>
               <div class="field">
                 <div class="label">Tax Year</div>
-                <select class="no-prefix" id="taxYear" onchange="handleTaxYearChange()" aria-label="Tax Year"><option value="2026" selected>2026</option><option value="2025">2025</option></select>
+                <select class="no-prefix" id="taxYear" onchange="handleTaxYearChange()" aria-label="Tax Year"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2027">2027 (planning)</option></select>
               </div>
             </div>
 
@@ -399,8 +399,8 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
 
             <div class="section-title">Credits</div>
             <div class="field" style="margin-bottom:24px;">
-              <div class="label">Total Tax Credits <span class="label-hint">CTC, education, child care, etc.</span></div>
-              <div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="credits" placeholder="0" oninput="updateCalc()" min="0" aria-label="Total Tax Credits"/></div>
+              <div class="label">Allowable nonrefundable income-tax credits <span class="label-hint">Enter the verified eligible amount</span></div>
+              <div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="credits" placeholder="0" oninput="updateCalc()" min="0" aria-label="Allowable nonrefundable income-tax credits"/></div>
             </div>
           </div>
 
@@ -410,7 +410,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
             <div class="field" style="margin-bottom:14px;"><div class="label">W-2 Wages</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_wages" placeholder="0" oninput="updateCalc()" min="0" aria-label="W-2 Wages"/></div></div>
             <div class="field" style="margin-bottom:14px;"><div class="label">Interest Income (taxable)</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_interest" placeholder="0" oninput="updateCalc()" min="0" aria-label="Interest Income (taxable)"/></div></div>
             <div class="field" style="margin-bottom:14px;"><div class="label">Qualified Dividends</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_qdiv" placeholder="0" oninput="updateCalc()" min="0" aria-label="Qualified Dividends"/></div></div>
-            <div class="field" style="margin-bottom:14px;"><div class="label">Ordinary Dividends</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_odiv" placeholder="0" oninput="updateCalc()" min="0" aria-label="Ordinary Dividends"/></div></div>
+            <div class="field" style="margin-bottom:14px;"><div class="label">Nonqualified dividends (ordinary minus qualified)</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_odiv" placeholder="0" oninput="updateCalc()" min="0" aria-label="Nonqualified dividends"/></div></div>
             <div class="field" style="margin-bottom:14px;"><div class="label">Capital Gains (LT)</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_capgain" placeholder="0" oninput="updateCalc()" min="0" aria-label="Capital Gains (LT)"/></div></div>
             <div class="field" style="margin-bottom:24px;"><div class="label">Rental / Passive Income</div><div class="input-wrap"><span class="input-prefix">$</span><input type="number" id="d_rental" placeholder="0" oninput="updateCalc()" min="0" aria-label="Rental / Passive Income"/></div></div>
             <div class="section-title">Itemized Deductions</div>
@@ -430,7 +430,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
             <div class="field" style="margin-bottom:14px;"><div class="label">Filing Status</div><select class="no-prefix" id="se_status" onchange="updateCalc()" aria-label="Filing Status"><option value="single">Single</option><option value="mfj">Married Filing Jointly</option><option value="hoh">Head of Household</option><option value="mfs">Married Filing Separately</option></select></div>
           </div>
 
-          <button class="calc-btn" id="calcButton" onclick="calculate()">Calculate My 2026 Tax →</button>
+          <p id="taxInputError" role="status" aria-live="polite"></p><p style="font-size:.82rem;">Planning estimate for ordinary income and standard 0/15/20% gains only. Assumes one wage/SE earner and W-2 boxes 1/3/5 equal, basic standard deduction eligibility (including MFS), verified itemized expenses and nonrefundable credits. Does not model capital losses, special gain rates, AMT, NIIT, QBI, refundable credits, senior/other Schedule 1-A deductions or 2026 high-income itemized deduction limits. For those cases use a complete tax return calculation.</p><button class="calc-btn" id="calcButton" onclick="calculate()">Calculate My 2026 Tax →</button>
 
           <!-- RESULTS -->
           <div class="results-panel" id="resultsPanel">
@@ -443,8 +443,8 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
               <div class="result-box"><div class="rb-label">Gross Income</div><div class="rb-value" id="r_gross">—</div></div>
               <div class="result-box"><div class="rb-label">Taxable Income</div><div class="rb-value" id="r_taxable">—</div></div>
               <div class="result-box"><div class="rb-label">Effective Rate</div><div class="rb-value gold" id="r_effRate">—</div><div class="rb-sub">of gross income</div></div>
-              <div class="result-box"><div class="rb-label">Marginal Rate</div><div class="rb-value" id="r_margRate">—</div><div class="rb-sub">top bracket</div></div>
-              <div class="result-box"><div class="rb-label">SE Tax (if any)</div><div class="rb-value" id="r_seTax">—</div></div>
+              <div class="result-box"><div class="rb-label">Marginal Rate</div><div class="rb-value" id="r_margRate">—</div><div class="rb-sub">ordinary income bracket</div></div>
+              <div class="result-box"><div class="rb-label">Regular SE Tax</div><div class="rb-value" id="r_seTax">—</div></div><div class="result-box"><div class="rb-label">Additional Medicare Tax</div><div class="rb-value" id="r_addMedicare">—</div></div><div class="result-box"><div class="rb-label">Preferential-rate tax</div><div class="rb-value" id="r_prefTax">—</div></div>
               <div class="result-box"><div class="rb-label">After Credits</div><div class="rb-value green" id="r_afterCredits">—</div></div>
             </div>
 
@@ -459,11 +459,11 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
             </div>
 
             <div class="quarterly-box">
-              <div class="qb-title">📆 Quarterly Estimated Payments (Safe Harbor)</div>
-              <div class="qb-row"><span class="qb-q">Q1 2026</span><span class="qb-due">Due Apr 15, 2026</span><span class="qb-amt" id="q1">$0</span></div>
-              <div class="qb-row"><span class="qb-q">Q2 2026</span><span class="qb-due">Due Jun 16, 2026</span><span class="qb-amt" id="q2">$0</span></div>
-              <div class="qb-row"><span class="qb-q">Q3 2026</span><span class="qb-due">Due Sep 15, 2026</span><span class="qb-amt" id="q3">$0</span></div>
-              <div class="qb-row"><span class="qb-q">Q4 2026</span><span class="qb-due">Due Jan 15, 2027</span><span class="qb-amt" id="q4">$0</span></div>
+              <div class="qb-title">📆 Illustrative equal payments (not safe harbor; before withholding)</div>
+              <div class="qb-row"><span class="qb-q" id="q1label">Q1 2026</span><span class="qb-due" id="q1due">Due Apr 15, 2026</span><span class="qb-amt" id="q1">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q2label">Q2 2026</span><span class="qb-due" id="q2due">Due Jun 15, 2026</span><span class="qb-amt" id="q2">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q3label">Q3 2026</span><span class="qb-due" id="q3due">Due Sep 15, 2026</span><span class="qb-amt" id="q3">$0</span></div>
+              <div class="qb-row"><span class="qb-q" id="q4label">Q4 2026</span><span class="qb-due" id="q4due">Due Jan 15, 2027</span><span class="qb-amt" id="q4">$0</span></div>
             </div>
           </div>
         </div>
@@ -563,10 +563,11 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   </a>
 </div>
 <footer>
-  <div class="footer-left">© 2026 <a href="index.html">TaxPreparerTools.com</a> · Estimates based on 2025–2026 IRS published rates. Not tax advice. Verify with a qualified professional.</div>
+  <div class="footer-left">© 2026 <a href="index.html">TaxPreparerTools.com</a> · Estimates based on 2025–2027 IRS published rates. Not tax advice. Verify with a qualified professional.</div>
   <div class="footer-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://irs.gov" target="_blank" rel="noopener noreferrer">IRS.gov ↗</a></div>
 </footer>
 
+<script src="/assets/js/tax-planning-math.js"></script>
 <script>
 // Tax-year data verified against IRS/SSA published figures
 const TAX_DATA = {
@@ -593,6 +594,18 @@ const TAX_DATA = {
     seWageBase: 184500,
     saltCap: 40400, saltCapMfs: 20200,
     saltPhaseout: 505000, saltPhaseoutMfs: 252500, amtSingle: 90100
+  },
+  2027: {
+    brackets: {
+        single:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[661375,.35],[Infinity,.37]],
+        mfj:[[25600,.10],[104050,.12],[218250,.22],[416650,.24],[529100,.32],[793650,.35],[Infinity,.37]],
+        mfs:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[396825,.35],[Infinity,.37]],
+        hoh:[[18250,.10],[69650,.12],[109100,.22],[208300,.24],[264550,.32],[661350,.35],[Infinity,.37]]
+    },
+    stdDed: {single:16600,mfj:33200,mfs:16600,hoh:24925},
+    seWageBase:192300,
+    saltCap:40804,saltCapMfs:20402,
+    saltPhaseout:510050,saltPhaseoutMfs:255025,amtSingle:93000
   }
 };
 function getTaxYear() {
@@ -609,6 +622,14 @@ function getSaltDeduction(amount, status, magi) {
   const phasedCap = magi > threshold ? Math.max(floor, maxCap - 0.30 * (magi - threshold)) : maxCap;
   return Math.min(amount, phasedCap);
 }
+function illustrativePaymentDates(year){
+  const dates={
+    2025:['Apr 15, 2025','Jun 16, 2025','Sep 15, 2025','Jan 15, 2026'],
+    2026:['Apr 15, 2026','Jun 15, 2026','Sep 15, 2026','Jan 15, 2027'],
+    2027:['Apr 15, 2027','Jun 15, 2027','Sep 15, 2027','Jan 18, 2028 (projected)']
+  };
+  return dates[year]||dates[2026];
+}
 function handleTaxYearChange() {
   const year = getTaxYear();
   const d = getTaxData();
@@ -617,6 +638,11 @@ function handleTaxYearChange() {
   byId('calcYearSub', `Using ${year} IRS tax-year figures. Switch years anytime for planning or return review.`);
   byId('calcButton', `Calculate My ${year} Tax →`);
   byId('resultYearLabel', `Estimated ${year} Federal Tax`);
+  const paymentDates=illustrativePaymentDates(year);
+  paymentDates.forEach((due,i)=>{
+    byId('q'+(i+1)+'label','Q'+(i+1)+' '+year);
+    byId('q'+(i+1)+'due','Due '+due);
+  });
   byId('taxRefTitle', `📊 ${year} Tax Reference`);
   byId('refStdSingle', fmt0(d.stdDed.single));
   byId('refStdMFJ', fmt0(d.stdDed.mfj));
@@ -673,7 +699,7 @@ function getInputs() {
     const salt = getSaltDeduction(+document.getElementById('d_salt').value||0, status, provisionalMagi);
     const itemized = mort + salt + charity;
     const std = getTaxData().stdDed[status];
-    return { gross: wages+interest+qdiv+odiv+capgain+rental, wages, business: 0, other: interest+qdiv+odiv+capgain+rental, status, deductionAmt: Math.max(itemized, std), credits: 0, adjustments: 0 };
+    return { gross: wages+interest+qdiv+odiv+capgain+rental, wages, business: 0, other: interest+qdiv+odiv+capgain+rental, qualified: qdiv+capgain, status, deductionAmt: Math.max(itemized, std), credits: 0, adjustments: 0 };
   }
   const wages = +document.getElementById('wages').value||0;
   const business = +document.getElementById('businessIncome').value||0;
@@ -690,10 +716,10 @@ function getInputs() {
 
 function calcTax(taxable, status) {
   const brackets = getTaxData().brackets[status];
-  let tax = 0, prev = 0, marginalRate = .10;
+  let tax = 0, prev = 0, marginalRate = 0;
   const rows = [];
   for (const [upper, rate] of brackets) {
-    if (taxable <= prev) { rows.push({rate, lower:prev, upper, income:0, tax:0, active:false}); continue; }
+    if (taxable <= prev) { rows.push({rate, lower:prev, upper, income:0, tax:0, active:false}); prev=upper; continue; }
     const chunk = Math.min(taxable, upper) - prev;
     const rowTax = chunk * rate;
     tax += rowTax;
@@ -706,27 +732,25 @@ function calcTax(taxable, status) {
 }
 
 function calculate() {
+  const ids=activeTab==='basic'?['wages','businessIncome','otherIncome','itemizedAmt','adjustments','credits']:activeTab==='detailed'?['d_wages','d_interest','d_qdiv','d_odiv','d_capgain','d_rental','d_mort','d_charity','d_salt']:['se_revenue','se_expenses','se_homeoffice','se_vehicle','se_wages'];
+  const error=document.getElementById('taxInputError');error.textContent='';
+  if(ids.some(id=>!TaxPlanningMath.money(Number(document.getElementById(id).value)))){error.textContent='Enter valid nonnegative amounts.';document.getElementById('resultsPanel').classList.remove('show');return;}
   const inp = getInputs();
   const { gross, business, status, deductionAmt, credits, adjustments } = inp;
 
-  // Self-employment tax (planning estimate)
-  const netSE = business;
-  const data = getTaxData();
-  const netEarningsSE = Math.max(0, netSE * 0.9235);
-  const wageIncome = inp.wages || 0;
-  const ssBaseRemaining = Math.max(0, data.seWageBase - wageIncome);
-  const ssTax = Math.min(netEarningsSE, ssBaseRemaining) * 0.124;
-  const medicareTax = netEarningsSE * 0.029;
-  const addlThreshold = status === 'mfj' ? 250000 : status === 'mfs' ? 125000 : 200000;
-  const additionalMedicare = Math.max(0, wageIncome + netEarningsSE - addlThreshold) * 0.009;
-  const seTax = ssTax + medicareTax + additionalMedicare;
-  const seDeduction = (ssTax + medicareTax) / 2;
-
-  const agi = Math.max(0, gross - adjustments - seDeduction);
-  const taxable = Math.max(0, agi - deductionAmt);
-  const { tax: incomeTax, marginalRate, rows } = calcTax(taxable, status);
-  const totalBeforeCredits = incomeTax + seTax;
-  const afterCredits = Math.max(0, totalBeforeCredits - credits);
+  const netSE=business;
+  const payroll=TaxPlanningMath.payroll({year:getTaxYear(),status,profit:business,ssWages:inp.wages,medicareWages:inp.wages});
+  const seTax=payroll.regular;
+  const additionalMedicare=payroll.additionalWages+payroll.additionalSE;
+  const seDeduction=payroll.deduction;
+  const agi=Math.max(0,gross-adjustments-seDeduction);
+  const taxable=Math.max(0,agi-deductionAmt);
+  const capital=TaxPlanningMath.preferential({year:getTaxYear(),status,taxable,qualified:inp.qualified||0});
+  const ordinary=calcTax(capital.ordinary,status);
+  const allOrdinary=calcTax(taxable,status);
+  const incomeTax=Math.min(allOrdinary.tax,ordinary.tax+capital.tax);
+  const {marginalRate,rows}=ordinary;
+  const afterCredits=Math.max(0,incomeTax-credits)+seTax+additionalMedicare;
 
   // Render summary
   document.getElementById('r_totalTax').textContent = fmt(afterCredits);
@@ -735,7 +759,9 @@ function calculate() {
   document.getElementById('r_taxable').textContent = fmt(taxable);
   document.getElementById('r_effRate').textContent = gross > 0 ? pct(afterCredits/gross) : '0.0%';
   document.getElementById('r_margRate').textContent = pct(marginalRate);
-  document.getElementById('r_seTax').textContent = netSE > 0 ? fmt(seTax) : 'N/A';
+  document.getElementById('r_seTax').textContent = fmt(seTax);
+  document.getElementById('r_addMedicare').textContent=fmt(additionalMedicare);
+  document.getElementById('r_prefTax').textContent=fmt(Math.max(0,incomeTax-ordinary.tax));
   document.getElementById('r_afterCredits').textContent = fmt(afterCredits);
 
   // Bracket rows

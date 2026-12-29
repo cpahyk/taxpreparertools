@@ -1,0 +1,65 @@
+name: Public website browser acceptance
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    # Playwright 1.56.1 supports Ubuntu 24.04, not ubuntu-latest (26.04).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build isolated preview
+        run: node scripts/build-public-site.cjs --preview
+      - name: Install pinned test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/public-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1 axe-core@4.10.3
+          "$RUNNER_TEMP/public-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fetch official PDF.js legacy assets and compare to npm distribution
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/public-pdf" "$RUNNER_TEMP/pdf-package"
+          # npm verifies the tarball against the registry package integrity.
+          # Compare CDN bytes to that exact package, not to a mutable latest URL.
+          npm pack pdfjs-dist@6.5.438 --ignore-scripts --pack-destination "$RUNNER_TEMP/pdf-package"
+          tar -xzf "$RUNNER_TEMP/pdf-package/pdfjs-dist-6.5.438.tgz" -C "$RUNNER_TEMP/pdf-package" package/legacy/build/pdf.min.mjs package/legacy/build/pdf.worker.min.mjs
+          for asset in pdf.min.mjs pdf.worker.min.mjs; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/$asset" -o "$RUNNER_TEMP/public-pdf/$asset"
+            cmp "$RUNNER_TEMP/public-pdf/$asset" "$RUNNER_TEMP/pdf-package/package/legacy/build/$asset"
+          done
+          cd "$RUNNER_TEMP/public-pdf"
+          printf '%s\n' '522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42  pdf.min.mjs' 'b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31  pdf.worker.min.mjs' | sha256sum --check --strict
+      - name: Fetch versioned OCR assets for isolated scanned-document tests
+        run: |
+          mkdir -p "$RUNNER_TEMP/public-ocr"
+          cd "$RUNNER_TEMP/public-ocr"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js' -o tesseract.min.js
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 'https://cdn.jsdelivr.net/npm/tesseract.js@v4.1.1/dist/worker.min.js' -o worker.min.js
+          for asset in tesseract-core.wasm.js tesseract-core-simd.wasm.js tesseract-core.wasm tesseract-core-simd.wasm; do
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 90 "https://cdn.jsdelivr.net/npm/tesseract.js-core@v4.0.4/$asset" -o "$asset"
+          done
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 --max-time 120 'https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz' -o eng.traineddata.gz
+          printf '%s\n' 'ed350f3752f81ee8f38769edc14d92d997dababe23b565c59879372cc46a2468  eng.traineddata.gz' 'c1dfae4179ae98f0942d60f3ed38a7e528627b200ee7a6bd8e2e28b78202a5c5  tesseract-core-simd.wasm' '747cc0ffb4ba10a4ef2c6c82fca5c969742c26cb06c7607f8fd4d5f4a285ab6b  tesseract-core-simd.wasm.js' 'a26ae92906331aa6303bda75e940ed56ae7d3f80ee60ad4074572405b25a83f7  tesseract-core.wasm' 'c7309ce105c085c6afffc18090d29a271c4991526a179b0a78b61ee708f5a09d  tesseract-core.wasm.js' '8f7b4d7bf094a01248ef838300bd70087fc4897d85b57ce7f15758c30b6d27c4  tesseract.min.js' 'c4b123de950bee47c418b7ee1c46f4d91b06c8eea3c447d27465900d344b47f4  worker.min.js' | sha256sum --check --strict
+      - name: Exercise public site locally in Chromium
+        env:
+          BROWSER_TEST_NODE_MODULES: ${{ runner.temp }}/public-browser/node_modules
+          BROWSER_TEST_OUTPUT: ${{ runner.temp }}/public-browser-results
+          BROWSER_PDF_ASSETS: ${{ runner.temp }}/public-pdf
+          BROWSER_OCR_ASSETS: ${{ runner.temp }}/public-ocr
+        run: node scripts/check-public-browser.cjs
+      - name: Upload screenshots and accessibility findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-browser-results
+          path: ${{ runner.temp }}/public-browser-results
+          if-no-files-found: ignore
+          retention-days: 7

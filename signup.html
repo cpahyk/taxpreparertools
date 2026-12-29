@@ -131,7 +131,7 @@
   .terms-check{display:flex;gap:10px;align-items:flex-start;margin-bottom:20px;}
   .terms-check input{margin-top:3px;accent-color:var(--gold);width:15px;height:15px;flex-shrink:0;}
   .terms-check span{font-size:0.78rem;color:var(--muted);line-height:1.5;}
-  .terms-check a{color:var(--gold);text-decoration:none;}
+  .terms-check a{color:var(--gold);text-decoration:underline;text-underline-offset:2px;}
 
   .submit-btn{display:block;width:100%;background:var(--gold);color:var(--navy);border:none;border-radius:10px;padding:14px;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all .25s;font-family:'DM Sans',sans-serif;text-align:center;text-decoration:none;}
   .submit-btn:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 10px 30px rgba(200,168,75,.25);}
@@ -180,6 +180,7 @@
     .nav-right,.nav-cta-wrap{display:none!important;}
   }
 
+  [hidden]{display:none!important;}
 </style>
   <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
@@ -517,6 +518,7 @@ async function loadSocialProviders() {
   const microsoft = document.getElementById('microsoftSignupBtn');
 
   try {
+    if (!_supabase) throw new Error('Authentication unavailable');
     const response = await fetch(SUPABASE_URL + '/auth/v1/settings', {
       headers: { apikey: SUPABASE_ANON },
       cache: 'no-store'
@@ -539,7 +541,8 @@ async function loadSocialProviders() {
   }
 }
 
-loadSocialProviders();
+if (_supabase) loadSocialProviders();
+else setSignupGeneralError('Sign-up service is unavailable. Refresh the page and try again.');
 
 async function signInWithProvider(provider, scopes) {
   setSignupGeneralError('');
@@ -588,6 +591,7 @@ async function handleSignup() {
   if (!pw.value || pw.value.length < 8) { pw.classList.add('error'); document.getElementById('signupPwErr').classList.add('show'); valid = false; }
   if (!terms.checked) { document.getElementById('termsErr').classList.add('show'); valid = false; }
   if (!valid) return;
+  if (!_supabase) { setSignupGeneralError('Sign-up service is unavailable. Refresh the page and try again.'); return; }
 
   const btn = document.querySelector('.submit-btn');
   btn.textContent = 'Creating account…';

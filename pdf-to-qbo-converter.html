@@ -155,7 +155,7 @@
   .transform-head {
     display: flex; justify-content: space-between; align-items: center;
     padding: 12px 18px; border-bottom: 1px solid var(--line);
-    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-faint);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #53657a;
   }
 
   .transform-grid {
@@ -171,7 +171,7 @@
   .transform-pane { padding: 22px 24px; }
   .transform-pane .label {
     font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint);
+    text-transform: uppercase; letter-spacing: 0.08em; color: #53657a;
     margin-bottom: 14px; display: block;
   }
 
@@ -180,12 +180,12 @@
     line-height: 1.85; white-space: pre-wrap; word-break: break-word;
   }
 
-  .pane-raw { color: var(--text-faint); }
-  .pane-raw .glitch { color: var(--red-soft); }
+  .pane-raw { color: #53657a; }
+  .pane-raw .glitch { color: #9a3329; }
 
   .pane-clean { color: var(--text); background: rgba(79, 174, 143, 0.05); }
   .pane-clean .tag { color: var(--teal); }
-  .pane-clean .val { color: var(--gold-bright); }
+  .pane-clean .val { color: #155fa0; }
 
   .transform-arrow {
     display: flex; align-items: center; justify-content: center;
@@ -275,7 +275,7 @@
     display: flex; align-items: center; justify-content: center; gap: 8px;
     transition: background 0.15s ease, color 0.15s ease;
   }
-  .toggle-btn.active { background: var(--gold); color: #16110a; }
+  .toggle-btn.active { background: var(--gold); color: #ffffff; }
   .toggle-save {
     font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
     background: rgba(6, 20, 15, 0.18); padding: 2px 7px; border-radius: 10px;
@@ -298,8 +298,8 @@
     font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
     white-space: nowrap;
   }
-  .plan-badge.gold { background: var(--gold); color: #16110a; }
-  .plan-badge.teal { background: var(--teal); color: #06140f; }
+  .plan-badge.gold { background: var(--gold); color: #ffffff; }
+  .plan-badge.teal { background: var(--teal); color: #ffffff; }
 
   .pricing-card .plan-name {
     font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--gold);
@@ -308,7 +308,7 @@
   .pricing-card.pro .plan-name { color: var(--teal); }
 
   .plan-tagline {
-    display: block; font-size: 12.5px; color: var(--text-faint); margin-top: 6px;
+    display: block; font-size: 12.5px; color: #53657a; margin-top: 6px;
   }
 
   .pricing-card .price {
@@ -567,6 +567,7 @@
         <p>Free to download and run. Open any supported statement and watch it parse and reconcile — subscribing unlocks the QBO export.</p>
       </div>
       <a class="btn btn-ghost" href="https://www.taxpreparertools.com/converter/PDF_to_QBO_Converter.exe" download>Download →</a>
+      <p>Release 4.0.0 · approximately 97 MiB · Not digitally signed · <a href="/converter/latest.json">Release metadata and SHA-256 checksum</a>. Compare the downloaded file with the published SHA-256 before running it. A matching checksum does not establish publisher identity or guarantee malware safety.</p>
     </div>
   </section>
 
@@ -587,7 +588,7 @@
       </div>
       <div class="faq-item">
         <h3>Windows says "Unknown Publisher" when I open it — is that safe?</h3>
-        <p>Yes. Windows shows this for any new software until it's been downloaded enough times to build a track record — it's not a sign of a problem. Click "Run" to continue.</p>
+        <p>This release is not digitally signed. Windows SmartScreen may warn or your organization's security policy may block it. A matching SHA-256 checks file integrity, not publisher identity. Do not disable security protections or bypass your organization's policy. If you cannot establish trust in the source, do not run the installer; contact support.</p>
       </div>
       <div class="faq-item">
         <h3>Where do I get my license key?</h3>

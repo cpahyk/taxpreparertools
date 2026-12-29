@@ -247,7 +247,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   <div class="obbba-banner">
     <div class="obbba-eyebrow">★ OBBBA Update — Effective 2026</div>
     <div class="obbba-text">
-      The <strong>One Big Beautiful Bill Act</strong> (signed July 4, 2025) made §199A <strong>permanent</strong> — no more 2025 sunset. For 2026, the phase-in range expands from $50K to $75K (single) and from $100K to $150K (MFJ), letting more taxpayers keep partial deductions. A new <strong>$400 minimum deduction</strong> kicks in if QBI ≥ $1,000 and you materially participate.
+      The <strong>One Big Beautiful Bill Act</strong> (signed July 4, 2025) made §199A <strong>permanent</strong> — no more 2025 sunset. For 2026, the phase-in range expands from $50K to $75K (single) and from $100K to $150K (MFJ), letting more taxpayers keep partial deductions. A separate <strong>$400 minimum deduction</strong> may apply for at least $1,000 of eligible active QBI and material participation; draft IRS guidance must be checked against final instructions.
     </div>
   </div>
 
@@ -362,7 +362,8 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
     </div>
 
     <!-- OUTPUT -->
-    <div class="output-panel" id="output">
+    <p style="font-size:.85rem;">Single-business planning only. Enter adjusted eligible QBI after relevant deductions, net capital gain including qualified dividends, and qualified W-2 wages/UBIA. No loss carryovers, REIT/PTP, aggregation or cooperative rules. 2026 minimum uses the draft IRS Form 8995-A instructions; verify final instructions before filing. <a href="https://www.irs.gov/instructions/i8995a">IRS Form 8995-A instructions</a>.</p>
+    <div class="output-panel" id="output" aria-live="polite">
       <!-- populated by JS -->
     </div>
 
@@ -383,7 +384,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
     <p>Non-SSTB businesses get the lesser of <code>20% × QBI</code> or the greater of:</p>
     <p>· <code>50% × W-2 wages paid</code><br>
        · <code>25% × W-2 wages + 2.5% × UBIA of qualified property</code></p>
-    <p>SSTBs get <strong>$0</strong> above the phase-out — except for the new OBBBA $400 minimum if material participation + QBI ≥ $1,000 (effective 2026).</p>
+    <p>SSTB income is excluded at or above the upper threshold and cannot itself establish eligibility for the separate 2026 active-QBI minimum. Other eligible businesses may qualify; this estimator models one business only.</p>
 
     <h3>What's an SSTB?</h3>
     <p>Per IRC §199A(d)(2), a Specified Service Trade or Business includes:</p>
@@ -428,7 +429,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
       <br><br>
       <strong>2025 thresholds (TCJA):</strong> Single/HoH/MFS phase-in starts at $197,300, fully phased out at $247,300 (+$50K range). MFJ phase-in starts at $394,600, fully phased out at $494,600 (+$100K range).
       <br><br>
-      <strong>2026 thresholds (OBBBA):</strong> Single/HoH/MFS phase-in starts at $201,750, fully phased out at $276,750 (+$75K range). MFJ phase-in starts at $403,500, fully phased out at $553,500 (+$150K range). New $400 minimum deduction if QBI ≥ $1,000 and material participation.
+      <strong>2026 thresholds (OBBBA):</strong> Single/HOH phase-in starts at $201,750, ending at $276,750; MFS starts at $201,775, ending at $276,775 (+$75K range). MFJ phase-in starts at $403,500, fully phased out at $553,500 (+$150K range). New $400 minimum deduction if QBI ≥ $1,000 and material participation.
       <br><br>
       The phase-in mechanics (specifically the gradual application of wages/UBIA limits for non-SSTBs and gradual exclusion of SSTBs) follow Treas. Reg. §1.199A-1(d)(2)(iv). This is a planning estimate — your actual deduction may vary based on full facts. Form 8995-A is the authoritative computation for complex cases.
     </div>
@@ -460,7 +461,7 @@ const THRESHOLDS = {
   2026: {  // OBBBA expanded ranges
     single:  { start: 201750, end: 276750, range: 75000  },
     hoh:     { start: 201750, end: 276750, range: 75000  },
-    mfs:     { start: 201750, end: 276750, range: 75000  },
+    mfs:     { start: 201775, end: 276775, range: 75000  },
     mfj:     { start: 403500, end: 553500, range: 150000 }
   }
 };
@@ -509,173 +510,57 @@ $('filingStatus').addEventListener('change', () => {
 /* ─── Core calculation logic ─── */
 
 function computeQBI({ year, filingStatus, taxableIncome, capGains, qbi, w2Wages, ubia, sstb, materialPart, marginalRate }) {
-  const thr = THRESHOLDS[year][filingStatus];
-
-  // Overall limit: 20% × (Taxable Income - Net Capital Gains)
-  const overallLimit = Math.max(0, 0.20 * (taxableIncome - capGains));
-
-  // Tentative deduction: 20% × QBI
-  const tentative = 0.20 * qbi;
-
-  let zone, deduction = 0, breakdown = [], notes = [];
-
-  if (taxableIncome <= thr.start) {
-    // ─── ZONE 1: BELOW THRESHOLD ───
-    zone = 'green';
-    deduction = Math.min(tentative, overallLimit);
-    breakdown = [
-      { key: '20% × QBI', val: tentative },
-      { key: '20% × (TI − NCG) limit', val: overallLimit },
-      { key: 'QBI Deduction (lesser)', val: deduction, final: true }
-    ];
-    notes.push({
-      zone: 'Below threshold',
-      desc: 'You qualify for the simple 20% deduction — no wages test, no UBIA test, SSTB status irrelevant. File Form 8995 (simplified).'
-    });
-  } else if (taxableIncome >= thr.end) {
-    // ─── ZONE 3: ABOVE FULL PHASE-OUT ───
-    zone = 'red';
-    if (sstb) {
-      // SSTB: $0 (except for OBBBA $400 minimum if 2026 + qualifies)
-      if (year === '2026' && qbi >= MIN_QBI_FOR_MIN_DEDUCTION && materialPart) {
-        deduction = MIN_DEDUCTION_2026;
-        notes.push({
-          zone: 'Above full phase-out (SSTB) — OBBBA minimum applies',
-          desc: `As an SSTB above the full phase-out ($${thr.end.toLocaleString()}), normally $0 deduction. BUT the 2026 OBBBA $400 minimum kicks in because QBI ≥ $1,000 and you materially participate.`
-        });
-        breakdown = [
-          { key: 'SSTB above phase-out', val: 0 },
-          { key: 'OBBBA $400 minimum', val: 400 },
-          { key: 'QBI Deduction', val: 400, final: true }
-        ];
-      } else {
-        deduction = 0;
-        notes.push({
-          zone: 'Above full phase-out (SSTB) — no deduction',
-          desc: `Your income exceeds the full phase-out ($${thr.end.toLocaleString()} for ${filingStatus.toUpperCase()}) and this is an SSTB. Standard result: $0 deduction. ${year === '2026' ? 'The $400 minimum requires material participation AND QBI ≥ $1,000.' : ''}`
-        });
-        breakdown = [
-          { key: 'SSTB above full phase-out', val: 0, final: true }
-        ];
-      }
-    } else {
-      // Non-SSTB: wages/UBIA test applies fully
-      const wagesCap = 0.50 * w2Wages;
-      const wagesUbiaCap = 0.25 * w2Wages + 0.025 * ubia;
-      const cap = Math.max(wagesCap, wagesUbiaCap);
-      deduction = Math.min(tentative, cap, overallLimit);
-      breakdown = [
-        { key: '20% × QBI (tentative)', val: tentative },
-        { key: '50% × W-2 wages', val: wagesCap },
-        { key: '25% × W-2 + 2.5% × UBIA', val: wagesUbiaCap },
-        { key: 'Greater wages/UBIA cap', val: cap },
-        { key: '20% × (TI − NCG) limit', val: overallLimit },
-        { key: 'QBI Deduction (lesser of caps)', val: deduction, final: true }
-      ];
-      notes.push({
-        zone: 'Above full phase-out (non-SSTB)',
-        desc: 'Wages and UBIA test fully applies. Your deduction is limited to the greater of 50% of W-2 wages OR 25% of wages + 2.5% of UBIA — whichever beats the other.'
-      });
-      if (w2Wages === 0 && ubia === 0) {
-        notes.push({
-          zone: 'No wages or property — $0 deduction',
-          desc: 'With zero W-2 wages and zero UBIA above the threshold, your deduction is $0. Consider paying yourself W-2 wages from an S-Corp (see Reasonable Comp Calculator) or aggregating with a business that has wages.'
-        });
-        deduction = 0;
-        breakdown[breakdown.length - 1].val = 0;
-      }
-    }
-  } else {
-    // ─── ZONE 2: IN PHASE-IN RANGE ───
-    zone = 'yellow';
-    const excess = taxableIncome - thr.start;
-    const phaseInRatio = excess / thr.range;  // 0 to 1, how far into phase-in
-
-    if (sstb) {
-      // For SSTBs, the percentage of QBI/wages/UBIA that counts is (1 - phaseInRatio)
-      const includedRatio = 1 - phaseInRatio;
-      const adjQBI = qbi * includedRatio;
-      const adjWages = w2Wages * includedRatio;
-      const adjUBIA = ubia * includedRatio;
-
-      const adjTentative = 0.20 * adjQBI;
-      const wagesCap = 0.50 * adjWages;
-      const wagesUbiaCap = 0.25 * adjWages + 0.025 * adjUBIA;
-
-      // Reduction in wages/UBIA cap also phases in
-      const wagesCapReduction = (wagesCap - adjTentative) * phaseInRatio;
-      const effectiveCap = adjTentative - Math.max(0, (adjTentative - Math.max(wagesCap, wagesUbiaCap)) * phaseInRatio);
-
-      deduction = Math.max(0, Math.min(adjTentative, overallLimit));
-
-      // Check OBBBA minimum for 2026
-      if (year === '2026' && qbi >= MIN_QBI_FOR_MIN_DEDUCTION && materialPart && deduction < MIN_DEDUCTION_2026) {
-        deduction = MIN_DEDUCTION_2026;
-        notes.push({
-          zone: 'OBBBA $400 minimum applied',
-          desc: `Calculated SSTB deduction in phase-in was below $400. OBBBA minimum applies since QBI ≥ $1,000 and material participation.`
-        });
-      }
-
-      breakdown = [
-        { key: 'Phase-in ratio', val: `${(phaseInRatio * 100).toFixed(1)}%` },
-        { key: 'QBI included (SSTB)', val: adjQBI, pct: `(${(includedRatio * 100).toFixed(1)}% × ${fmt(qbi)})` },
-        { key: '20% × included QBI', val: adjTentative },
-        { key: 'QBI Deduction', val: deduction, final: true }
-      ];
-      notes.push({
-        zone: 'SSTB in phase-in range',
-        desc: `Your taxable income (${fmt(taxableIncome)}) is ${(phaseInRatio * 100).toFixed(1)}% into the phase-in range. As an SSTB, ${(includedRatio * 100).toFixed(0)}% of your QBI counts toward the deduction. At the top of the range, SSTBs get nothing.`
-      });
-    } else {
-      // For non-SSTBs, the wages/UBIA test phases IN
-      const wagesCap = 0.50 * w2Wages;
-      const wagesUbiaCap = 0.25 * w2Wages + 0.025 * ubia;
-      const fullCap = Math.max(wagesCap, wagesUbiaCap);
-
-      // The unlimited 20% × QBI applies fully at start of phase-in,
-      // becomes fully capped by wages/UBIA at end of phase-in
-      const reductionDueToWagesTest = Math.max(0, tentative - fullCap);
-      const phasedReduction = reductionDueToWagesTest * phaseInRatio;
-      const allowed = tentative - phasedReduction;
-      deduction = Math.min(allowed, overallLimit);
-
-      breakdown = [
-        { key: 'Phase-in ratio', val: `${(phaseInRatio * 100).toFixed(1)}%` },
-        { key: '20% × QBI (tentative)', val: tentative },
-        { key: 'Wages/UBIA cap (full)', val: fullCap },
-        { key: 'Reduction at full phase-out', val: reductionDueToWagesTest },
-        { key: 'Reduction × phase-in ratio', val: phasedReduction },
-        { key: 'QBI Deduction', val: deduction, final: true }
-      ];
-      notes.push({
-        zone: 'Non-SSTB in phase-in range',
-        desc: `Your income (${fmt(taxableIncome)}) is ${(phaseInRatio * 100).toFixed(1)}% into the phase-in range. The wages/UBIA test gradually applies — you keep some of your tentative deduction even where the wages test would otherwise reduce it.`
-      });
-    }
-  }
-
-  // Tax savings
-  const taxSavings = deduction * marginalRate;
-
-  return { zone, deduction, tentative, overallLimit, breakdown, notes, taxSavings, thr };
+  const thr=THRESHOLDS[year]?.[filingStatus];
+  if(!thr||![taxableIncome,capGains,qbi,w2Wages,ubia].every(n=>Number.isFinite(n)&&n>=0&&n<=1e9)||
+    ![.10,.12,.22,.24,.32,.35,.37].includes(marginalRate))return null;
+  const overallLimit=Math.max(0,.2*(taxableIncome-capGains));
+  const tentative=.2*qbi;
+  const ratio=Math.min(1,Math.max(0,(taxableIncome-thr.start)/thr.range));
+  const included=sstb?1-ratio:1;
+  const eligibleQBI=qbi*included;
+  const adjustedTentative=.2*eligibleQBI;
+  const wageCap=Math.max(.5*w2Wages*included,.25*w2Wages*included+.025*ubia*included);
+  const phasedReduction=Math.max(0,adjustedTentative-wageCap)*ratio;
+  const ordinary=Math.min(overallLimit,Math.max(0,adjustedTentative-phasedReduction));
+  // Draft 2026 Form 8995-A lines 39–41: separate active-QBI minimum;
+  // SSTB income excluded by the phase-out is not eligible active QBI.
+  const minimum=String(year)==='2026'&&materialPart&&eligibleQBI>=1000?400:0;
+  const deduction=Math.max(ordinary,minimum);
+  const zone=ratio===0?'green':ratio===1?'red':'yellow';
+  const breakdown=[
+    {key:'20% of entered QBI',val:tentative},
+    {key:'Phase-in percentage',val:(ratio*100).toFixed(1)+'%'},
+    {key:'QBI included after SSTB limit',val:eligibleQBI},
+    {key:'20% of included QBI',val:adjustedTentative},
+    {key:'Wages / UBIA limitation (included amounts)',val:wageCap},
+    {key:'Phased wage/property reduction',val:phasedReduction},
+    {key:'Taxable income less net capital gain limit (regular deduction)',val:overallLimit},
+    {key:'Regular QBI deduction',val:ordinary},
+    {key:'Separate 2026 active-QBI minimum (draft instructions)',val:minimum},
+    {key:'Estimated QBI deduction',val:deduction,final:true}
+  ];
+  const notes=[{zone:ratio===0?'Below threshold':ratio===1?'At or above upper threshold':'In phase-in range',
+    desc:sstb?'SSTB eligible income, wages and UBIA decrease within the phase-in range; the wage/property reduction also phases in.':'The wage/property restriction phases in as taxable income rises.'}];
+  if(minimum>ordinary)notes.push({zone:'2026 active-QBI minimum',desc:'The separate minimum exceeds the regular calculated deduction. Confirm active qualified income and final IRS guidance before filing.'});
+  return {zone,deduction,tentative,overallLimit,breakdown,notes,taxSavings:deduction*marginalRate,thr};
 }
 
 function render() {
   const inputs = {
     year: state.year,
     filingStatus: state.filingStatus,
-    taxableIncome: parseFloat($('taxableIncome').value) || 0,
-    capGains: parseFloat($('capGains').value) || 0,
-    qbi: parseFloat($('qbi').value) || 0,
-    w2Wages: parseFloat($('w2Wages').value) || 0,
-    ubia: parseFloat($('ubia').value) || 0,
+    taxableIncome: Number($('taxableIncome').value||0),
+    capGains: Number($('capGains').value||0),
+    qbi: Number($('qbi').value||0),
+    w2Wages: Number($('w2Wages').value||0),
+    ubia: Number($('ubia').value||0),
     sstb: state.sstb,
     materialPart: state.materialPart,
     marginalRate: parseFloat($('marginalRate').value)
   };
 
   const r = computeQBI(inputs);
+  if(!r){$('output').textContent='Enter valid nonnegative amounts and supported filing status. Loss netting is not modeled.';return;}
 
   // Spectrum marker position (0 to 100%)
   let spectrumPos = 50;

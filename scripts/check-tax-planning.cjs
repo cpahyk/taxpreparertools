@@ -1,0 +1,80 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const ctx={};vm.createContext(ctx);vm.runInContext(fs.readFileSync('assets/js/tax-planning-math.js','utf8'),ctx);
+const m=ctx.TaxPlanningMath,close=(a,b)=>assert.ok(Math.abs(a-b)<.00001,a+' != '+b);
+const p=(profit,ssWages=0,medicareWages=ssWages,status='single')=>m.payroll({year:2026,status,profit,ssWages,medicareWages});
+close(p(400).regular,0);close(p(500).regular,500*.9235*.153);
+close(p(100000,184500).ss,0);close(p(100000,184500).medicare,2678.15);
+close(p(0,250000).additionalWages,450);close(p(0,250000).additionalSE,0);
+close(p(100000,250000).additionalSE,831.15);
+close(p(100000,250000).deduction,1339.075);
+close(m.priorTarget(10000,100000,'mfs'),11000);close(m.priorTarget(10000,75000,'mfs'),10000);
+close(m.priorTarget(10000,150000,'single'),10000);
+close(m.currentTarget(10000,1000),9000);close(m.currentTarget(1000,1),0);
+close(m.preferential({year:2026,status:'single',taxable:60000,qualified:20000}).tax,1582.5);
+close(m.preferential({year:2025,status:'single',taxable:48000,qualified:10000}).tax,0);
+const q=fs.readFileSync('quarterly-payments.html','utf8'),s=fs.readFileSync('se-tax-calculator.html','utf8'),f=fs.readFileSync('federal-tax-estimator.html','utf8');
+assert.doesNotMatch(q,/Jun(?:e)? 16/);assert.doesNotMatch(s,/aria-label="Filing Status">\$1/);
+assert.match(f,/Math.max\(0,incomeTax-credits\)\+seTax\+additionalMedicare/);
+assert.match(f,/Preferential-rate tax/);
+for(const html of [q,s,f])assert.match(html,/assets\/js\/tax-planning-math\.js/);
+console.log('Tax planning formula and source regressions passed.');
+
+close(m.payroll({year:2027,status:'single',profit:100000,ssWages:192300,medicareWages:192300}).ss,0);
+close(m.preferential({year:2027,status:'single',taxable:60000,qualified:20000}).tax,1342.5);
+
+vm.runInNewContext(f.slice(f.indexOf('function illustrativePaymentDates('),f.indexOf('function handleTaxYearChange(')),ctx);
+assert.equal(ctx.illustrativePaymentDates(2025)[1],'Jun 16, 2025');
+assert.equal(ctx.illustrativePaymentDates(2027)[3],'Jan 18, 2028 (projected)');
+
+const qbiHtml=fs.readFileSync('qbi-deduction-calculator.html','utf8');
+const qctx={};vm.createContext(qctx);
+vm.runInContext(qbiHtml.slice(qbiHtml.indexOf('const THRESHOLDS ='),qbiHtml.indexOf('// OBBBA minimum deduction'))+qbiHtml.slice(qbiHtml.indexOf('function computeQBI('),qbiHtml.indexOf('function render()')),qctx);
+const qargs={year:'2026',filingStatus:'single',taxableIncome:239250,capGains:0,qbi:100000,w2Wages:0,ubia:0,sstb:true,materialPart:true,marginalRate:.24};
+close(qctx.computeQBI(qargs).deduction,5000);
+close(qctx.computeQBI({...qargs,taxableIncome:276750}).deduction,0);
+close(qctx.computeQBI({...qargs,sstb:false,taxableIncome:300000}).deduction,400);
+close(qctx.computeQBI({...qargs,sstb:false,qbi:1000,taxableIncome:10000}).deduction,400);
+close(qctx.computeQBI({...qargs,sstb:false,qbi:1000,taxableIncome:10000,materialPart:false}).deduction,200);
+assert.equal(qctx.computeQBI({...qargs,filingStatus:'mfs'}).thr.start,201775);
+const child=fs.readFileSync('ctc-estimator.html','utf8');
+const cc={};vm.createContext(cc);
+vm.runInContext('const PHASE_THRESHOLDS={single:200000,mfj:400000,mfs:200000,hoh:200000};'+child.slice(child.indexOf('function computeChildCredits('),child.indexOf('function recalc()')),cc);
+const ca={status:'single',magi:200001,kids:1,odcCount:1,earned:20000,creditLimit:1000,alt:0,foreignExclusion:false};
+const cr=cc.computeChildCredits(ca);close(cr.line14,1000);close(cr.actc,1650);close(cr.total,2650);
+close(cc.computeChildCredits({...ca,kids:3,odcCount:0,magi:0,earned:2000,creditLimit:0,alt:1000}).actc,1000);
+close(cc.computeChildCredits({...ca,foreignExclusion:true}).actc,0);
+const eic=fs.readFileSync('eitc-calculator.html','utf8'),ec={};vm.createContext(ec);
+vm.runInContext(eic.slice(eic.indexOf('function estimateEitc('),eic.indexOf('function compute()')),ec);
+close(ec.estimateEitc({rate:.34,max:4427,poBegin:23890,poRate:.1598},5000,25000),1700);
+close(ec.estimateEitc({rate:.34,max:4427,poBegin:23890,poRate:.1598},20000,30000),4427-.1598*6110);
+console.log('QBI, Schedule 8812 and EITC regression checks passed.');
+
+const dep=fs.readFileSync('depreciation.html','utf8'),dc={};vm.createContext(dc);
+vm.runInContext(dep.slice(dep.indexOf('function depreciationPlan('),dep.indexOf('function fmt(n)')),dc);
+const da={cost:10000,bizPct:100,cls:5,convention:'half',month:1,year:2025,use179:false,sec179:0,useBonus:false,acquisition:''};
+const ds=dc.depreciationPlan(da);
+close(ds.rows[0].total,2000);close(ds.rows.reduce((sum,r)=>sum+r.total,0),10000);
+close(dc.depreciationPlan({...da,convention:'mid-quarter',month:12}).rows[0].total,500);
+close(dc.depreciationPlan({...da,cls:27.5,convention:'mid-month',month:12}).rows[0].total,10000/27.5/24);
+close(dc.depreciationPlan({...da,useBonus:true,acquisition:'legacy'}).rows[0].total,5200);
+close(dc.depreciationPlan({...da,useBonus:true,acquisition:'new'}).rows[0].total,10000);
+close(dc.depreciationPlan({...da,year:2026,useBonus:true,acquisition:'legacy'}).rows[0].total,3600);
+assert.throws(()=>dc.depreciationPlan({...da,cls:39,convention:'mid-month',useBonus:true,acquisition:'new'}));
+assert.throws(()=>dc.depreciationPlan({...da,bizPct:0,use179:true,sec179:1}));
+close(dc.depreciationPlan({...da,bizPct:0}).rows[0].total,0);
+const amtHtml=fs.readFileSync('amt-calculator.html','utf8'),ac={};vm.createContext(ac);
+vm.runInContext(amtHtml.slice(amtHtml.indexOf('const AMT_PARAMS='),amtHtml.indexOf('function num(id)')),ac);
+const ar={year:2025,status:'mfj',ti:700000,regTax:140000,pref:0};
+close(ac.computeAMT(ar).amt,12858);
+close(ac.computeAMT({...ar,year:2026,status:'single',ti:550000}).exempt,65100);
+close(ac.computeAMT({...ar,status:'mfs',ti:920350}).amtiPre,925350);
+for(const name of ['no-tax-on-tips-calculator.html','no-tax-on-overtime-calculator.html','car-loan-interest-calculator.html']){
+ const text=fs.readFileSync(name,'utf8');assert.doesNotMatch(text,/above-the-line/i);
+ assert.match(text,name.startsWith('car')?/Math.ceil\(\(magi - threshold\)\/1000\)/:/Math.floor\(\(magi - threshold\)\/1000\)/);
+ if(!name.startsWith('car'))assert.match(text,/status==="mfs"\|\|!\$\("confirmEligible"\).checked/);
+}
+console.log('Depreciation, AMT and Schedule 1-A scope regressions passed.');
+
+assert.equal((dep.match(/function calc\(\)/g)||[]).length,1,'Depreciation UI calculation must exist');
+assert.equal((dep.match(/function toggleSec179\(\)/g)||[]).length,1,'Section 179 toggle must exist');

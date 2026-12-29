@@ -44,7 +44,7 @@
   html, body { height:100%; }
   body {
     font-family:'DM Sans',sans-serif; background:var(--navy); color:var(--text);
-    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+    display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden;
   }
 
   /* ── NAV ── */
@@ -108,7 +108,7 @@
 
   .panel-footer { padding:14px 18px; border-top:1px solid var(--border); }
   .disclaimer { font-size:0.68rem; color:var(--muted); line-height:1.55; }
-  .disclaimer a { color:var(--gold); text-decoration:none; }
+  .disclaimer a { color:var(--gold); text-decoration:underline; text-underline-offset:2px; }
 
   /* ── CHAT AREA ── */
   .chat-area { flex:1; display:flex; flex-direction:column; min-width:0; overflow:hidden; }
@@ -147,11 +147,11 @@
   .starter-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left; }
   .starter-card {
     background:var(--card); border:1px solid var(--border); border-radius:12px;
-    padding:16px 18px; cursor:pointer; transition:all .2s; text-decoration:none;
+    padding:16px 18px; cursor:pointer; transition:all .2s; text-decoration:none; text-align:left; font:inherit; min-width:0;
   }
   .starter-card:hover { border-color:rgba(200,168,75,.3); background:var(--gold-dim); transform:translateY(-2px); }
-  .starter-cat { font-size:0.68rem; font-family:'DM Mono',monospace; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
-  .starter-q { font-size:0.83rem; color:var(--text); line-height:1.45; font-weight:500; }
+  .starter-cat { display:block; font-size:0.68rem; font-family:'DM Mono',monospace; color:var(--gold); font-weight:700; text-transform:uppercase; letter-spacing:.08em; margin-bottom:6px; }
+  .starter-q { display:block; font-size:0.83rem; color:var(--text); line-height:1.45; font-weight:500; }
 
   /* Message bubbles */
   .msg { display:flex; gap:14px; animation:slideIn .3s ease; }
@@ -177,6 +177,7 @@
     background:var(--user-bubble); border:1px solid var(--msg-border-user);
     border-top-right-radius:4px; color:var(--white);
   }
+  .msg-bubble { white-space:pre-wrap; overflow-wrap:anywhere; }
   .msg-bubble p { margin-bottom:10px; }
   .msg-bubble p:last-child { margin-bottom:0; }
   .msg-bubble strong { color:var(--gold); font-weight:600; }
@@ -295,7 +296,8 @@
 
   /* RESPONSIVE */
   @media(max-width:1100px) { .right-panel { display:none; } }
-  @media(max-width:800px) { .left-panel { display:none; } nav { padding:12px 16px; } .nav-links { display:none; } .input-area { padding:14px 16px; } .messages { padding:20px 16px; } }
+  .mobile-new-chat{display:none;}
+  @media(max-width:800px) { .mobile-new-chat{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid #155fa0;border-radius:8px;background:#fff;color:#155fa0;font-weight:700;white-space:nowrap;} .topic-bar{padding:10px 12px;gap:8px;flex-wrap:wrap;} .topic-chips{flex-basis:100%;} .starter-grid{grid-template-columns:minmax(0,1fr);} .welcome{padding:16px 0;} .msg-bubble{max-width:100%;overflow-wrap:anywhere;} .msg>div:last-child{min-width:0;} .left-panel { display:none; } nav { padding:12px 16px; } .nav-links { display:none; } .input-area { padding:14px 16px; } .messages { padding:20px 16px; } }
 
   /* ── Mobile hamburger nav ── */
   .nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px;border:none;background:transparent;z-index:300;}
@@ -361,12 +363,12 @@
   <!-- LEFT PANEL -->
   <div class="left-panel">
     <div class="panel-header">
-      <div class="panel-title">Conversations</div>
+      <div class="panel-title">Conversation</div>
       <button class="new-chat-btn" onclick="newChat()">＋ New Conversation</button>
     </div>
     <div class="history-list">
-      <div class="history-section-label">Today</div>
-      <button class="history-item on" onclick="loadChat('scorp-comp')" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;">
+      <div class="history-section-label">Example questions (not saved history)</div>
+      <button class="history-item" onclick="loadChat('scorp-comp')" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;">
         <span class="hi-icon">💬</span>
         <span class="hi-text">S-Corp reasonable compensation…</span>
       </button>
@@ -374,7 +376,6 @@
         <span class="hi-icon">💬</span>
         <span class="hi-text">Home office deduction rules</span>
       </button>
-      <div class="history-section-label">Yesterday</div>
       <button class="history-item" onclick="loadChat('qbi-phaseout')" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;">
         <span class="hi-icon">💬</span>
         <span class="hi-text">QBI deduction phase-out calc</span>
@@ -387,7 +388,6 @@
         <span class="hi-icon">💬</span>
         <span class="hi-text">Mileage rate 2025 question</span>
       </button>
-      <div class="history-section-label">This Week</div>
       <button class="history-item" onclick="loadChat('feie')" style="width:100%;text-align:left;background:none;border:none;cursor:pointer;">
         <span class="hi-icon">💬</span>
         <span class="hi-text">FEIE physical presence test</span>
@@ -409,11 +409,12 @@
   </div>
 
   <!-- CHAT AREA -->
-  <div class="chat-area">
+  <div class="chat-area" role="main" aria-label="AI tax assistant">
 
     <!-- Topic bar -->
     <div class="topic-bar">
       <span class="topic-label">Tax Topics</span>
+      <button type="button" class="mobile-new-chat" onclick="newChat()">New Conversation</button>
       <div class="topic-chips">
         <button class="topic-chip on" onclick="setTopic(this)">All Topics</button>
         <button class="topic-chip" onclick="setTopic(this)">Individual</button>
@@ -426,37 +427,38 @@
     </div>
 
     <!-- Messages -->
-    <div class="messages" id="messages">
+    <div class="messages" id="messages" tabindex="0" role="log" aria-label="Conversation messages" aria-live="polite">
       <div class="welcome" id="welcomeScreen">
         <span class="welcome-icon">⚖️</span>
         <h2>Your AI Tax Assistant</h2>
-        <p>Ask any US federal or state tax question. Get instant answers backed by current IRS publications, tax code, and case law — tailored for professionals and individuals alike.</p>
+        <p>Ask any US federal or state tax question. Get AI-generated guidance and verify it against current IRS publications, tax code, and case law — tailored for professionals and individuals alike.</p>
         <div class="starter-grid">
-          <div class="starter-card" onclick="askStarter(this)">
-            <div class="starter-cat">📊 Business</div>
-            <div class="starter-q">What's the most tax-efficient way to pay myself from my S-Corp?</div>
-          </div>
-          <div class="starter-card" onclick="askStarter(this)">
-            <div class="starter-cat">🏠 Individual</div>
-            <div class="starter-q">Can I deduct home office expenses if I work remotely for an employer?</div>
-          </div>
-          <div class="starter-card" onclick="askStarter(this)">
-            <div class="starter-cat">⚠️ IRS Issues</div>
-            <div class="starter-q">I received a CP2000 notice. What should I do and how long do I have?</div>
-          </div>
-          <div class="starter-card" onclick="askStarter(this)">
-            <div class="starter-cat">💰 Deductions</div>
-            <div class="starter-q">How does the QBI deduction work for a single-member LLC earning $180k?</div>
-          </div>
+          <button type="button" class="starter-card" onclick="askStarter(this)">
+            <span class="starter-cat">📊 Business</span>
+            <span class="starter-q">What's the most tax-efficient way to pay myself from my S-Corp?</span>
+          </button>
+          <button type="button" class="starter-card" onclick="askStarter(this)">
+            <span class="starter-cat">🏠 Individual</span>
+            <span class="starter-q">Can I deduct home office expenses if I work remotely for an employer?</span>
+          </button>
+          <button type="button" class="starter-card" onclick="askStarter(this)">
+            <span class="starter-cat">⚠️ IRS Issues</span>
+            <span class="starter-q">I received a CP2000 notice. What should I do and how long do I have?</span>
+          </button>
+          <button type="button" class="starter-card" onclick="askStarter(this)">
+            <span class="starter-cat">💰 Deductions</span>
+            <span class="starter-q">How does the QBI deduction work for a single-member LLC earning $180k?</span>
+          </button>
         </div>
       </div>
     </div>
 
     <!-- Input Area -->
     <div class="input-area">
+      <p id="aiPrivacy" class="disclaimer">General questions only. Your messages are sent to our AI service and Anthropic. Do not include taxpayer names, SSNs, account numbers, tax documents or confidential information. <a href="privacy.html">Privacy policy</a>.</p>
       <div class="input-wrap">
         <div class="input-context" id="inputContext"></div>
-        <textarea id="chatInput" placeholder="Ask a tax question… e.g. 'What are the 2025 standard deduction amounts?'" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)" aria-label="Tax Topics"></textarea>
+        <textarea id="chatInput" maxlength="4000" aria-describedby="aiPrivacy" placeholder="Ask a tax question… e.g. 'What are the 2025 standard deduction amounts?'" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)" aria-label="Ask a tax question"></textarea>
         <div class="input-footer">
           <div class="input-hints">
             <button class="hint-btn" onclick="appendHint('for an S-Corp owner')">S-Corp</button>
@@ -464,7 +466,7 @@
             <button class="hint-btn" onclick="appendHint('for tax year 2025')">2025 TY</button>
             <button class="hint-btn" onclick="appendHint('cite the IRC section')">Cite Code</button>
           </div>
-          <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+          <button class="send-btn" id="sendBtn" aria-label="Send question" onclick="sendMessage()">↑</button>
         </div>
       </div>
       <div class="input-note">AI may make errors. Verify critical tax information with IRS.gov or a qualified tax professional.</div>
@@ -574,96 +576,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script>
-// ── DEMO AI RESPONSES ──
-const AI_RESPONSES = {
-  default: {
-    text: `Great question! Here's what you need to know:
-
-<p>This is a common area of confusion, so let me break it down clearly for <strong>2025</strong>.</p>
-
-<p>The key rules to keep in mind:</p>
-<ul>
-<li>The IRS requires that you meet both the <strong>use test</strong> and the <strong>time test</strong> before any deduction or exclusion applies.</li>
-<li>Documentation is critical — maintain contemporaneous records for all claimed amounts.</li>
-<li>Phase-outs may apply depending on your modified AGI for the year.</li>
-</ul>
-
-<p>Would you like me to walk through a specific scenario or pull up the relevant IRC section for this?</p>`,
-    sources: ["IRS Pub. 17", "IRC § 162", "Rev. Proc. 2024-40"]
-  },
-  scorp: {
-    text: `<p>Great question for S-Corp owners. Here's the tax-efficient approach for <strong>2025</strong>:</p>
-
-<p><strong>The Two-Bucket Strategy:</strong></p>
-<ul>
-<li><strong>Bucket 1 — Salary:</strong> You must pay yourself a <em>reasonable compensation</em> as a W-2 wage. The IRS scrutinizes S-Corp owner salaries heavily — "reasonable" generally means what you'd pay someone else to do your job. This salary is subject to payroll taxes (FICA: 7.65% employer + 7.65% employee).</li>
-<li><strong>Bucket 2 — Distributions:</strong> Profits beyond your salary can be taken as shareholder distributions, which <strong>avoid the 15.3% self-employment tax</strong>. This is the primary tax advantage of the S-Corp election.</li>
-</ul>
-
-<p><strong>Example:</strong> If your S-Corp nets $200k, you might pay yourself a $90k salary and take $110k as a distribution. You save SE tax on the $110k — potentially <code>$16,830/yr</code> in savings vs. operating as a sole prop.</p>
-
-<p>⚠️ <strong>Watch out:</strong> IRS can recharacterize distributions as wages if the salary is unreasonably low. Reference Rev. Rul. 74-44 and case law like <em>Watson v. Commissioner</em> (8th Cir. 2012).</p>`,
-    sources: ["IRC § 3121", "Rev. Rul. 74-44", "Watson v. Comm'r", "IRS S-Corp Guide"]
-  },
-  homeoffice: {
-    text: `<p>Important distinction here for <strong>2025</strong> — the answer depends on your employment status:</p>
-
-<p><strong>W-2 Employee (including remote workers):</strong><br>
-Unfortunately, <strong>no</strong>. The Tax Cuts and Jobs Act (TCJA) of 2017 suspended the employee business expense deduction (Schedule A miscellaneous itemized deductions) through 2025. Remote W-2 employees <em>cannot</em> deduct home office expenses on their federal return, even if their employer requires them to work from home.</p>
-
-<p><strong>Self-Employed / 1099 / Schedule C Filers:</strong><br>
-<strong>Yes!</strong> You can deduct home office expenses if the space is used <em>regularly and exclusively</em> for business as your principal place of business. Two methods:</p>
-<ul>
-<li><strong>Simplified Method:</strong> $5 per sq ft (up to 300 sq ft = max $1,500/yr). Easy, no depreciation recapture risk.</li>
-<li><strong>Regular Method:</strong> Actual expenses × (office sq ft ÷ total home sq ft). Potentially larger deduction but requires more recordkeeping.</li>
-</ul>
-
-<p>The "exclusive use" rule is strictly enforced — your office must not double as a guest bedroom or personal space.</p>`,
-    sources: ["IRC § 280A", "IRS Pub. 587", "TCJA 2017", "Rev. Proc. 2013-13"]
-  },
-  cp2000: {
-    text: `<p>Don't panic — a <strong>CP2000 notice</strong> is not a bill or an audit. Here's exactly what to do:</p>
-
-<p><strong>What is it?</strong><br>
-The IRS uses automated matching to compare what you reported on your return with information reported by third parties (employers, banks, brokerages, etc.). A CP2000 means the IRS found a <em>discrepancy</em> and is proposing a change to your tax.</p>
-
-<p><strong>Your Response Timeline:</strong><br>
-You typically have <strong>60 days</strong> from the date on the notice to respond (not from when you received it). Check the response deadline printed on the notice carefully.</p>
-
-<p><strong>Step-by-Step Action Plan:</strong></p>
-<ul>
-<li><strong>Step 1:</strong> Review the proposed changes against your original return and all 1099s/W-2s you received.</li>
-<li><strong>Step 2:</strong> If you <em>agree</em> — sign and return the response form with payment (or request a payment plan).</li>
-<li><strong>Step 3:</strong> If you <em>disagree</em> — respond in writing with documentation explaining the discrepancy. Common responses include: the income was already reported, it's not taxable, or basis was not accounted for.</li>
-<li><strong>Step 4:</strong> Keep a copy of everything and send via certified mail.</li>
-</ul>
-
-<p>Use our <strong>IRS Notice Decoder</strong> tool for a full CP2000 response template. 📋</p>`,
-    sources: ["IRS CP2000 Guide", "IRC § 6213", "IRS Pub. 556"]
-  },
-  qbi: {
-    text: `<p>The <strong>QBI Deduction (Section 199A)</strong> for a single-member LLC earning $180k in 2025 — let's work through it:</p>
-
-<p><strong>Basic Eligibility:</strong><br>
-A single-member LLC is a disregarded entity (Schedule C or Schedule E). QBI deduction = <strong>20% of qualified business income</strong>, subject to limitations.</p>
-
-<p><strong>At $180k income (Single filer), you're in the phase-in range for limitations:</strong></p>
-<ul>
-<li>2025 threshold: <code>~$197,300</code> (Single) / <code>~$394,600</code> (MFJ) — IRS adjusts annually for inflation.</li>
-<li>Below the threshold → <strong>full 20% deduction</strong> with no W-2 wage or UBIA limitations.</li>
-<li>At $180k single, you are <em>below</em> the threshold — so the deduction is <strong>$180k × 20% = $36,000</strong>, subject to the overall taxable income limit.</li>
-</ul>
-
-<p><strong>Overall Limitation:</strong><br>
-The deduction can't exceed <strong>20% of (taxable income minus net capital gains)</strong>. So if your taxable income after the standard deduction is $165k, the cap is $33k.</p>
-
-<p>⚠️ If this is a <strong>Specified Service Trade or Business (SSTB)</strong> — law, accounting, consulting, health, etc. — the phase-out rules apply differently above the threshold.</p>`,
-    sources: ["IRC § 199A", "Reg. § 1.199A-1", "IRS Pub. 535", "Rev. Proc. 2019-38"]
-  }
-};
-
 let conversationStarted = false;
 let isTyping = false;
+let chatGeneration = 0;
+let activeRequest;
+const MAX_CHAT_CHARS = 4000;
+const MAX_HISTORY_MESSAGES = 19;
 
 // getAIResponse() removed — using real Claude API via Cloudflare Worker
 
@@ -674,9 +592,10 @@ function askStarter(el) {
 }
 
 function loadChat(id) {
-  document.querySelectorAll('.history-item').forEach(b => b.classList.remove('on'));
-  event.currentTarget.classList.add('on');
-  // In production: fetch saved conversation from server by id
+  const examples={'scorp-comp':'How is S-Corp reasonable compensation determined?','home-office-rules':'What are the home office deduction rules?','qbi-phaseout':'How does the QBI phase-out work?','1031-exchange':'What are the Section 1031 exchange deadlines?','mileage-2025':'What is the 2025 business mileage rate?','feie':'How does the FEIE physical presence test work?','sec179-bonus':'How do Section 179 and bonus depreciation differ?','ctc-phaseout':'How does the child tax credit phase-out work?'};
+  const input=document.getElementById('chatInput');
+  if(!examples[id])return;
+  input.value=examples[id];autoResize(input);input.focus();
 }
 
 // ── Conversation history for multi-turn context ──
@@ -690,8 +609,8 @@ SCOPE: US federal and state tax law only. Cite specific IRC sections, IRS public
 STYLE RULES:
 - Lead with the direct answer, then explain the authority.
 - Use plain language — no unnecessary jargon.
-- Use <strong> tags for key amounts, deadlines, or code sections.
-- Use <ul>/<li> for multi-step instructions or lists.
+- Return plain text, not HTML. Use short paragraphs and numbered steps.
+- Do not claim to have searched current sources. If uncertain, say so and direct the reader to primary guidance.
 - End with a short disclaimer if the answer involves a gray area or depends on facts.
 
 DISCLAIMER (always include at end): "⚠️ This is for informational use only. Confirm with current IRS guidance or qualified counsel for client-specific situations."`;
@@ -705,79 +624,86 @@ async function sendMessage() {
   const input = document.getElementById('chatInput');
   const text = input.value.trim();
   if (!text || isTyping) return;
-
+  if(text.length>MAX_CHAT_CHARS){addMessage('ai','Please shorten your question to 4,000 characters.');return;}
   if (!conversationStarted) {
-    document.getElementById('welcomeScreen').remove();
+    document.getElementById('welcomeScreen')?.remove();
     conversationStarted = true;
   }
-
+  const generation=chatGeneration;
+  const controller=new AbortController();
+  activeRequest=controller;
   addMessage('user', text);
-  conversationHistory.push({ role: 'user', content: text });
   input.value = '';
   autoResize(input);
-
   const typingEl = addTyping();
   isTyping = true;
-  document.getElementById('sendBtn').disabled = true;
-
+  const sendBtn=document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  // Retain complete recent exchanges only. A failed request is not saved.
+  const history = conversationHistory.slice(-(MAX_HISTORY_MESSAGES-1));
+  history.push({role:'user',content:text});
   try {
     const { data: { session } } = await supabase.createClient(
       'https://jvaxyaroohrrrbqpztkq.supabase.co',
       'sb_publishable_TQ5Ft8riuscoFDrN2_M-VQ_HMQaGjxZ'
     ).auth.getSession();
+    if(generation!==chatGeneration)return;
     if (!session) throw new Error('Sign in required');
     const res = await fetch(WORKER_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token },
-      body: JSON.stringify({
-        system: TAX_SYSTEM_PROMPT,
-        messages: conversationHistory
-      })
+      signal: controller.signal,
+      body: JSON.stringify({system:TAX_SYSTEM_PROMPT,messages:history})
     });
-
     if (!res.ok) throw new Error('Worker error ' + res.status);
-
     const data = await res.json();
-    const replyText = data.content?.[0]?.text || 'Sorry, no response received.';
-
-    conversationHistory.push({ role: 'assistant', content: replyText });
-
-    typingEl.remove();
-    isTyping = false;
-    document.getElementById('sendBtn').disabled = false;
+    if(generation!==chatGeneration)return;
+    const replyText = typeof data.content?.[0]?.text==='string' ? data.content[0].text : 'Sorry, no response received.';
+    // Keep total bytes below the worker request cap; omit older exchanges.
+    conversationHistory.splice(0,conversationHistory.length,...history,{role:'assistant',content:replyText.slice(0,MAX_CHAT_CHARS)});
+    while(conversationHistory.length>18||new TextEncoder().encode(JSON.stringify(conversationHistory)).length>12000)conversationHistory.splice(0,2);
     addMessage('ai', replyText);
-
   } catch (err) {
-    typingEl.remove();
-    isTyping = false;
-    document.getElementById('sendBtn').disabled = false;
-    console.error('AI error:', err);
-    addMessage('ai', err.message === 'Sign in required' || err.message === 'Worker error 401'
-      ? '<p>⚠️ Please <a href="login.html">sign in</a> to use the AI assistant.</p>'
-      : '<p>⚠️ Could not reach the AI service. Please try again in a moment.</p>');
+    if(generation!==chatGeneration)return;
+    const needsLogin=err.message==='Sign in required'||err.message==='Worker error 401';
+    const bubble=addMessage('ai',needsLogin?'Please sign in to use the AI assistant.':err.message==='Worker error 429'?'Usage limit reached. Please try again later.':'Could not reach the AI service. Please try again.');
+    if(needsLogin){
+      const link=document.createElement('a');
+      link.href='login.html';link.textContent=' Sign in';
+      bubble.querySelector('.msg-bubble').appendChild(link);
+    }
+  } finally {
+    if(generation===chatGeneration){
+      typingEl.remove();isTyping=false;sendBtn.disabled=false;activeRequest=undefined;
+    }
   }
 }
 
 function addMessage(role, text, sources) {
   const msgs = document.getElementById('messages');
   const div = document.createElement('div');
-  div.className = `msg ${role}`;
-  const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-
-  const sourcesHTML = sources && role === 'ai' ? `
-    <div class="source-row">
-      ${sources.map(s => `<span class="source-pill">${s}</span>`).join('')}
-    </div>` : '';
-
-  div.innerHTML = `
-    <div class="msg-avatar ${role === 'ai' ? 'avatar-ai' : 'avatar-user'}">${role === 'ai' ? 'AI' : '👤'}</div>
-    <div>
-      <div class="msg-bubble">${role === 'ai' ? text : `<p>${text}</p>`}${sourcesHTML}</div>
-      <div class="msg-meta">${time}</div>
-    </div>`;
-
-  msgs.appendChild(div);
-  msgs.scrollTop = msgs.scrollHeight;
+  const isAI=role==='ai';
+  div.className = isAI?'msg ai':'msg user';
+  const avatar=document.createElement('div');
+  avatar.className=isAI?'msg-avatar avatar-ai':'msg-avatar avatar-user';
+  avatar.textContent=isAI?'AI':'👤';
+  const content=document.createElement('div');
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.textContent=String(text);
+  if(isAI&&Array.isArray(sources)){
+    const row=document.createElement('div');row.className='source-row';
+    for(const source of sources){
+      const pill=document.createElement('span');pill.className='source-pill';
+      pill.textContent=String(source);row.appendChild(pill);
+    }
+    bubble.appendChild(row);
+  }
+  const meta=document.createElement('div');meta.className='msg-meta';
+  meta.textContent=new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  content.appendChild(bubble);content.appendChild(meta);
+  div.appendChild(avatar);div.appendChild(content);
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
   return div;
 }
 
@@ -826,29 +752,39 @@ function setTopic(el) {
 }
 
 function newChat() {
+  chatGeneration++;
+  activeRequest?.abort();
+  activeRequest=undefined;
+  conversationHistory.length=0;
+  isTyping=false;
+  document.getElementById('sendBtn').disabled=false;
+  const input=document.getElementById('chatInput');
+  input.value='';autoResize(input);
+  document.querySelectorAll('.ctx-select').forEach(sel=>{sel.selectedIndex=0;});
+  document.getElementById('inputContext').replaceChildren();
   const msgs = document.getElementById('messages');
   msgs.innerHTML = `
     <div class="welcome" id="welcomeScreen">
       <span class="welcome-icon">⚖️</span>
       <h2>Your AI Tax Assistant</h2>
-      <p>Ask any US federal or state tax question. Get instant answers backed by current IRS publications, tax code, and case law.</p>
+      <p>Ask any US federal or state tax question. Get AI-generated guidance and verify it against current IRS publications, tax code, and case law.</p>
       <div class="starter-grid">
-        <div class="starter-card" onclick="askStarter(this)">
-          <div class="starter-cat">📊 Business</div>
-          <div class="starter-q">What's the most tax-efficient way to pay myself from my S-Corp?</div>
-        </div>
-        <div class="starter-card" onclick="askStarter(this)">
-          <div class="starter-cat">🏠 Individual</div>
-          <div class="starter-q">Can I deduct home office expenses if I work remotely for an employer?</div>
-        </div>
-        <div class="starter-card" onclick="askStarter(this)">
-          <div class="starter-cat">⚠️ IRS Issues</div>
-          <div class="starter-q">I received a CP2000 notice. What should I do?</div>
-        </div>
-        <div class="starter-card" onclick="askStarter(this)">
-          <div class="starter-cat">💰 Deductions</div>
-          <div class="starter-q">How does the QBI deduction work for a single-member LLC?</div>
-        </div>
+        <button type="button" class="starter-card" onclick="askStarter(this)">
+          <span class="starter-cat">📊 Business</span>
+          <span class="starter-q">What's the most tax-efficient way to pay myself from my S-Corp?</span>
+        </button>
+        <button type="button" class="starter-card" onclick="askStarter(this)">
+          <span class="starter-cat">🏠 Individual</span>
+          <span class="starter-q">Can I deduct home office expenses if I work remotely for an employer?</span>
+        </button>
+        <button type="button" class="starter-card" onclick="askStarter(this)">
+          <span class="starter-cat">⚠️ IRS Issues</span>
+          <span class="starter-q">I received a CP2000 notice. What should I do?</span>
+        </button>
+        <button type="button" class="starter-card" onclick="askStarter(this)">
+          <span class="starter-cat">💰 Deductions</span>
+          <span class="starter-q">How does the QBI deduction work for a single-member LLC?</span>
+        </button>
       </div>
     </div>`;
   conversationStarted = false;
@@ -863,20 +799,24 @@ function updateContext() {
     if (sel.value && sel.value !== 'Not set') {
       const tag = document.createElement('span');
       tag.className = 'ctx-tag';
-      tag.innerHTML = sel.value + ' <button onclick="this.parentElement.remove()">×</button>';
+      tag.textContent=sel.value+' ';
+      const remove=document.createElement('button');
+      remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove context tag');
+      remove.addEventListener('click',()=>{sel.selectedIndex=0;tag.remove();});
+      tag.appendChild(remove);
       ctx.appendChild(tag);
     }
   });
 }
 
-// ── Auto-fire query if launched from dashboard ──
+// URL-provided questions are drafts only. Require explicit Send.
 (function () {
-  const params = new URLSearchParams(window.location.search);
-  const q = params.get('q');
-  if (q) {
-    document.getElementById('chatInput').value = decodeURIComponent(q);
-    // Small delay so page JS is fully ready
-    setTimeout(() => sendMessage(), 400);
+  const url=new URL(window.location.href);
+  const q=url.searchParams.get('q');
+  if(q!==null){
+    document.getElementById('chatInput').value=q.slice(0,MAX_CHAT_CHARS);
+    url.searchParams.delete('q');
+    history.replaceState(null,'',url.pathname+url.search+url.hash);
   }
 })();
 </script>

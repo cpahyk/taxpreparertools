@@ -53,7 +53,7 @@
     {"@type":"Question","name":"How much can I deduct for tips in 2025?","acceptedAnswer":{"@type":"Answer","text":"Up to $25,000 of qualified tips per return. The deduction is reduced once modified AGI exceeds $150,000 (single or head of household) or $300,000 (married filing jointly), by $100 for every $1,000 over the threshold."}},
     {"@type":"Question","name":"Do I still pay Social Security and Medicare on tips?","acceptedAnswer":{"@type":"Answer","text":"Yes. The deduction lowers federal income tax only. You still owe Social Security and Medicare (FICA) tax on your tip income, and tips remain part of your wages for those purposes."}},
     {"@type":"Question","name":"Which jobs qualify for the tips deduction?","acceptedAnswer":{"@type":"Answer","text":"Occupations that customarily and regularly received tips before 2025 — such as wait staff, bartenders, salon workers, personal trainers, and gig-economy workers. Tips earned in a specified service trade or business (for example, law, health, or performing arts) do not qualify."}},
-    {"@type":"Question","name":"How do I claim the no-tax-on-tips deduction?","acceptedAnswer":{"@type":"Answer","text":"On the new IRS Schedule 1-A filed with Form 1040. It is an above-the-line deduction, so you can claim it whether you itemize or take the standard deduction. Tips must be reported on Form W-2, 1099, or Form 4137."}}
+    {"@type":"Question","name":"How do I claim the no-tax-on-tips deduction?","acceptedAnswer":{"@type":"Answer","text":"On the new IRS Schedule 1-A filed with Form 1040. It is an deduction from taxable income after AGI, so you can claim it whether you itemize or take the standard deduction. Tips must be reported on Form W-2, 1099, or Form 4137."}}
   ]
 }
 </script>
@@ -147,7 +147,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
       <label>Filing status</label>
       <div class="seg" id="segStatus">
         <button type="button" data-v="single" class="on">Single / HoH</button>
-        <button type="button" data-v="mfj">Married Filing Jointly</button>
+        <button type="button" data-v="mfj">Married Filing Jointly</button><button type="button" data-v="mfs">Married Filing Separately</button>
       </div>
     </div>
     <div class="row">
@@ -160,7 +160,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     </div>
     <div class="row">
       <label for="bracket">Marginal tax bracket <span class="hint">(optional — to estimate tax savings)</span></label>
-      <select id="bracket">
+      <label style="display:flex;align-items:flex-start;gap:8px"><input id="confirmEligible" type="checkbox" style="width:auto">I have an employment-valid SSN, qualified reported tips in an eligible occupation, and have excluded ineligible SSTB tips. For self-employment I entered no more than the allowable net profit for each eligible business.</label><select id="bracket">
         <option value="0">Select to estimate savings…</option>
         <option value="10">10%</option>
         <option value="12">12%</option>
@@ -175,7 +175,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
     <div class="result">
       <div class="rl">Estimated 2025 tips deduction</div>
       <div class="amt" id="amt">$0</div>
-      <div class="note" id="note">Enter your qualified tips to estimate the deduction.</div>
+      <div class="note" id="note" role="status" aria-live="polite">Enter your qualified tips to estimate the deduction.</div>
     </div>
     <div class="brk" id="brk">
       <div class="brk-row"><span>Maximum deduction (lesser of tips or $25,000)</span><span id="bMax">—</span></div>
@@ -194,17 +194,17 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
         <tr><td>Phase-out begins (MAGI)</td><td>$150,000 single / HoH · $300,000 married filing jointly</td></tr>
         <tr><td>Phase-out rate</td><td>−$100 for each $1,000 of MAGI over the threshold</td></tr>
         <tr><td>Tax years</td><td>2025 through 2028</td></tr>
-        <tr><td>How to claim</td><td>Schedule 1-A — above-the-line (works with the standard deduction)</td></tr>
+        <tr><td>How to claim</td><td>Schedule 1-A — deduction after AGI (works with the standard deduction)</td></tr>
       </tbody>
     </table>
-    <p>Created by the One Big Beautiful Bill Act (OBBBA), this is an <strong>above-the-line</strong> deduction — you can take it whether or not you itemize. It reduces your federal <strong>income tax only</strong>: you still owe Social Security and Medicare (FICA) tax on your tips. Only <strong>qualified tips</strong> in customarily-tipped occupations count — wait staff, bartenders, salon workers, personal trainers, gig-economy workers, and similar roles. Tips earned in a specified service trade or business (such as law, health, or the performing arts) do not qualify. Married taxpayers must file jointly to claim it.</p>
+    <p>Created by the One Big Beautiful Bill Act (OBBBA), this is an <strong>after-AGI</strong> deduction — you can take it whether or not you itemize. It reduces your federal <strong>income tax only</strong>: you still owe Social Security and Medicare (FICA) tax on your tips. Only <strong>qualified tips</strong> in customarily-tipped occupations count — wait staff, bartenders, salon workers, personal trainers, gig-economy workers, and similar roles. Tips earned in a specified service trade or business (such as law, health, or the performing arts) do not qualify. Married taxpayers must file jointly to claim it.</p>
     <p>Because 2025 W-2s and 1099s won't separately report qualified tips, the IRS issued Notice 2025-69 allowing reasonable methods to determine the amount, and created the new <strong>Schedule 1-A</strong> to claim it on Form 1040.</p>
 
     <h2>Questions</h2>
     <div class="faq-item"><div class="q">How much can I deduct for tips in 2025?</div><div class="a">Up to $25,000 of qualified tips. The deduction is reduced once modified AGI passes $150,000 (single/HoH) or $300,000 (joint), by $100 for every $1,000 over.</div></div>
     <div class="faq-item"><div class="q">Do I still pay Social Security and Medicare on tips?</div><div class="a">Yes — the deduction lowers federal income tax only, not FICA. Your tips remain subject to Social Security and Medicare tax.</div></div>
     <div class="faq-item"><div class="q">Which jobs qualify?</div><div class="a">Occupations that customarily and regularly received tips before 2025 — food service, bartending, salons, personal training, gig work, and the like. Specified service trades (law, health, performing arts, etc.) do not qualify.</div></div>
-    <div class="faq-item"><div class="q">How do I claim it?</div><div class="a">On the new IRS Schedule 1-A filed with Form 1040. It's above-the-line, so it works with the standard deduction. Tips must be reported on W-2, 1099, or Form 4137.</div></div>
+    <div class="faq-item"><div class="q">How do I claim it?</div><div class="a">On the new IRS Schedule 1-A filed with Form 1040. It reduces taxable income after AGI and works with the standard deduction. Tips must be reported on W-2, 1099, or Form 4137.</div></div>
 
     <div class="related">
       <a href="blog/obbba-tax-changes-2025.html">→ All OBBBA 2025 tax changes (full guide)</a>
@@ -243,6 +243,8 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
   function num(id){ var v=parseFloat($(id).value); return (isFinite(v)&&v>0)?v:0; }
 
   function compute(){
+    if(["tips","magi"].some(id=>{const v=Number($(id).value||0);return !Number.isFinite(v)||v<0||v>1e9;})){ $("amt").textContent="—";$("note").textContent="Enter valid nonnegative amounts."; $("brk").classList.remove("show");return; }
+    if(status==="mfs"||!$("confirmEligible").checked){$("amt").textContent="$0";$("note").textContent=status==="mfs"?"Married taxpayers must file jointly to claim this deduction.":"Confirm eligibility before estimating the deduction."; $("brk").classList.remove("show");return;}
     var tips = num("tips");
     var magi = num("magi");
     var rate = parseFloat($("bracket").value) || 0;
@@ -290,6 +292,7 @@ footer{padding:26px 48px;display:flex;align-items:center;justify-content:space-b
   });
   ["tips","magi","bracket"].forEach(function(id){ $(id).addEventListener("input", compute); });
   $("bracket").addEventListener("change", compute);
+  $("confirmEligible").addEventListener("change", compute);
   compute();
 })();
 </script>

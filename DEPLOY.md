@@ -1,84 +1,65 @@
-# TaxPreparerTools Deployment Guide
+# TaxPreparerTools deployment guide
 
-TaxPreparerTools is a **static site** published directly from the repository root. There is no application build step for the public site.
+## Current state / migration gate
 
-## Recommended production setup: Cloudflare Pages
+The previous root-publish setup must be replaced, not merely hidden with robots.txt. This branch introduces an explicit reviewed manifest and a separate output directory. The repository itself is public: the build is not a way to make GitHub source private.
 
-Connect the GitHub repository:
+Do not merge or change the production build configuration until the installer has a verified external distribution URL and the preview is accepted. No external installer upload or hosting setting change is performed by these scripts.
 
-- Repository: `cpahyk/taxpreparertools`
-- Production branch: `main`
-- Framework preset: **None**
-- Build command: `exit 0`
-- Build output directory: `.`
+## Preview (no credentials or downloads)
 
-Every commit pushed to `main` should create a new production deployment.
+Use Node.js 22 and run `node scripts/build-public-site.cjs --preview`. Output is `public-dist`. The preview excludes the Windows executable and updater manifest, disables the converter download button, and sets noindex/disallow. Never use preview mode for a production deployment. It does not verify live third-party services.
 
-### Custom domains
+## Production gate
 
-Attach both:
+The current Windows executable is 101,679,235 bytes, larger than the Cloudflare Pages 25 MiB single asset limit. The owner has explicitly chosen unsigned distribution for version 4.0.0. Publish only the exact approved binary as a GitHub release asset or on the approved downloads.taxpreparertools.com host (e.g. R2), after verifying version, byte length and SHA-256. Publisher authenticity is not established. The verified public GitHub asset is recorded in converter/latest.json. Run `node scripts/build-public-site.cjs --release`; the optional `CONVERTER_DOWNLOAD_URL` environment override must pass the same HTTPS and digest checks. The command first requires an explicit exact-binary approval matching converter/latest.json, then performs a full read-only streaming size and SHA-256 verification before generating the package. It fails closed on missing, inaccessible, unapproved or mismatched URL. It does not upload the executable or create a release.
 
-- `taxpreparertools.com`
-- `www.taxpreparertools.com`
+Cloudflare Pages settings after verified acceptance:
 
-Choose one canonical host and redirect the other to it. The HTML currently uses `https://www.taxpreparertools.com/` as the canonical public origin.
+- Repository: cpahyk/taxpreparertools; production branch main
+- Framework: None; Node 22
+- Build command: node scripts/build-public-site.cjs --release
+- Output directory: public-dist
+- Environment: optional CONVERTER_DOWNLOAD_URL (leave unset to use the verified manifest URL); Node 22
 
-Before changing DNS or removing an older host, verify:
+The build excludes internal docs, backend source, administration scripts, migrations, configuration and the oversized executable. The original installer URL is retained as a redirect; generated updater metadata points to the verified mirror. Netlify fallback uses the same gated build command. Do not use GitHub Pages main/root or the legacy deploy.sh script for production.
 
-1. Homepage loads over HTTPS.
-2. `/tools.html`, `/resources.html`, `/deadlines.html`, and `/blog/` load.
-3. Calculator pages execute JavaScript normally.
-4. `professional-light.css` is served and the white theme is visible.
-5. Images, downloads, PDF tools, and converter pages load.
-6. `sitemap.xml`, `robots.txt`, `ads.txt`, and `llms.txt` are accessible.
-7. Legacy routes in `_redirects` resolve correctly.
-8. The custom 404 page works.
-9. Both apex and `www` domains have valid SSL.
+## Acceptance and rollback
 
-## Static-host compatibility files
+Run `node scripts/check-public-build.cjs` and the existing GitHub validation suite. Verify the preview pages, all sitemap routes, HTTPS/canonical domains, mobile navigation, calculator interactions, login/recovery, PDF and AI pages, contact form and embed routes. Check HTTP status/headers for clean and .html URLs, including blocked administrative/backend paths. Ensure iframe embeds remain functional.
 
-The repository includes:
+Verify the real installer download from the original stable URL, compare byte length and SHA-256, and verify the updater manifest and licensing (without modifying payment configuration). A SHA-256 check does not prove publisher authenticity or malware safety. Unsigned distribution is the owner's explicit choice; Windows warnings and organization security controls must remain intact.
 
-- `_headers` — Cloudflare Pages/static-host security headers.
-- `_redirects` — legacy-route redirects for Cloudflare Pages-compatible hosts.
-- `404.html` — branded not-found and clean-URL recovery page.
-- `.nojekyll` — prevents GitHub Pages Jekyll processing if GitHub Pages is used as a fallback.
-- `CNAME` — retained for GitHub Pages compatibility.
-- `netlify.toml` — compatibility configuration if the site is temporarily deployed through Netlify.
-- `_config.yml` — legacy GitHub Pages metadata only; the production site does not require a Jekyll build.
+Only then change production build settings and deploy the reviewed commit. Retain rollback to the previous verified deployment if a required workflow fails. Avoid deleting previous hosting configuration before acceptance.
 
-## GitHub validation
+Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
 
-The workflow at `.github/workflows/validate-site.yml` runs on every push to `main` and checks:
 
-- inline JavaScript syntax,
-- JSON-LD validity,
-- sitemap file coverage,
-- professional-light theme coverage,
-- internal HTML links,
-- tools-directory integrity, and
-- live tool routes.
+## Phase 11 acceptance additions
 
-A failed validation should be fixed before treating the deployment as production-ready.
+PR browser CI now requests every sitemap route and confirms selected internal and installer paths are excluded from the isolated preview. A throttled mobile Chromium sample reports LCP, observed layout shift, FCP, navigation timing and local request count; this is a local lab measurement, not field CWV or INP. The Windows publisher audit reads the existing executable's SHA-256 and Authenticode status without executing it. For unsigned mode the audit must report NotSigned, not Valid or another signature error. Signed mode still requires independent identity and timestamp verification.
 
-## Normal update workflow
+After an approved production deployment, `node scripts/check-production-acceptance.cjs` runs read-only HTTPS requests to the public website, verifies sitemap and sensitive-page headers, checks blocked source routes, validates updater metadata and the stable installer redirect, then streams the approved mirror for SHA-256 and byte-length verification. No account sign-in, payment, form submission or document upload is performed. Do not run against a preview or treat a passing local preview as production approval.
 
-1. Make the site change.
-2. Commit it to `main`.
-3. Confirm the validation workflow passes.
-4. Confirm the hosting provider created a deployment for the same commit.
-5. Verify the live site before considering the change complete.
 
-## Deployment troubleshooting
+## Unsigned distribution handoff (owner decision, Phase 17)
 
-If GitHub `main` contains newer content but the public site still shows an older version:
+The owner has declined code signing for the current PDF to QBO Converter 4.0.0. scripts/installer-release-policy.json approves only that exact 101679235-byte artifact and SHA-256 a965438fa67b640a2e38c179a90a3764c2f326b537324b077d74d9de0397abc3 in unsigned mode. A new version or any byte change requires separate reviewed approval. Do not misrepresent the installer as signed or verified by a publisher; retain Windows protections. Run an appropriate malware scan and review the build provenance before distribution; the repository checks do not execute or scan the executable.
 
-1. Check the hosting provider's latest production deployment SHA.
-2. Confirm the connected repository is `cpahyk/taxpreparertools`.
-3. Confirm the production branch is `main`.
-4. Confirm build output is the repository root (`.`).
-5. Trigger a new deployment from the latest `main` commit.
-6. Purge the CDN cache only after confirming the deployment contains the new files.
-7. Verify `index.html` and `professional-light.css` directly on the production domain.
+Phase 18: the actual v4.0.0 GitHub release is published at https://github.com/cpahyk/taxpreparertools/releases/tag/v4.0.0. Isolated release workflow 52469567592 verified the draft re-download and then the anonymous public HTTPS stream (exact size and SHA-256). The default asset URL is https://github.com/cpahyk/taxpreparertools/releases/download/v4.0.0/PDF_to_QBO_Converter.exe. Do not overwrite the release asset. Release builds still fail closed on unapproved, missing or mismatched hosting. The separate release branch was not merged into main; public website hosting settings have not been changed.
 
-Do not delete the old hosting configuration until the new production host, custom domains, SSL, redirects, calculators, images, downloads, and principal pages have all been verified.
+The alternative signed policy remains supported if the owner later chooses it; signed mode must use actual Valid Authenticode, timestamp, pinned publisher identity and exact artifact. Never store signing secrets in the repo.
+
+Run `node scripts/check-release-package.cjs` to test the actual release build and canonical sitemap, sensitive-page policy, legacy redirect and installer metadata without deploying. Confirm Cloudflare Pages uses the isolated output directory before merging, and run the live acceptance script after production deployment.
+
+## Phase 19 production baseline and deployment hold
+
+Run `node scripts/check-production-acceptance.cjs --baseline` to collect current public HTTP statuses and candidate mismatches without failing solely because the prior version remains live. Optional PRODUCTION_AUDIT_OUTPUT writes a status-only JSON report; excluded path responses are never logged or stored. Default mode is strict and returns nonzero on any failed check. Baseline workflow is informational, not approval to merge. Before merge, confirm the public Cloudflare Pages project's build command and output directory in the dashboard; keep the existing Workers configuration and CPA portal unchanged. If the current project does not use public-dist, do not deploy from repository root. Retain previous deployment for rollback; rerun strict acceptance once the correct production build is live.
+
+## Phase 20 — verified deployment archive
+
+The read-only package workflow creates a nested `taxpreparertools-public-dist.zip` from the exact verified 116-file allowlist, with separate SHA256SUMS.txt and build-provenance.json recording each file digest and the checked-out commit. Download the workflow artifact, extract the outer artifact, verify the inner ZIP checksum, then extract only that inner ZIP into an empty directory. Do not upload the outer artifact, repository root, provenance or checksum files as website content. This workflow does not deploy or approve production. For the existing Git-integrated Pages project, prefer correcting build settings and deploying the reviewed commit; a manual Wrangler Pages deployment of the extracted folder is an alternative only after the existing project's name, production branch and deployment controls are confirmed. Run Wrangler from an empty working directory outside this repo to avoid picking up the unrelated AI Worker's wrangler.toml or functions. Keep Git auto-deploy configuration consistent to avoid a subsequent root publish. See https://developers.cloudflare.com/pages/configuration/git-integration/ and https://developers.cloudflare.com/pages/get-started/direct-upload/. No token is needed to create the ZIP; do not share Cloudflare credentials in chat.
+
+## Phase 21 — Cloudflare Pages runtime validation
+
+The static _headers rules previously repeated Cache-Control and Referrer-Policy under overlapping paths. Cloudflare documents comma-joining matching values (https://developers.cloudflare.com/pages/configuration/headers/); use ordered ! Header-Name detach before narrower overrides to prevent public/private cache conflicts and duplicated referrer policy. A pinned Wrangler Pages local-runtime job builds the production package, copies only public-dist into an isolated temporary directory, starts a loopback-only server and runs the strict acceptance audit with --local-pages. This tests actual local Pages routing/header behavior and external installer integrity, not Cloudflare account settings, DNS, edge cache, or a live deployment. No credentials or unrelated worker configuration used. Rebuild the archive after this header correction; older ZIP is superseded.

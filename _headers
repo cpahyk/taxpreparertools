@@ -7,55 +7,97 @@
   X-Permitted-Cross-Domain-Policies: none
 
 /login.html
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /signup.html
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /forgot-password.html
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /dashboard.html
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /professional-light.css
+  ! Cache-Control
   Cache-Control: public, max-age=300, must-revalidate
 
 /assets/*
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /login
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /signup
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /forgot-password
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
 
 /dashboard
+  ! Cache-Control
   Cache-Control: private, no-store, max-age=0
   X-Robots-Tag: noindex, nofollow
   X-Frame-Options: DENY
   Content-Security-Policy: frame-ancestors 'none'
+
+/ai-assistant.html
+  ! Cache-Control
+  Cache-Control: private, no-store, max-age=0
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+
+/ai-assistant
+  ! Cache-Control
+  Cache-Control: private, no-store, max-age=0
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+
+/pdf-insight.html
+  ! Cache-Control
+  Cache-Control: private, no-store, max-age=0
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'
+
+/pdf-insight
+  ! Cache-Control
+  Cache-Control: private, no-store, max-age=0
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'

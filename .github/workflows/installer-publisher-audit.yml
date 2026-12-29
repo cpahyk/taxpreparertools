@@ -1,0 +1,65 @@
+name: Installer publisher audit
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publisher:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Inspect existing installer without executing it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $meta = Get-Content converter/latest.json -Raw | ConvertFrom-Json
+          $policy = Get-Content scripts/installer-release-policy.json -Raw | ConvertFrom-Json
+          $file = Get-Item converter/PDF_to_QBO_Converter.exe
+          if ($file.Length -ne $meta.size) { throw 'Installer size mismatch' }
+          $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -cne $meta.sha256) { throw 'Installer SHA-256 mismatch' }
+          $sig = Get-AuthenticodeSignature -LiteralPath $file.FullName
+          $report = [ordered]@{
+            version = $meta.version
+            bytes = $file.Length
+            sha256 = $hash
+            releaseMode = $policy.mode
+            authenticode = $sig.Status.ToString()
+            signerSubject = $sig.SignerCertificate.Subject
+            signerThumbprint = $sig.SignerCertificate.Thumbprint
+            timestampPresent = [bool]$sig.TimeStamperCertificate
+          }
+          $report | ConvertTo-Json | Tee-Object -FilePath "$env:RUNNER_TEMP/installer-publisher.json"
+          if ($policy.approvedVersion -cne $meta.version -or $policy.approvedSize -ne $file.Length -or $policy.approvedSha256 -cne $hash) {
+            throw 'Release approval does not match exact version, size and digest'
+          }
+          if ($policy.mode -ceq 'unsigned') {
+            if ($sig.Status.ToString() -cne 'NotSigned' -or $sig.SignerCertificate -or $policy.expectedSignerSubject -or $policy.expectedSignerThumbprint) {
+              throw 'Unsigned policy requires an actually unsigned executable and no claimed signer'
+            }
+            Write-Warning 'Owner-approved unsigned release. Integrity only; publisher authenticity and malware safety are not established. Windows may warn.'
+          } elseif ($policy.mode -ceq 'signed') {
+            if ($sig.Status -ne 'Valid' -or -not $sig.TimeStamperCertificate) { throw 'Valid timestamped signature required' }
+            if ([string]::IsNullOrWhiteSpace($policy.expectedSignerSubject) -or $policy.expectedSignerThumbprint -notmatch '^[0-9A-Fa-f]{40}$') {
+              throw 'Publisher approval missing'
+            }
+            if ($sig.SignerCertificate.Thumbprint -ne $policy.expectedSignerThumbprint -or $sig.SignerCertificate.Subject -cne $policy.expectedSignerSubject) {
+              throw 'Publisher identity does not match approved policy'
+            }
+          } else {
+            throw 'Unknown release mode'
+          }
+          Write-Host 'Exact release policy and file integrity checks passed. This is not an antivirus scan.'
+      - name: Upload publisher report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-publisher
+          path: ${{ runner.temp }}/installer-publisher.json
+          if-no-files-found: error
+          retention-days: 7

@@ -66,6 +66,7 @@
   .divider-text{font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;font-weight:600;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
 
   /* FORM */
+  [hidden]{display:none!important;}
   .auth-form{display:flex;flex-direction:column;gap:16px;}
   .field{display:flex;flex-direction:column;gap:7px;}
   .field-label{font-size:0.75rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;font-family:'DM Mono',monospace;display:flex;justify-content:space-between;align-items:center;}
@@ -337,7 +338,7 @@ function togglePw(id, btn) {
 // ── Supabase client (same credentials as signup.html) ──
 const SUPABASE_URL  = 'https://jvaxyaroohrrrbqpztkq.supabase.co';
 const SUPABASE_ANON = 'sb_publishable_TQ5Ft8riuscoFDrN2_M-VQ_HMQaGjxZ';
-const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+const _supabase = typeof supabase !== 'undefined' ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON) : null;
 
 function setLoginGeneralError(message) {
   const box = document.getElementById('loginGeneralErr');
@@ -352,6 +353,7 @@ async function loadSocialProviders() {
   const microsoft = document.getElementById('microsoftLoginBtn');
 
   try {
+    if (!_supabase) throw new Error('Authentication unavailable');
     const response = await fetch(SUPABASE_URL + '/auth/v1/settings', {
       headers: { apikey: SUPABASE_ANON },
       cache: 'no-store'
@@ -365,8 +367,9 @@ async function loadSocialProviders() {
 
     google.hidden = !googleEnabled;
     microsoft.hidden = !azureEnabled;
-    container.hidden = !(googleEnabled || azureEnabled);
-    divider.hidden = !(googleEnabled || azureEnabled);
+    const recoveryVisible = !document.getElementById('recoveryForm').hidden;
+    container.hidden = recoveryVisible || !(googleEnabled || azureEnabled);
+    divider.hidden = recoveryVisible || !(googleEnabled || azureEnabled);
   } catch (error) {
     console.warn('Social provider availability check failed:', error);
     container.hidden = true;
@@ -374,7 +377,8 @@ async function loadSocialProviders() {
   }
 }
 
-loadSocialProviders();
+if (_supabase) loadSocialProviders();
+else setLoginGeneralError('Sign-in service is unavailable. Refresh the page and try again.');
 
 async function signInWithProvider(provider, scopes) {
   setLoginGeneralError('');
@@ -413,8 +417,7 @@ function showLoginAfterRecovery() {
   document.getElementById('loginTag').textContent = 'Password Updated';
   document.getElementById('loginTitle').innerHTML = 'Sign in with<br>your new password';
   document.getElementById('loginSub').textContent = 'Your password was updated successfully.';
-  document.getElementById('loginSocialBtns').hidden = false;
-  document.getElementById('loginDivider').hidden = false;
+  loadSocialProviders();
   document.getElementById('loginForm').hidden = false;
   document.getElementById('loginSwitch').hidden = false;
   document.getElementById('recoveryForm').hidden = true;
@@ -463,14 +466,14 @@ async function handleRecoveryPassword() {
   }
 }
 
-_supabase.auth.onAuthStateChange((event) => {
+_supabase?.auth.onAuthStateChange((event) => {
   if (event === 'PASSWORD_RECOVERY') showRecoveryForm();
 });
 
-if (new URLSearchParams(window.location.search).get('reset') === '1') {
+if (_supabase && new URLSearchParams(window.location.search).get('reset') === '1') {
   _supabase.auth.getSession().then(({ data: { session } }) => {
     if (session) showRecoveryForm();
-  });
+  }).catch(()=>setLoginGeneralError('Recovery service is unavailable. Request a new reset link or try again.'));
 }
 
 async function ensureOwnProfile(user) {
@@ -522,6 +525,7 @@ async function handleLogin() {
     pw.classList.add('error'); pwErr.classList.add('show'); valid = false;
   }
   if (!valid) return;
+  if (!_supabase) { setLoginGeneralError('Sign-in service is unavailable. Refresh the page and try again.'); return; }
 
   const btn = document.querySelector('.submit-btn');
   btn.textContent = 'Signing in…';

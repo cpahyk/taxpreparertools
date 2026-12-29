@@ -5,3 +5,5 @@
 !**/.env.example
 *.pyc
 __pycache__/
+
+/public-dist/
