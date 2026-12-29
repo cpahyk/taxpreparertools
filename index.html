@@ -1399,14 +1399,14 @@
       <div class="tool-tag tag-calc">Calculator</div>
       <span class="tool-icon" aria-hidden="true">🧮</span>
       <div class="tool-name">Federal Income Tax Estimator</div>
-      <div class="tool-desc">Estimate 2025 or 2026 federal taxes across all filing statuses with full bracket breakdown and effective rate.</div>
+      <div class="tool-desc">Estimate 2025–2027 federal taxes across all filing statuses with full bracket breakdown and effective rate.</div>
       <span class="tool-link">Open Tool →</span>
     </a>
     <a href="se-tax-calculator.html" class="tool-card" data-tool-id="2" data-tool-category="calc">
       <div class="tool-tag tag-calc">Calculator</div>
       <span class="tool-icon" aria-hidden="true">💼</span>
       <div class="tool-name">Self-Employment Tax Calculator</div>
-      <div class="tool-desc">Calculate 2025–2026 Schedule SE tax, Social Security and Medicare components, Additional Medicare Tax, and the deductible employer-equivalent portion.</div>
+      <div class="tool-desc">Calculate 2025–2027 Schedule SE tax, Social Security and Medicare components, Additional Medicare Tax, and the deductible employer-equivalent portion.</div>
       <span class="tool-link">Open Tool →</span>
     </a>
     <a href="quarterly-payments.html" class="tool-card" data-tool-id="3" data-tool-category="calc">
@@ -1531,8 +1531,8 @@
     <a href="deadlines.html" class="tool-card" data-tool-id="39" data-tool-category="deadline">
       <div class="tool-tag tag-deadline">Deadlines</div>
       <span class="tool-icon" aria-hidden="true">📅</span>
-      <div class="tool-name">2025–26 Tax Deadline Calendar</div>
-      <div class="tool-desc">Complete filing calendar with all individual, business, payroll, and estimated payment due dates.</div>
+      <div class="tool-name">2025–27 Tax Deadline Calendar</div>
+      <div class="tool-desc">Key federal individual, business, payroll and estimated payment dates for 2025–2027.</div>
       <span class="tool-link">Open Tool →</span>
     </a>
     <a href="extension-toolkit.html" class="tool-card" data-tool-id="41" data-tool-category="deadline">
@@ -1614,9 +1614,9 @@
     <div>
       <div class="featured-label">⭐ Featured Tool</div>
       <h2 class="featured-title">Federal Income Tax<br>Estimator 2026</h2>
-      <p class="featured-desc">Quickly estimate ordinary federal income tax for 2025 or 2026. Assumes the basic standard deduction is available. Excludes credits, payroll and SE tax, preferential capital gains rates, AMT and state taxes.</p>
+      <p class="featured-desc">Quickly estimate ordinary federal income tax for 2025–2027 (2027 planning). Assumes the basic standard deduction is available. Excludes credits, payroll and SE tax, preferential capital gains rates, AMT and state taxes.</p>
       <ul class="feature-list">
-        <li>Updated 2026 tax brackets (all filing statuses)</li>
+        <li>Published 2025–2027 brackets (four filing statuses)</li>
         <li>Standard deduction auto-applied</li>
         <li>Effective vs. marginal rate breakdown</li>
         <li>Ordinary federal income tax only</li>
@@ -1629,7 +1629,7 @@
       <label>Tax Year</label>
       <select id="quickTaxYear" aria-label="Tax Year">
         <option value="2026" selected>2026</option>
-        <option value="2025">2025</option>
+        <option value="2025">2025</option><option value="2027">2027 (planning)</option>
       </select>
     </div>
     <div class="calc-field">
@@ -1659,7 +1659,7 @@
         <div class="calc-result-row"><span>Effective Rate</span><span id="effRate">—</span></div>
         <div class="calc-result-row total"><span>Est. Federal Tax</span><span id="totalTax">—</span></div>
       </div>
-      <a href="federal-tax-estimator.html" class="btn-outline" style="display:inline-flex;margin-top:16px;width:100%;justify-content:center;">Open full 2025–2026 estimator →</a>
+      <a href="federal-tax-estimator.html" class="btn-outline" style="display:inline-flex;margin-top:16px;width:100%;justify-content:center;">Open full 2025–2027 estimator →</a>
     </div>
   </div>
 </section>
@@ -1689,6 +1689,9 @@
           <div class="deadline-who">Individuals with income not fully covered by withholding.</div>
         </div>
         <span class="deadline-badge later">2027</span>
+      </div>
+      <div class="deadline-item" data-deadline="2027-03-15">
+        <div class="deadline-date">Mar 15, 2027</div><div><div class="deadline-name">2026 Partnership and S Corporation Returns</div><div class="deadline-who">Calendar-year Forms 1065 and 1120-S, or timely extensions.</div></div><span class="deadline-badge later">2027</span>
       </div>
       <div class="deadline-item" data-deadline="2027-04-15">
         <div class="deadline-date">Apr 15, 2027</div>
@@ -1852,7 +1855,7 @@ function calculateTax() {
   const error=document.getElementById('calcError');
   error.textContent='';
   if(!grossInput.value.trim()||![gross,extra].every(n=>Number.isFinite(n)&&n>=0&&n<=1000000000)||extra>gross||
-  !['single','mfj','mfs','hoh'].includes(status)||![2025,2026].includes(year)){
+  !['single','mfj','mfs','hoh'].includes(status)||![2025,2026,2027].includes(year)){
     document.getElementById('calcResult').classList.remove('visible');
     error.textContent='Enter valid nonnegative amounts, with adjustments no greater than income, and choose a supported year and filing status.';
     return;
@@ -1875,6 +1878,15 @@ function calculateTax() {
         mfj:[[24800,.10],[100800,.12],[211400,.22],[403550,.24],[512450,.32],[768700,.35],[Infinity,.37]],
         mfs:[[12400,.10],[50400,.12],[105700,.22],[201775,.24],[256225,.32],[384350,.35],[Infinity,.37]],
         hoh:[[17700,.10],[67450,.12],[105700,.22],[201750,.24],[256200,.32],[640600,.35],[Infinity,.37]]
+      }
+    },
+    2027: {
+      std: {single:16600,mfj:33200,mfs:16600,hoh:24925},
+      brackets: {
+        single:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[661375,.35],[Infinity,.37]],
+        mfj:[[25600,.10],[104050,.12],[218250,.22],[416650,.24],[529100,.32],[793650,.35],[Infinity,.37]],
+        mfs:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[396825,.35],[Infinity,.37]],
+        hoh:[[18250,.10],[69650,.12],[109100,.22],[208300,.24],[264550,.32],[661350,.35],[Infinity,.37]]
       }
     }
   };

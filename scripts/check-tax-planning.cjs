@@ -19,3 +19,6 @@ assert.match(f,/Math.max\(0,incomeTax-credits\)\+seTax\+additionalMedicare/);
 assert.match(f,/Preferential-rate tax/);
 for(const html of [q,s,f])assert.match(html,/assets\/js\/tax-planning-math\.js/);
 console.log('Tax planning formula and source regressions passed.');
+
+close(m.payroll({year:2027,status:'single',profit:100000,ssWages:192300,medicareWages:192300}).ss,0);
+close(m.preferential({year:2027,status:'single',taxable:60000,qualified:20000}).tax,1342.5);

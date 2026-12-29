@@ -2,9 +2,9 @@
 2025-32, Schedule SE, Form 8959 and Pub. 505. Nonfarm regular method only. */
 (function(root){
 'use strict';
-const base={2025:176100,2026:184500};
+const base={2025:176100,2026:184500,2027:192300};
 const thresholds={single:200000,mfj:250000,mfs:125000,hoh:200000};
-const gains={2025:{single:[48350,533400],mfj:[96700,600050],mfs:[48350,300000],hoh:[64750,566700]},2026:{single:[49450,545500],mfj:[98900,613700],mfs:[49450,306850],hoh:[66200,579600]}};
+const gains={2025:{single:[48350,533400],mfj:[96700,600050],mfs:[48350,300000],hoh:[64750,566700]},2026:{single:[49450,545500],mfj:[98900,613700],mfs:[49450,306850],hoh:[66200,579600]},2027:{single:[51050,563200],mfj:[102100,633600],mfs:[51050,316800],hoh:[68350,598400]}};
 const money=n=>Number.isFinite(n)&&n>=0&&n<=1e9;
 function payroll({year,status,profit,ssWages,medicareWages}){
  if(!base[year]||!Object.hasOwn(thresholds,status)||![profit,ssWages,medicareWages].every(money))throw Error('Invalid payroll inputs');

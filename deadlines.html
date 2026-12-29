@@ -13,10 +13,10 @@
   <meta name="msapplication-TileColor" content="#08152a">
   <meta name="msapplication-config" content="/browserconfig.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2025–2026 Tax Deadline Calendar | TaxPreparerTools.com</title>
+<title>2025–2027 Tax Deadline Calendar | TaxPreparerTools.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Complete 2025-2026 US tax deadline calendar for CPAs, EAs, tax preparers and individuals. Never miss a filing deadline.">
+<meta name="description" content="Complete 2025–2027 US federal tax deadline calendar for CPAs, EAs, tax preparers and individuals. Never miss a filing deadline.">
 <link rel="canonical" href="https://www.taxpreparertools.com/deadlines" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
@@ -210,12 +210,12 @@
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.taxpreparertools.com/deadlines" />
-  <meta property="og:title" content="2025–2026 Tax Deadline Calendar | TaxPreparerTools.com" />
-  <meta property="og:description" content="Every IRS tax filing deadline for individuals, businesses, payroll, and estimated payments — updated for 2025 and 2026." />
+  <meta property="og:title" content="2025–2027 Tax Deadline Calendar | TaxPreparerTools.com" />
+  <meta property="og:description" content="Key federal deadlines for calendar-year individuals, businesses and employers, including 2027." />
   <meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="2025–2026 Tax Deadline Calendar | TaxPreparerTools.com" />
-  <meta name="twitter:description" content="Every IRS tax filing deadline for individuals, businesses, payroll, and estimated payments — updated for 2025 and 2026." />
+  <meta name="twitter:title" content="2025–2027 Tax Deadline Calendar | TaxPreparerTools.com" />
+  <meta name="twitter:description" content="Key federal deadlines for calendar-year individuals, businesses and employers, including 2027." />
   <meta name="twitter:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
 <script type="application/ld+json">
 {
@@ -223,8 +223,8 @@
   "@type": "FAQPage",
   "mainEntity": [
     {"@type": "Question", "name": "When is the 2025 individual tax return deadline?", "acceptedAnswer": {"@type": "Answer", "text": "The deadline for filing your 2025 individual tax return (Form 1040) is April 15, 2026. You can file for a 6-month extension, moving the deadline to October 15, 2026. Note that an extension to file is not an extension to pay."}},
-    {"@type": "Question", "name": "When are S-Corp and Partnership returns due in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "S-Corporation (Form 1120-S) and Partnership (Form 1065) returns for tax year 2025 are due March 17, 2026. A 6-month extension is available, moving the deadline to September 15, 2026."}},
-    {"@type": "Question", "name": "When are the 2026 estimated tax payment deadlines?", "acceptedAnswer": {"@type": "Answer", "text": "The 2026 quarterly estimated tax payment due dates are: Q1 — April 15, 2026; Q2 — June 16, 2026; Q3 — September 15, 2026; Q4 — January 15, 2027."}}
+    {"@type": "Question", "name": "When are S-Corp and Partnership returns due in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "S-Corporation (Form 1120-S) and Partnership (Form 1065) returns for tax year 2025 are due March 16, 2026. A 6-month extension is available, moving the deadline to September 15, 2026."}},
+    {"@type": "Question", "name": "When are the 2026 estimated tax payment deadlines?", "acceptedAnswer": {"@type": "Answer", "text": "The 2026 quarterly estimated tax payment due dates are: Q1 — April 15, 2026; Q2 — June 15, 2026; Q3 — September 15, 2026; Q4 — January 15, 2027."}}
   ]
 }
 </script>
@@ -269,8 +269,8 @@
 <div class="page-header">
   <div class="header-inner">
     <div class="breadcrumb"><a href="index.html">taxpreparertools.com</a> <span>/</span> deadlines</div>
-    <h1>2025–2026 Tax<br>Deadline Calendar</h1>
-    <p class="header-sub">Every IRS filing deadline for individuals, businesses, payroll, and estimated payments — updated for 2025 and 2026.</p>
+    <h1>2025–2027 Tax<br>Deadline Calendar</h1>
+    <p class="header-sub">Key federal deadlines for calendar-year individuals, businesses and employers, including 2027.</p>
     <div class="header-actions">
       <button class="action-btn action-btn-gold" onclick="exportCal()">📅 Download Calendar (.ics)</button>
       <button class="action-btn action-btn-outline" onclick="showReminderModal()">🔔 Get Deadline Alerts</button>
@@ -324,7 +324,8 @@
   <div class="deadlines-content">
     <div class="year-nav">
       <button class="year-btn" data-year="2025" onclick="setYear(2025,this)">2025 Deadlines</button>
-      <button class="year-btn on" data-year="2026" onclick="setYear(2026,this)">2026 Deadlines</button>
+      <button class="year-btn" data-year="2026" onclick="setYear(2026,this)">2026 Deadlines</button>
+      <button class="year-btn on" data-year="2027" onclick="setYear(2027,this)">2027 Deadlines</button>
     </div>
     <div id="deadlinesList"></div>
   </div>
@@ -335,7 +336,42 @@
 <section style="max-width:1000px;margin:0 auto;padding:8px 24px 64px;font-family:'DM Sans',sans-serif;color:var(--text,#dde4f0);line-height:1.75;">
   <hr style="border:none;border-top:1px solid var(--border,rgba(200,168,75,0.14));margin:8px 0 40px;">
 
-  <h2 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:800;color:var(--white,#fff);letter-spacing:-0.02em;margin-bottom:14px;">Complete 2026 Federal Tax Deadline Reference</h2>
+  <h2>2027 key federal filing and payment dates</h2>
+  <p>Calendar-year general deadlines, checked against <a href="https://www.irs.gov/publications/p509">IRS Publication 509 (2027)</a>, form-specific rules and <a href="https://www.fincen.gov/news/news-releases/new-due-date-fbars-0">FinCEN FBAR guidance</a>. Not a complete deposit calendar; disaster relief, fiscal years and special exceptions can change dates.</p>
+  <div style="overflow-x:auto"><table style="width:100%;text-align:left"><thead><tr><th>Date</th><th>Obligation</th></tr></thead><tbody>
+<tr><td>2027-01-15</td><td>2026 Q4 individual estimated tax</td></tr><tr><td>2027-02-01</td><td>2026 Q4 Form 941</td></tr>
+<tr><td>2027-02-01</td><td>W-2 and 1099-NEC furnishing and filing</td></tr>
+<tr><td>2027-02-01</td><td>Form 940 annual FUTA return</td></tr>
+<tr><td>2027-02-16</td><td>Certain broker and real estate statements</td></tr>
+<tr><td>2027-03-01</td><td>Paper information returns (applicable non-NEC forms)</td></tr>
+<tr><td>2027-03-15</td><td>Form 1065 and Form 1120-S</td></tr>
+<tr><td>2027-03-15</td><td>Form 2553 election</td></tr>
+<tr><td>2027-03-31</td><td>Electronic information returns (applicable non-NEC forms)</td></tr>
+<tr><td>2027-04-15</td><td>2026 individual return and payment</td></tr>
+<tr><td>2027-04-15</td><td>2026 C corporation return and payment</td></tr>
+<tr><td>2027-04-15</td><td>2026 calendar-year estate and trust income tax returns</td></tr>
+<tr><td>2027-04-15</td><td>2026 gift tax return</td></tr>
+<tr><td>2027-04-15</td><td>2026 IRA and HSA contributions</td></tr>
+<tr><td>2027-04-15</td><td>2027 Q1 individual estimated tax</td></tr>
+<tr><td>2027-04-15</td><td>2027 Q1 corporate estimated tax</td></tr>
+<tr><td>2027-04-15</td><td>2026 FBAR</td></tr>
+<tr><td>2027-04-30</td><td>2027 Q1 Form 941</td></tr>
+<tr><td>2027-05-17</td><td>2026 calendar-year Form 990 series</td></tr>
+<tr><td>2027-06-15</td><td>2027 Q2 individual and corporate estimated tax</td></tr>
+<tr><td>2027-06-15</td><td>Qualifying US taxpayers abroad</td></tr>
+<tr><td>2027-08-02</td><td>2027 Q2 Form 941</td></tr>
+<tr><td>2027-08-02</td><td>2026 calendar-year Form 5500 series</td></tr>
+<tr><td>2027-09-15</td><td>2027 Q3 individual and corporate estimated tax</td></tr>
+<tr><td>2027-09-15</td><td>Extended 2026 partnership and S corporation returns</td></tr>
+<tr><td>2027-09-30</td><td>Extended 2026 calendar-year estate and trust returns</td></tr>
+<tr><td>2027-10-15</td><td>Extended 2026 individual and C corporation returns</td></tr>
+<tr><td>2027-10-15</td><td>Extended 2026 FBAR</td></tr>
+<tr><td>2027-10-15</td><td>Extended calendar-year Form 5500 series</td></tr>
+<tr><td>2027-11-01</td><td>2027 Q3 Form 941</td></tr>
+<tr><td>2027-11-15</td><td>Extended calendar-year Form 990 series</td></tr>
+<tr><td>2027-12-15</td><td>2027 Q4 corporate estimated tax</td></tr>
+</tbody></table></div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:800;color:var(--white,#fff);letter-spacing:-0.02em;margin-bottom:14px;">2026 Federal Tax Deadline Reference</h2>
   <p style="color:var(--muted,#7a8fac);margin-bottom:14px;">This reference lists every major federal filing and payment deadline for the 2026 filing season (covering 2025 returns) and the 2026 estimated-tax year. All dates below reflect the IRS weekend-and-holiday rule under <strong>IRC §7503</strong>: when a due date falls on a Saturday, Sunday, or legal holiday, the deadline moves to the next business day. Several 2026 dates shift as a result &mdash; most notably the March S-corporation and partnership deadline, which lands on <strong>Monday, March 16, 2026</strong> because March 15 is a Sunday.</p>
   <p style="color:var(--muted,#7a8fac);margin-bottom:26px;">State deadlines, fiscal-year filers, and disaster-area extensions can differ. Always confirm against the relevant IRS publication or notice before relying on a date for a client.</p>
 
@@ -373,10 +409,10 @@
   <p style="color:var(--muted,#7a8fac);margin-bottom:14px;">Form 941 is filed quarterly &mdash; for 2026 the returns are due April 30, July 31, November 2 (Oct 31 is a Saturday), and February 1, 2027. The annual FUTA return (Form 940) for 2025 and the Q4 2025 Form 941 are both due by <strong>February 2, 2026</strong> because January 31 is a Saturday. Employers must also furnish Forms W-2 to employees and transmit them to the Social Security Administration by that same February 2 date. Federal employment-tax deposits follow a separate monthly or semiweekly schedule that depends on the employer's lookback-period liability.</p>
 
   <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--gold,#c8a84b);margin:18px 0 10px;">Estimated taxes &amp; safe harbor</h3>
-  <p style="color:var(--muted,#7a8fac);margin-bottom:14px;">Quarterly estimated payments for the 2026 tax year are due April 15, June 15, and September 15 of 2026, and January 15, 2027. To avoid an underpayment penalty, most taxpayers must pay the smaller of 90% of the current year's tax or 100% of the prior year's tax &mdash; rising to <strong>110%</strong> when prior-year adjusted gross income exceeds $150,000. Because the penalty is calculated quarter by quarter, paying a lump sum late in the year does not necessarily cure an earlier shortfall.</p>
+  <p style="color:var(--muted,#7a8fac);margin-bottom:14px;">Quarterly estimated payments for the 2026 tax year are due April 15, June 15, and September 15 of 2026, and January 15, 2027. To avoid an underpayment penalty, most taxpayers must pay the smaller of 90% of the current year's tax or 100% of the prior year's tax &mdash; rising to <strong>110%</strong> when prior-year adjusted gross income exceeds $150,000 ($75,000 for current-year MFS). Because the penalty is calculated quarter by quarter, paying a lump sum late in the year does not necessarily cure an earlier shortfall.</p>
 
   <h3 style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--gold,#c8a84b);margin:18px 0 10px;">Information returns (1099 series)</h3>
-  <p style="color:var(--muted,#7a8fac);margin-bottom:14px;">Form 1099-NEC has the earliest deadline: it is due to both recipients and the IRS by January 31 (February 2, 2026 this year). Other 1099s &mdash; 1099-MISC, 1099-INT, 1099-DIV, 1099-B, and 1099-R &mdash; are due to recipients by January 31 but to the IRS by March 2, 2026 if filed on paper, or March 31, 2026 if filed electronically. Filers submitting ten or more information returns in aggregate are now required to file electronically.</p>
+  <p style="color:var(--muted,#7a8fac);margin-bottom:14px;">Form 1099-NEC has the earliest deadline: it is due to both recipients and the IRS by January 31 (February 2, 2026 this year). Many other 1099s are due to recipients by January 31 (some, including 1099-B, have later deadlines) but to the IRS by March 2, 2026 if filed on paper, or March 31, 2026 if filed electronically. Filers submitting ten or more information returns in aggregate are now required to file electronically.</p>
 
   <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);border-radius:12px;padding:18px 22px;margin:26px 0;">
     <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--red,#f87171);margin-bottom:8px;">Missed a deadline?</h3>
@@ -421,7 +457,16 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const TODAY = new Date(); // Always today
+function easternDate(now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ return v.year+'-'+v.month+'-'+v.day;
+}
+const TODAY_ISO=easternDate();
+const TODAY=new Date(TODAY_ISO+'T12:00:00'); // local calendar label only
+function dayDifference(dateStr,today=TODAY_ISO){
+ return (Date.parse(dateStr+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000;
+}
 
 const DEADLINES = [
   // 2025
@@ -429,9 +474,9 @@ const DEADLINES = [
   { date:'2025-01-31', name:'W-2 & 1099-NEC Furnishing Deadline', desc:'Employers must provide W-2s to employees and 1099-NECs to contractors by this date.', tags:['pay','emp'], year:2025 },
   { date:'2025-01-31', name:'Form 941 – Q4 2024 Payroll Tax Return', desc:'Quarterly payroll tax return for October–December 2024 wages.', tags:['pay','biz'], year:2025 },
   { date:'2025-02-18', name:'1099-B, 1099-S & 1099-MISC Deadline', desc:'Brokerages must furnish 1099-B for investment sales; 1099-MISC for royalties.', tags:['ind','biz'], year:2025 },
-  { date:'2025-02-28', name:'Paper 1099/W-2 Filing with IRS', desc:'Deadline to file paper copies of information returns with the IRS (W-2, 1099 series).', tags:['pay','biz'], year:2025 },
+  { date:'2025-02-28', name:'Paper 1099 Filing with IRS (non-NEC)', desc:'Paper filing for applicable non-NEC information returns; W-2 and NEC have earlier deadlines.', tags:['pay','biz'], year:2025 },
   { date:'2025-03-17', name:'S-Corp & Partnership Returns Due (1120-S / 1065)', desc:'Federal tax returns for calendar-year S-corporations and partnerships. 6-month extension available.', tags:['biz','ext'], year:2025 },
-  { date:'2025-03-31', name:'Electronic 1099/W-2 Filing Deadline', desc:'Deadline to electronically file information returns (W-2, 1099) with the IRS/SSA.', tags:['pay','biz'], year:2025 },
+  { date:'2025-03-31', name:'Electronic 1099 Filing Deadline (non-NEC)', desc:'Electronic filing for applicable non-NEC returns; W-2 and NEC have earlier deadlines.', tags:['pay','biz'], year:2025 },
   { date:'2025-04-15', name:'Individual Tax Return Due (Form 1040)', desc:'Federal income tax return deadline for all individuals. 6-month automatic extension available via Form 4868.', tags:['ind','ext'], year:2025 },
   { date:'2025-04-15', name:'Q1 2025 Estimated Tax Payment', desc:'First quarter 2025 estimated tax payment due for self-employed and individuals with non-wage income.', tags:['est','ind'], year:2025 },
   { date:'2025-04-15', name:'C-Corp Tax Return Due (Form 1120)', desc:'Federal income tax return due for calendar-year C-corporations. 6-month extension available.', tags:['biz','ext'], year:2025 },
@@ -469,11 +514,42 @@ const DEADLINES = [
   { date:'2026-07-31', name:'Form 941 – Q2 2026 Payroll Tax Return', desc:'Quarterly federal payroll tax return for wages paid April through June 2026.', tags:['pay','biz'], year:2026 },
   { date:'2026-10-15', name:'Extended FBAR Deadline', desc:'Automatic extended due date for FinCEN Form 114 when the April deadline was missed.', tags:['ind','ext'], year:2026 },
   { date:'2026-11-02', name:'Form 941 – Q3 2026 Payroll Tax Return', desc:'Quarterly payroll return deadline shifts from October 31 because that date falls on a Saturday in 2026.', tags:['pay','biz'], year:2026 },
-  { date:'2027-02-01', name:'Form 941 – Q4 2026 Payroll Tax Return', desc:'Quarterly payroll tax return for October through December 2026; January 31 falls on a Sunday in 2027.', tags:['pay','biz'], year:2027 }
+  { date:'2027-02-01', name:'Form 941 – Q4 2026 Payroll Tax Return', desc:'Quarterly payroll tax return for October through December 2026; January 31 falls on a Sunday in 2027.', tags:['pay','biz'], year:2027 },
+  { date:'2027-02-01', name:'W-2 and 1099-NEC furnishing and filing', desc:'2026 employee and contractor statements; Jan 31 is Sunday.', tags:["pay","emp"], year:2027 },
+  { date:'2027-02-01', name:'Form 940 annual FUTA return', desc:'General deadline for 2026. Timely full deposits may allow later filing.', tags:["pay","biz"], year:2027 },
+  { date:'2027-02-16', name:'Certain broker and real estate statements', desc:'Forms 1099-B and 1099-S and applicable 1099-MISC recipient statements; check form-specific rules.', tags:["ind","biz"], year:2027 },
+  { date:'2027-03-01', name:'Paper information returns (applicable non-NEC forms)', desc:'February 28 is Sunday. Check form-specific filing requirements.', tags:["pay","biz"], year:2027 },
+  { date:'2027-03-15', name:'Form 1065 and Form 1120-S', desc:'Calendar-year 2026 returns, K-1s or timely extension.', tags:["biz","ext"], year:2027 },
+  { date:'2027-03-15', name:'Form 2553 election', desc:'General timely election date for eligible calendar-year entities seeking S status for 2027.', tags:["biz"], year:2027 },
+  { date:'2027-03-31', name:'Electronic information returns (applicable non-NEC forms)', desc:'General electronic deadline; earlier deadlines apply to W-2 and NEC.', tags:["pay","biz"], year:2027 },
+  { date:'2027-04-15', name:'2026 individual return and payment', desc:'Form 1040 or timely extension; extension does not postpone payment.', tags:["ind","ext"], year:2027 },
+  { date:'2027-04-15', name:'2026 C corporation return and payment', desc:'Calendar-year Form 1120 or timely extension.', tags:["biz","ext"], year:2027 },
+  { date:'2027-04-15', name:'2026 calendar-year estate and trust income tax returns', desc:'Form 1041 or timely extension; check special rules.', tags:["biz","ext"], year:2027 },
+  { date:'2027-04-15', name:'2026 gift tax return', desc:'General Form 709 filing and payment date; special rules may apply.', tags:["ind","ext"], year:2027 },
+  { date:'2027-04-15', name:'2026 IRA and HSA contributions', desc:'General contribution deadline for eligible taxpayers; extensions to file do not extend this date.', tags:["ind"], year:2027 },
+  { date:'2027-04-15', name:'2027 Q1 individual estimated tax', desc:'First installment for taxpayers required to pay.', tags:["ind","est"], year:2027 },
+  { date:'2027-04-15', name:'2027 Q1 corporate estimated tax', desc:'First installment for calendar-year corporations required to pay.', tags:["biz","est"], year:2027 },
+  { date:'2027-04-15', name:'2026 FBAR', desc:'FinCEN Form 114; automatic extension generally available to October 15.', tags:["ind","ext"], year:2027 },
+  { date:'2027-04-30', name:'2027 Q1 Form 941', desc:'General payroll return date; timely full deposits may allow later filing.', tags:["pay","biz"], year:2027 },
+  { date:'2027-05-17', name:'2026 calendar-year Form 990 series', desc:'May 15 is Saturday; check applicable form and extension rules.', tags:["biz","ext"], year:2027 },
+  { date:'2027-06-15', name:'2027 Q2 individual and corporate estimated tax', desc:'Second installment if required.', tags:["ind","biz","est"], year:2027 },
+  { date:'2027-06-15', name:'Qualifying US taxpayers abroad', desc:'Automatic two-month filing extension for qualifying filers; interest can accrue from April 15.', tags:["ind","ext"], year:2027 },
+  { date:'2027-08-02', name:'2027 Q2 Form 941', desc:'July 31 is Saturday. General deadline.', tags:["pay","biz"], year:2027 },
+  { date:'2027-08-02', name:'2026 calendar-year Form 5500 series', desc:'July 31 is Saturday; plan-specific rules may apply.', tags:["pay","biz"], year:2027 },
+  { date:'2027-09-15', name:'2027 Q3 individual and corporate estimated tax', desc:'Third installment if required.', tags:["ind","biz","est"], year:2027 },
+  { date:'2027-09-15', name:'Extended 2026 partnership and S corporation returns', desc:'Calendar-year Forms 1065 and 1120-S on timely extension.', tags:["biz","ext"], year:2027 },
+  { date:'2027-09-30', name:'Extended 2026 calendar-year estate and trust returns', desc:'General extended Form 1041 deadline.', tags:["biz","ext"], year:2027 },
+  { date:'2027-10-15', name:'Extended 2026 individual and C corporation returns', desc:'Calendar-year Forms 1040 and 1120 on timely extension.', tags:["ind","biz","ext"], year:2027 },
+  { date:'2027-10-15', name:'Extended 2026 FBAR', desc:'General automatic extension deadline.', tags:["ind","ext"], year:2027 },
+  { date:'2027-10-15', name:'Extended calendar-year Form 5500 series', desc:'General extended deadline for qualifying plans.', tags:["pay","biz","ext"], year:2027 },
+  { date:'2027-11-01', name:'2027 Q3 Form 941', desc:'October 31 is Sunday. General deadline.', tags:["pay","biz"], year:2027 },
+  { date:'2027-11-15', name:'Extended calendar-year Form 990 series', desc:'General six-month extension deadline where available.', tags:["biz","ext"], year:2027 },
+  { date:'2027-12-15', name:'2027 Q4 corporate estimated tax', desc:'Fourth installment for calendar-year corporations required to pay.', tags:["biz","est"], year:2027 },
+  { date:'2028-01-18', name:'2027 Q4 individual estimated tax', desc:'January 15 is Saturday and January 17 is a federal holiday. General date subject to 2028 guidance.', tags:["ind","est"], year:2028 }
 ];
 let currentFilter = 'all';
-const availableYears = [...new Set(DEADLINES.filter(d => d.year <= 2026).map(d => d.year))].sort();
-let currentYear = availableYears.includes(TODAY.getFullYear()) ? TODAY.getFullYear() : Math.max(...availableYears);
+const availableYears = [...new Set(DEADLINES.filter(d => d.year <= 2027).map(d => d.year))].sort();
+let currentYear = 2027; // upcoming 2026-return filing season
 let calYear = TODAY.getFullYear();
 let calMonth = TODAY.getMonth();
 
@@ -484,8 +560,7 @@ function syncYearButtons() {
 }
 
 function getStatus(dateStr) {
-  const d = new Date(dateStr + 'T12:00:00');
-  const diff = Math.ceil((d - TODAY) / 86400000);
+  const diff = dayDifference(dateStr);
   if (diff < 0) return { label:'Past', cls:'sb-past', cardCls:'past', days: `${Math.abs(diff)}d ago` };
   if (diff <= 7) return { label:'Urgent', cls:'sb-urgent', cardCls:'urgent', days:`${diff}d left` };
   if (diff <= 30) return { label:'Soon', cls:'sb-soon', cardCls:'soon', days:`${diff}d left` };
@@ -542,7 +617,7 @@ function renderDeadlines() {
         <span class="month-name">${monthNames[m-1]} ${y}</span>
         <span class="month-count">${groups[key].length} deadline${groups[key].length>1?'s':''}</span>
       </div>`;
-    groups[key].forEach(d => {
+    groups[key].sort((a,b)=>a.date.localeCompare(b.date)).forEach(d => {
       const st = getStatus(d.date);
       const fd = formatDate(d.date);
       const tagsHTML = d.tags.map(t => {
@@ -617,7 +692,7 @@ function nextMonth() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} render
 function renderUpcoming() {
   const upcoming = DEADLINES
     .filter(d => {
-      const diff = Math.ceil((new Date(d.date+'T12:00:00') - TODAY)/86400000);
+      const diff = dayDifference(d.date);
       return diff >= 0;
     })
     .sort((a,b) => a.date.localeCompare(b.date))
@@ -649,8 +724,8 @@ function icsDate(dateStr) {
 }
 
 function nextDate(dateStr) {
-  const d = new Date(dateStr + 'T12:00:00');
-  d.setDate(d.getDate() + 1);
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0,10).replace(/-/g, '');
 }
 
@@ -667,7 +742,7 @@ function downloadICS(items, filename) {
   items.forEach((d, index) => {
     lines.push(
       'BEGIN:VEVENT',
-      `UID:taxpreparertools-${d.date}-${index}@taxpreparertools.com`,
+      `UID:taxpreparertools-${d.date}-${encodeURIComponent(d.name)}@taxpreparertools.com`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${icsDate(d.date)}`,
       `DTEND;VALUE=DATE:${nextDate(d.date)}`,
@@ -699,7 +774,7 @@ function setReminder(name, date) {
 
 function exportCal() {
   const future = DEADLINES
-    .filter(d => new Date(d.date + 'T12:00:00') >= TODAY)
+    .filter(d => dayDifference(d.date) >= 0)
     .sort((a,b) => a.date.localeCompare(b.date));
   if (!future.length) {
     showToast('No future deadlines are currently loaded.');

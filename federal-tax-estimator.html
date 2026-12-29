@@ -13,10 +13,10 @@
   <meta name="msapplication-TileColor" content="#08152a">
   <meta name="msapplication-config" content="/browserconfig.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Federal Income Tax Estimator 2025–2026 | TaxPreparerTools.com</title>
+<title>Federal Income Tax Estimator 2025–2027 | TaxPreparerTools.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Free 2025–2026 federal income tax calculator. Estimate liability for all filing statuses with a full bracket breakdown, effective rate, and quarterly amounts.">
+<meta name="description" content="Free 2025–2027 federal income tax calculator. Estimate liability for all filing statuses with a full bracket breakdown, effective rate, and quarterly amounts.">
 <link rel="canonical" href="https://www.taxpreparertools.com/federal-tax-estimator" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
@@ -213,12 +213,12 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.taxpreparertools.com/federal-tax-estimator" />
-  <meta property="og:title" content="Federal Income Tax Estimator 2025–2026" />
-  <meta property="og:description" content="Estimate 2025–2026 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
+  <meta property="og:title" content="Federal Income Tax Estimator 2025–2027" />
+  <meta property="og:description" content="Estimate 2025–2027 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
   <meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Federal Income Tax Estimator 2025–2026" />
-  <meta name="twitter:description" content="Estimate 2025–2026 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
+  <meta name="twitter:title" content="Federal Income Tax Estimator 2025–2027" />
+  <meta name="twitter:description" content="Estimate 2025–2027 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
   <meta name="twitter:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
 <script type="application/ld+json">
 {
@@ -226,9 +226,9 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "Federal Income Tax Estimator 2025–2026",
+      "name": "Federal Income Tax Estimator 2025–2027",
       "url": "https://www.taxpreparertools.com/federal-tax-estimator",
-      "description": "Free 2025–2026 federal income tax calculator. Estimate your tax liability across all filing statuses with full bracket breakdown, effective rate, and quarterly payment amounts.",
+      "description": "Free 2025–2027 federal income tax calculator. Estimate your tax liability across all filing statuses with full bracket breakdown, effective rate, and quarterly payment amounts.",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Web",
       "offers": {
@@ -324,7 +324,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
         <span class="badge badge-cat">Calculator</span>
       </div>
       <h1>Federal Income Tax<br>Estimator 2025</h1>
-      <p class="tool-desc">Estimate federal income tax for 2025 or 2026 with bracket-by-bracket breakdown, effective rate, marginal rate, and quarterly estimated payment amounts. Works for all four filing statuses.</p>
+      <p class="tool-desc">Estimate federal income tax for 2025–2027 with bracket-by-bracket breakdown, effective rate, marginal rate, and quarterly estimated payment amounts. Works for all four filing statuses.</p>
     </div>
   </div>
 
@@ -360,7 +360,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
               </div>
               <div class="field">
                 <div class="label">Tax Year</div>
-                <select class="no-prefix" id="taxYear" onchange="handleTaxYearChange()" aria-label="Tax Year"><option value="2026" selected>2026</option><option value="2025">2025</option></select>
+                <select class="no-prefix" id="taxYear" onchange="handleTaxYearChange()" aria-label="Tax Year"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2027">2027 (planning)</option></select>
               </div>
             </div>
 
@@ -563,7 +563,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   </a>
 </div>
 <footer>
-  <div class="footer-left">© 2026 <a href="index.html">TaxPreparerTools.com</a> · Estimates based on 2025–2026 IRS published rates. Not tax advice. Verify with a qualified professional.</div>
+  <div class="footer-left">© 2026 <a href="index.html">TaxPreparerTools.com</a> · Estimates based on 2025–2027 IRS published rates. Not tax advice. Verify with a qualified professional.</div>
   <div class="footer-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://irs.gov" target="_blank" rel="noopener noreferrer">IRS.gov ↗</a></div>
 </footer>
 
@@ -594,6 +594,18 @@ const TAX_DATA = {
     seWageBase: 184500,
     saltCap: 40400, saltCapMfs: 20200,
     saltPhaseout: 505000, saltPhaseoutMfs: 252500, amtSingle: 90100
+  },
+  2027: {
+    brackets: {
+        single:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[661375,.35],[Infinity,.37]],
+        mfj:[[25600,.10],[104050,.12],[218250,.22],[416650,.24],[529100,.32],[793650,.35],[Infinity,.37]],
+        mfs:[[12800,.10],[52025,.12],[109125,.22],[208325,.24],[264550,.32],[396825,.35],[Infinity,.37]],
+        hoh:[[18250,.10],[69650,.12],[109100,.22],[208300,.24],[264550,.32],[661350,.35],[Infinity,.37]]
+    },
+    stdDed: {single:16600,mfj:33200,mfs:16600,hoh:24925},
+    seWageBase:192300,
+    saltCap:40804,saltCapMfs:20402,
+    saltPhaseout:510050,saltPhaseoutMfs:255025,amtSingle:93000
   }
 };
 function getTaxYear() {

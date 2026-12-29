@@ -13,10 +13,10 @@
   <meta name="msapplication-TileColor" content="#08152a">
   <meta name="msapplication-config" content="/browserconfig.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Self-Employment Tax Calculator 2025–2026 | TaxPreparerTools.com</title>
+<title>Self-Employment Tax Calculator 2025–2027 | TaxPreparerTools.com</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Calculate 2025–2026 self-employment tax, Social Security, Medicare, the deductible employer-equivalent share, and Additional Medicare Tax when applicable.">
+<meta name="description" content="Calculate 2025–2027 self-employment tax, Social Security, Medicare, the deductible employer-equivalent share, and Additional Medicare Tax when applicable.">
 <link rel="canonical" href="https://www.taxpreparertools.com/se-tax-calculator" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
@@ -177,12 +177,12 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.taxpreparertools.com/se-tax-calculator" />
-  <meta property="og:title" content="SE Tax Calculator 2025–2026" />
-  <meta property="og:description" content="Calculate 2025–2026 self-employment tax, Additional Medicare Tax, and a simplified S-Corp payroll-tax comparison." />
+  <meta property="og:title" content="SE Tax Calculator 2025–2027" />
+  <meta property="og:description" content="Calculate 2025–2027 self-employment tax, Additional Medicare Tax, and a simplified S-Corp payroll-tax comparison." />
   <meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SE Tax Calculator 2025–2026" />
-  <meta name="twitter:description" content="Calculate 2025–2026 self-employment tax, Additional Medicare Tax, and a simplified S-Corp payroll-tax comparison." />
+  <meta name="twitter:title" content="SE Tax Calculator 2025–2027" />
+  <meta name="twitter:description" content="Calculate 2025–2027 self-employment tax, Additional Medicare Tax, and a simplified S-Corp payroll-tax comparison." />
   <meta name="twitter:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
 <script type="application/ld+json">
 {
@@ -190,9 +190,9 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "Self-Employment Tax Calculator 2025–2026",
+      "name": "Self-Employment Tax Calculator 2025–2027",
       "url": "https://www.taxpreparertools.com/se-tax-calculator",
-      "description": "Calculate self-employment tax for 2025 or 2026, including Schedule SE, the deductible employer-equivalent portion, and Additional Medicare Tax when applicable. For freelancers, 1099 contractors, and sole proprietors.",
+      "description": "Calculate self-employment tax for 2025–2027, including Schedule SE, the deductible employer-equivalent portion, and Additional Medicare Tax when applicable. For freelancers, 1099 contractors, and sole proprietors.",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Web",
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
@@ -241,7 +241,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
     <div class="tool-icon">💼</div>
     <div>
       <div class="tool-badges"><span class="badge badge-free">Free</span><span class="badge badge-upd">Updated Jan 2026</span><span class="badge badge-cat">Calculator</span></div>
-      <h1>Self-Employment Tax<br>Calculator 2025–2026</h1>
+      <h1>Self-Employment Tax<br>Calculator 2025–2027</h1>
       <p class="tool-desc-txt">Compute your SE tax (Social Security + Medicare), the deductible half, and its impact on your AGI. Built for freelancers, 1099 contractors, sole proprietors, and single-member LLCs.</p>
     </div>
   </div>
@@ -284,7 +284,7 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
             <div class="f-label">Tax Year</div>
             <select class="no-pfx" id="taxYear" onchange="updateTaxYear()" aria-label="Tax Year">
               <option value="2026" selected>2026</option>
-              <option value="2025">2025</option>
+              <option value="2025">2025</option><option value="2027">2027 (planning)</option>
             </select>
           </div>
         </div>
@@ -446,7 +446,8 @@ footer{border-top:1px solid var(--border);padding:26px 48px;display:flex;align-i
 <script>
 const TAX_YEARS = {
   2025: { ssWageBase: 176100 },
-  2026: { ssWageBase: 184500 }
+  2026: { ssWageBase: 184500 },
+  2027: { ssWageBase: 192300 }
 };
 const SE_FACTOR = 0.9235;
 let entityMode = 'sole';

@@ -28,3 +28,15 @@ const contact=fs.readFileSync('contact.html','utf8');
 assert.match(contact,/<form class="form-card" id="contactForm"/);
 assert.match(contact,/getElementById\('contactForm'\)\.addEventListener\('submit'/);
 console.log('Homepage registry, quick estimate, calendar-day and enquiry form checks passed.');
+
+elements.grossIncome.value='85000';elements.quickTaxYear.value='2027';ctx.calculateTax();assert.equal(elements.stdDed.textContent,'$16,600');assert.equal(elements.totalTax.textContent,'$9,590');
+const calendar=fs.readFileSync('deadlines.html','utf8');
+assert.match(calendar,/data-year="2027"/);
+const eventBlock=calendar.match(/const DEADLINES = (\[[\s\S]*?\]);/);
+const deadlines=vm.runInNewContext(eventBlock[1]);
+assert.ok(deadlines.filter(d=>d.year===2027).length>=30);
+assert.ok(deadlines.some(d=>d.date==='2027-03-15'&&d.name.includes('1065')));
+assert.ok(deadlines.some(d=>d.date==='2027-08-02'&&d.name.includes('941')));
+assert.ok(deadlines.some(d=>d.date==='2028-01-18'));
+vm.runInNewContext(calendar.slice(calendar.indexOf('function nextDate('),calendar.indexOf('function downloadICS(')),ctx);
+assert.equal(ctx.nextDate('2027-12-31'),'20280101');
