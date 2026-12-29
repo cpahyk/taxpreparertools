@@ -25,7 +25,7 @@ async function main(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true});
- const errors=[],reports=[],checks=[];
+ const errors=[],reports=[],checks=[],performance=[];
  let context,page;
  async function start(width,height){
   if(context)await context.close();
@@ -88,6 +88,49 @@ async function main(){
    await fill('#grossIncome',-1);await click('button[onclick="calculateTax()"]');assert.ok((await page.locator('#calcError').textContent()).length>0);
   });
  }
+ await check('preview-route-isolation',async()=>{
+  await start(390,844);
+  const urls=[...fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]));
+  assert.ok(urls.length>0);
+  for(const u of urls){
+   assert.equal(u.origin,'https://www.taxpreparertools.com');
+   const res=await context.request.get(origin+u.pathname);
+   assert.equal(res.status(),200,u.pathname);
+   assert.match(res.headers()['content-type'],/text\/html/);
+   assert.match(res.headers()['x-robots-tag'],/noindex/);
+  }
+  for(const route of ['/admin/','/server/','/scripts/build-public-site.cjs','/supabase/','/.git/config','/cloudflare-worker.js','/wrangler.toml','/deploy.sh','/converter/PDF_to_QBO_Converter.exe','/converter/latest.json']){
+   const res=await context.request.get(origin+route);
+   assert.equal(res.status(),404,route);
+  }
+  await go('/pdf-to-qbo-converter');
+  assert.ok(await page.getByText('Download unavailable in preview',{exact:true}).isVisible());
+  console.log('Verified '+urls.length+' sitemap HTTP routes and 10 excluded paths.');
+ });
+ await check('homepage-mobile-lab-performance',async()=>{
+  await start(390,844);
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750});
+  await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+  await page.addInitScript(()=>{
+   window.__lab={lcp:null,cls:0};
+   try{new PerformanceObserver(list=>{for(const e of list.getEntries())window.__lab.lcp=e.startTime;}).observe({type:'largest-contentful-paint',buffered:true});}catch{}
+   try{new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__lab.cls+=e.value;}).observe({type:'layout-shift',buffered:true});}catch{}
+  });
+  await go('/');
+  await page.waitForFunction(()=>window.__lab?.lcp!==null);
+  await page.waitForTimeout(1000);
+  const sample=await page.evaluate(()=>{
+   const nav=performance.getEntriesByType('navigation')[0];
+   return {lcpMs:Math.round(window.__lab.lcp),observedLayoutShift:Number(window.__lab.cls.toFixed(4)),fcpMs:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0),domContentLoadedMs:Math.round(nav.domContentLoadedEventEnd),loadMs:Math.round(nav.loadEventEnd),localResourceCount:performance.getEntriesByType('resource').filter(e=>new URL(e.name).origin===location.origin).length};
+  });
+  performance.push({name:'homepage-mobile',profile:'local preview; Chromium; 4x CPU; 150 ms latency; 1.6 Mbps downstream; external requests blocked',...sample});
+  console.log('LAB '+JSON.stringify(performance[0]));
+  assert.ok(Number.isFinite(sample.lcpMs)&&sample.lcpMs>0,'Missing LCP measurement');
+  assert.ok(sample.observedLayoutShift<=0.1,'Homepage layout instability');
+  // Local lab samples are not field Core Web Vitals or INP certification.
+ });
  await check('directory-search',async()=>{
   await start(1440,900);await go('/tools?q=depreciation');
   assert.equal(await page.locator('#searchInput').inputValue(),'depreciation');
@@ -162,6 +205,7 @@ async function main(){
  });
  }finally{
   fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify({checks,pageErrors:errors},null,2));
+  fs.writeFileSync(path.join(out,'performance.json'),JSON.stringify(performance,null,2));
   await browser.close();
  }
  assert.ok(checks.every(c=>c.status==='passed')&&errors.length===0,'Browser acceptance failed; inspect checks.json.');

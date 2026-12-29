@@ -1,0 +1,44 @@
+name: Installer publisher audit
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publisher:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Inspect existing installer without executing it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $meta = Get-Content converter/latest.json -Raw | ConvertFrom-Json
+          $file = Get-Item converter/PDF_to_QBO_Converter.exe
+          if ($file.Length -ne $meta.size) { throw 'Installer size mismatch' }
+          $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $meta.sha256) { throw 'Installer SHA-256 mismatch' }
+          $sig = Get-AuthenticodeSignature -LiteralPath $file.FullName
+          $report = [ordered]@{
+            version = $meta.version
+            bytes = $file.Length
+            sha256 = $hash
+            authenticode = $sig.Status.ToString()
+            signerSubject = $sig.SignerCertificate.Subject
+            signerThumbprint = $sig.SignerCertificate.Thumbprint
+          }
+          $report | ConvertTo-Json | Tee-Object -FilePath "$env:RUNNER_TEMP/installer-publisher.json"
+          if ($sig.Status -ne 'Valid') { throw 'Publisher signature not valid; do not publish installer' }
+          Write-Host 'Signature valid; independently confirm expected publisher and thumbprint before release.'
+      - name: Upload publisher report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-publisher
+          path: ${{ runner.temp }}/installer-publisher.json
+          if-no-files-found: error
+          retention-days: 7

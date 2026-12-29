@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Verify production homepage
         shell: bash
         run: |
@@ -22,7 +28,8 @@ jobs:
             'https://www.taxpreparertools.com/' -o /tmp/home.html
 
           grep -q 'quickTaxYear' /tmp/home.html
-          grep -q '54 Tax Tools, All in One Place' /tmp/home.html
+          grep -q 'id="home-title"' /tmp/home.html
+          grep -q '30 Available Tax Tools' /tmp/home.html
           grep -q '2026–2027 Calendar' /tmp/home.html
           grep -q 'professional-light.css' /tmp/home.html
 
@@ -172,7 +179,8 @@ jobs:
             echo 'Dashboard still contains stale hard-coded date' >&2
             exit 1
           fi
-          grep -q "new URLSearchParams(window.location.search).get('search')" /tmp/tools.html
+          grep -Fq "new URLSearchParams(window.location.search)" /tmp/tools.html
+          grep -Fq "searchParams.get('search') ?? searchParams.get('q')" /tmp/tools.html
           grep -q "RECENT_TOOLS_KEY = 'tpt_recent_tools_v1'" /tmp/tools.html
           grep -q 'function recordRecentToolFromCard' /tmp/tools.html
           grep -q 'function isSafeRecentToolUrl' /tmp/tools.html
@@ -268,3 +276,6 @@ jobs:
             echo 'Property tax production data still contains insecure HTTP portal data.'
             exit 1
           fi
+
+      - name: Verify live sitemap, sensitive routes and installer integrity
+        run: node scripts/check-production-acceptance.cjs

@@ -88,4 +88,5 @@ async function main(){
   console.log('Public '+mode.slice(2)+' package: '+(manifest.length-(external?0:1))+' allowlisted files; no installer binary or backend source.');
  }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}
 }
-main().catch(err=>{console.error('Public build failed: '+(err instanceof TypeError?'invalid configuration or network failure':err.message));process.exitCode=1;});
+module.exports={verifyInstaller,approvedDownload};
+if(require.main===module)main().catch(err=>{console.error('Public build failed: '+(err instanceof TypeError?'invalid configuration or network failure':err.message));process.exitCode=1;});

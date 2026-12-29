@@ -64,6 +64,12 @@ jobs:
       - name: Validate isolated public build
         run: node scripts/check-public-build.cjs
 
+      - name: Verify tracked installer size and digest (never execute)
+        run: node scripts/check-installer-source.cjs
+
+      - name: Validate production acceptance script syntax
+        run: node --check scripts/check-production-acceptance.cjs
+
       - name: Public security regression checks
         run: node scripts/check-public-security.cjs
 

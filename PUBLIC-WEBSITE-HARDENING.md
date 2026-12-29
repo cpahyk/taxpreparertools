@@ -49,3 +49,12 @@ Phase 7 CI failed at the text regression because car-loan structured data and ta
 ## Phase 9 — actual browser acceptance
 
 Phase 8 passed full static CI (52457940575). Manual inspection found an accidental missing depreciation UI calc/toggle function despite passing formula tests. Restored one of each, safe text-node schedule rendering, empty basis/use validation, and regression assertions. Added dedicated PR Chromium workflow with pinned Playwright and axe, local allowlisted preview, external network blocked, synthetic contact interception (no real delivery), desktop/tablet/mobile widths 1440/820/390/320, keyboard menu, search, homepage filters, tax calculators and calendar interaction. Screenshots and axe findings are artifacts; accessibility findings are reported, not claimed as certification. External fonts, AI/PDF libraries, authentication, installer, and real contact delivery deliberately not tested. Production hosting untouched. Browser CI must pass before asserting acceptance.
+
+
+## Phase 10 — browser runner and accessibility
+
+The initial browser workflow failed before launching because ubuntu-latest moved to 26.04; pinned Ubuntu 24.04. Commit 3c5100c passed 16 browser scenarios; axe found one serious keyboard accessibility issue on the mobile audience carousel. Commit 92d2830 changed the carousel to responsive cards, improved tablet grid, removed homepage external fonts, updated revised sitemap dates and made serious/critical axe findings fail CI. Static run 52460224242 and Chromium run 52460224241 passed. No production changes. Field performance, publisher authenticity, external installer and real service acceptance remain gated.
+
+## Phase 11 — expanded acceptance and installer provenance
+
+Added local HTTP sitemap/excluded route checks, throttled mobile lab metrics, updated outdated smoke assertions, production read-only integrity checks, tracked installer digest validation and separate Windows publisher audit. No executable execution, release upload or production change. New CI results pending at commit creation.

@@ -33,3 +33,10 @@ Verify the real installer download from the original stable URL, compare byte le
 Only then change production build settings and deploy the reviewed commit. Retain rollback to the previous verified deployment if a required workflow fails. Avoid deleting previous hosting configuration before acceptance.
 
 Cloudflare Pages limits: https://developers.cloudflare.com/pages/platform/limits/
+
+
+## Phase 11 acceptance additions
+
+PR browser CI now requests every sitemap route and confirms selected internal and installer paths are excluded from the isolated preview. A throttled mobile Chromium sample reports LCP, observed layout shift, FCP, navigation timing and local request count; this is a local lab measurement, not field CWV or INP. The Windows publisher audit reads the existing executable's SHA-256 and Authenticode status without executing it. A valid signature alone does not identify the intended publisher: confirm the signer thumbprint and certificate owner independently before publishing.
+
+After an approved production deployment, `node scripts/check-production-acceptance.cjs` runs read-only HTTPS requests to the public website, verifies sitemap and sensitive-page headers, checks blocked source routes, validates updater metadata and the stable installer redirect, then streams the approved mirror for SHA-256 and byte-length verification. No account sign-in, payment, form submission or document upload is performed. Do not run against a preview or treat a passing local preview as production approval.
