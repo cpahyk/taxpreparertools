@@ -85,4 +85,14 @@ assert.match(ssArticle,/id="senior-deduction-clarification"/);
 assert.doesNotMatch(ssArticle,/push a retiree below the point where benefits would be taxed/);
 assert.match(ctcArticle,/id="actc-alternative-clarification"/);
 assert.doesNotMatch(ctcArticle,/regardless of how many children qualify/);
+const qbi2026Article=fs.readFileSync('blog/obbba-section-199a-qbi-2026.html','utf8');
+const qbi2025Article=fs.readFileSync('blog/qbi-sstb-phase-out-2025.html','utf8');
+assert.match(qbi2026Article,/id="qbi-2026-verified-thresholds"/);
+assert.match(qbi2025Article,/id="sstb-two-stage-example"/);
+assert.match(qbi2025Article,/10,732/);
+for(const file of ['blog/earned-income-tax-credit-2026.html','eitc-calculator.html']){
+ const html=fs.readFileSync(file,'utf8');
+ assert.doesNotMatch(html,/70,224/);
+ assert.match(html,/70,244/);
+}
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
