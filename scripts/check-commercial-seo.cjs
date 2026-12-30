@@ -95,4 +95,10 @@ for(const file of ['blog/earned-income-tax-credit-2026.html','eitc-calculator.ht
  assert.doesNotMatch(html,/70,224/);
  assert.match(html,/70,244/);
 }
+const obbbaGuide=fs.readFileSync('blog/obbba-tax-changes-2025.html','utf8');
+const seniorGuide=fs.readFileSync('blog/obbba-senior-deduction-2025.html','utf8');
+assert.match(obbbaGuide,/id="schedule-1a-taxable-income-clarification"/);
+assert.doesNotMatch(obbbaGuide,/above-the-line/);
+assert.match(seniorGuide,/id="senior-joint-filing-clarification"/);
+assert.doesNotMatch(seniorGuide,/married filing separately is generally not eligible/i);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
