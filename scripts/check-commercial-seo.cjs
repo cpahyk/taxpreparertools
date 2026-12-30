@@ -71,4 +71,12 @@ for(const [file,marker] of [['deadlines.html','filing-season-summary'],['federal
  const title=html.match(/<title>([^<]+)<\/title>/)?.[1].replace(/&amp;/g,'&');
  assert.ok(title&&title.length<=60,'Title too long on '+file);
 }
+const bonusArticle=fs.readFileSync('blog/2025-bonus-depreciation.html','utf8');
+assert.match(bonusArticle,/id="bonus-law-correction"/);
+assert.match(bonusArticle,/\$2,500,000/);
+assert.match(bonusArticle,/\$4,000,000/);
+for(const file of ['blog/2025-bonus-depreciation.html','blog/index.html']){
+ const html=fs.readFileSync(file,'utf8');
+ assert.doesNotMatch(html,/Bonus depreciation dropped to 40% in 2025|The 100% bonus depreciation era is definitively over|2025 Bonus Depreciation Phase-Down: What CPAs Need to Know/);
+}
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
