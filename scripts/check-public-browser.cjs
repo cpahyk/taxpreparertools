@@ -234,6 +234,18 @@ async function main(){
   await go('/taxdome-alternative');
   assert.ok(await page.locator('#migration-readiness').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'TaxDome alternative overflow');
+  const pricingRegion=page.getByRole('region',{name:'TaxDome pricing: current US reference figures',exact:true});
+  const capabilityRegion=page.getByRole('region',{name:'Compare capabilities before switching',exact:true});
+  for(const region of [pricingRegion,capabilityRegion]){
+   assert.equal(await region.getAttribute('tabindex'),'0');
+   await region.focus();
+   assert.ok(await region.evaluate(el=>document.activeElement===el),'Scrollable comparison must accept keyboard focus');
+   const dims=await region.evaluate(el=>({scroll:el.scrollWidth,view:el.clientWidth}));
+   if(dims.scroll>dims.view+1){
+    await region.press('ArrowRight');
+    await page.waitForFunction(el=>el.scrollLeft>0,await region.elementHandle());
+   }
+  }
   await audit('taxdome-alternative-mobile');
   await page.getByRole('link',{name:'Discuss a migration pilot',exact:true}).click();
   assert.equal(await page.locator('#topic').inputValue(),'TaxDome migration assistance');
