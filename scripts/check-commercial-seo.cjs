@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const origin = 'https://www.taxpreparertools.com';
-const slugs = ['tax-services','bookkeeping','cpa-portal','white-label','taxdome-alternative','cpa-portal-pricing'];
+const slugs = ['tax-services','bookkeeping','cpa-outsourcing','cpa-portal','white-label','taxdome-alternative','cpa-portal-pricing'];
 const pages = ['index.html','about.html','contact.html','sitemap.html',...slugs.map(s=>s+'.html')];
 const urls = [...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
 assert.ok(urls.length > 0);
@@ -37,7 +37,7 @@ for(const file of pages){
   const markup=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
   assert.equal((markup.match(/<h1\b/gi)||[]).length,1,file+' expected one H1');
   assert.ok(!new RegExp('href="(?:'+slugs.join('|')+')\\.html(?=[?#"])').test(markup),file+' noncanonical commercial link');
-  for(const m of markup.matchAll(/href="\/(tax-services|bookkeeping|cpa-portal|white-label|taxdome-alternative|cpa-portal-pricing)(?=[?#"])/g))
+  for(const m of markup.matchAll(/href="\/(tax-services|bookkeeping|cpa-outsourcing|cpa-portal|white-label|taxdome-alternative|cpa-portal-pricing)(?=[?#"])/g))
     assert.ok(fs.existsSync(m[1]+'.html'),file+' unresolved commercial link');
 }
 for (const file of ['index.html','sitemap.html']) {
@@ -54,4 +54,6 @@ for(const file of ['index.html',...slugs.map(s=>s+'.html')]){
 assert.match(fs.readFileSync('tax-services.html','utf8'),/id="filing-season-2027"/);
 assert.match(fs.readFileSync('bookkeeping.html','utf8'),/id="tax-season-capacity"/);
 assert.match(contact,/id="contactGuidance"/);
+assert.match(fs.readFileSync('cpa-outsourcing.html','utf8'),/id="data-handling"/);
+assert.match(contact,/<option>CPA tax preparation and review outsourcing<\/option>/);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
