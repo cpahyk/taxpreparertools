@@ -64,6 +64,20 @@ async function main(){
   const contentMarkers={'/tax-services':'id="filing-season-2027"','/bookkeeping':'id="tax-season-capacity"','/contact':'id="contactGuidance"','/cpa-outsourcing':'id="data-handling"','/pdf-to-qbo-converter':'id="quickbooks-import-guide"','/taxdome-alternative':'id="migration-readiness"','/deadlines':'id="filing-season-summary"','/federal-tax-estimator':'id="federal-tax-calculation-guide"','/blog/2025-bonus-depreciation':'id="bonus-law-correction"','/blog/is-social-security-taxable-2026':'id="senior-deduction-clarification"','/blog/child-tax-credit-2026':'id="actc-alternative-clarification"','/blog/obbba-section-199a-qbi-2026':'id="qbi-2026-verified-thresholds"','/blog/qbi-sstb-phase-out-2025':'id="sstb-two-stage-example"','/blog/earned-income-tax-credit-2026':'id="eitc-2026-verified-rules"','/blog/obbba-tax-changes-2025':'id="schedule-1a-taxable-income-clarification"','/blog/obbba-senior-deduction-2025':'id="senior-joint-filing-clarification"','/blog/':'id="editorial-update-note"','/privacy':'Last updated: December 30, 2026'};
   const expectedTitle={"/":"US Tax Services, CPA Tools &amp; Software | TaxPreparerTools","/irs-transcript-decoder":"IRS Transcript Codes: TC 150, 570, 846 &amp; More","/blog/irs-efile-reject-codes":"IRS E-File Reject Codes &amp; Common Fixes (2026)","/qbi-deduction-calculator":"QBI Deduction Calculator 2025–2026 | Section 199A","/amt-calculator":"2025–2026 AMT Calculator | Form 6251"}[new URL(url).pathname];
   if(expectedTitle)assert.ok(html.includes('<title>'+expectedTitle+'</title>'),'Approved search title missing');
+  // Verify discovery links in the served HTML, not just canonical metadata.
+  // A correct canonical on the destination cannot compensate for an old homepage.
+  const discoveryLinks={
+   '/':['depreciation','state-tax-rates','blog/2025-bonus-depreciation','blog/obbba-section-199a-qbi-2026','privacy'],
+   '/tools':['depreciation','state-tax-rates','privacy'],
+   '/sitemap':['depreciation','state-tax-rates','blog/2025-bonus-depreciation','blog/obbba-section-199a-qbi-2026','privacy']
+  }[new URL(url).pathname];
+  if(discoveryLinks){
+   const links=[...html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)].map(m=>new URL(m[1],url));
+   for(const slug of discoveryLinks){
+    assert.ok(links.some(link=>link.origin===origin&&link.pathname==='/'+slug),'Missing clean discovery link: /'+slug);
+    assert.ok(!links.some(link=>link.origin===origin&&link.pathname==='/'+slug+'.html'),'Legacy discovery link still served: /'+slug+'.html');
+   }
+  }
   const marker=contentMarkers[new URL(url).pathname];
   if(marker)assert.ok(html.includes(marker),'Reviewed service content is missing');
   if(url===origin+'/'){
@@ -76,7 +90,8 @@ async function main(){
   const res=await request('/'+slug+'.html');item.httpStatus=res.status;
   assert.equal(res.status,200);
   const html=await res.text();
-  assert.ok(html.includes('href="'+origin+'/'+slug+'"'),'Canonical target missing');
+  const canonical=html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];
+  assert.equal(canonical,origin+'/'+slug,'Canonical target missing or incorrect');
   assert.equal(new URL(res.url).pathname,'/'+slug,'Legacy route does not converge to the clean URL');
  }));
  await each(['login','signup','forgot-password','dashboard'].flatMap(s=>['/'+s,'/'+s+'.html']),route=>check('sensitive-header',route,async item=>{

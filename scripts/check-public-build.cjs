@@ -9,6 +9,9 @@ const out='public-dist';
 const run=(mode,env=process.env)=>spawnSync(process.execPath,['scripts/build-public-site.cjs',mode],{encoding:'utf8',env});
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name).replaceAll('\\','/')]);}
 try{
+ const downloadTests=spawnSync(process.execPath,['--test','scripts/check-installer-download.cjs'],{encoding:'utf8',timeout:30000});
+ assert.equal(downloadTests.status,0,downloadTests.error?.message||downloadTests.stdout+'\n'+downloadTests.stderr);
+ console.log(downloadTests.stdout.trim());
  const build=run('--preview');assert.equal(build.status,0,build.stderr);
  const actual=walk(out).map(p=>p.slice(out.length+1)).sort();
  assert.deepEqual(actual,manifest.filter(p=>p!=='converter/latest.json').sort());

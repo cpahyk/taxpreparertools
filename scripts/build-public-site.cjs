@@ -53,18 +53,41 @@ async function verifyInstaller(raw,meta){
  const url=new URL(raw);
  if(!approvedDownload(url))throw Error('Installer URL must be an approved HTTPS release or downloads host.');
  if(!Number.isSafeInteger(meta.size)||meta.size<=0||meta.size>200*1024*1024||!/^[a-f0-9]{64}$/.test(meta.sha256))throw Error('Invalid installer metadata.');
- let current=url;let response;
  const signal=AbortSignal.timeout(180000);
- for(let i=0;i<5;i++){
-  response=await fetch(current,{redirect:'manual',signal,headers:{Accept:'application/octet-stream'}});
-  if(![301,302,303,307,308].includes(response.status))break;
-  const location=response.headers.get('location');
-  await response.body?.cancel();
-  if(!location)throw Error('Missing installer redirect');
-  current=new URL(location,current);
-  // GitHub release CDN is the only approved redirect destination.
-  if(current.protocol!=='https:'||current.username||current.password||current.port||current.hash||
-     !['release-assets.githubusercontent.com','objects.githubusercontent.com','github.com','downloads.taxpreparertools.com'].includes(current.hostname))throw Error('Unapproved installer redirect');
+ let response;
+ // Retry only transient transport/HTTP failures, restarting from the approved
+ // stable URL so a fresh release redirect is obtained. Never retry integrity
+ // or redirect-policy violations. All attempts share the original time budget.
+ const transient=new Set([408,429,500,502,503,504]);
+ for(let attempt=1;attempt<=3;attempt++){
+  let current=url;
+  let retry=false;
+  for(let hop=0;hop<5;hop++){
+   try{
+    response=await fetch(current,{redirect:'manual',signal,headers:{Accept:'application/octet-stream'}});
+   }catch(err){
+    if(signal.aborted||!(err instanceof TypeError)||attempt===3)throw Error('Installer mirror network request failed');
+    retry=true;break;
+   }
+   if(![301,302,303,307,308].includes(response.status)){
+    if(response.ok&&response.body)break;
+    const status=response.status;
+    await response.body?.cancel();
+    if(transient.has(status)&&attempt<3){retry=true;break;}
+    throw Error('Installer mirror not downloadable (HTTP '+status+')');
+   }
+   const location=response.headers.get('location');
+   await response.body?.cancel();
+   if(!location)throw Error('Missing installer redirect');
+   current=new URL(location,current);
+   if(current.protocol!=='https:'||current.username||current.password||current.port||current.hash||
+      !['release-assets.githubusercontent.com','objects.githubusercontent.com','github.com','downloads.taxpreparertools.com'].includes(current.hostname))throw Error('Unapproved installer redirect');
+   if(hop===4)throw Error('Too many installer redirects');
+  }
+  if(!retry)break;
+  console.warn('Temporary installer download failure; retry '+(attempt+1)+' of 3.');
+  await new Promise(resolve=>setTimeout(resolve,1000*attempt));
+  if(signal.aborted)throw Error('Installer mirror download timed out');
  }
  if(!response?.ok||!response.body)throw Error('Installer mirror not downloadable');
  let bytes=0;

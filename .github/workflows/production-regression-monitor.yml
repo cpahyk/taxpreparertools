@@ -3,6 +3,21 @@ on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-regression-monitor.yml'
+      - 'scripts/check-production-acceptance.cjs'
+      - 'index.html'
+      - 'tools.html'
+      - 'sitemap.html'
+      - 'sitemap.xml'
+      - 'depreciation.html'
+      - 'state-tax-rates.html'
+      - 'blog/2025-bonus-depreciation.html'
+      - 'blog/obbba-section-199a-qbi-2026.html'
+      - 'privacy.html'
+      - '_redirects'
   pull_request:
     branches: [main]
     paths:
@@ -25,6 +40,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Allow Pages publication to settle
+        if: github.event_name == 'push'
+        run: sleep 60
       - name: Run strict read-only production checks
         env:
           PRODUCTION_AUDIT_OUTPUT: ${{ runner.temp }}/production-regression.json
