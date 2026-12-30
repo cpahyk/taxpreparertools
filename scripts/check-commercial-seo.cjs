@@ -64,4 +64,11 @@ assert.doesNotMatch(converter,/#STRIPE_/);
 assert.equal((converter.match(/href="https:\/\/checkout\.dodopayments\.com\/[^"]+"/g)||[]).length,1);
 assert.match(converter,/data-when="annual" href="https:\/\/checkout\.dodopayments\.com\/buy\/pdt_0NnCoI0xvHnpbtDdxYxvE\?quantity=1"/);
 assert.match(fs.readFileSync('taxdome-alternative.html','utf8'),/id="migration-readiness"/);
+for(const [file,marker] of [['deadlines.html','filing-season-summary'],['federal-tax-estimator.html','federal-tax-calculation-guide']]){
+ const html=fs.readFileSync(file,'utf8');
+ assert.ok(html.includes('id="'+marker+'"'));
+ assert.ok(!/"@type"\s*:\s*"FAQPage"/.test(html),'Stale FAQ schema on '+file);
+ const title=html.match(/<title>([^<]+)<\/title>/)?.[1].replace(/&amp;/g,'&');
+ assert.ok(title&&title.length<=60,'Title too long on '+file);
+}
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
