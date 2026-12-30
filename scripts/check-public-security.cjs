@@ -14,6 +14,12 @@ assert.doesNotMatch(home,/googletagmanager|clarity\.ms|gtag\('config'/);
 assert.doesNotMatch(privacy,/we do not use Google Analytics|processed securely by Stripe/);
 assert.match(privacy,/Anthropic/);
 assert.match(privacy,/Formspree/);
+assert.match(privacy,/id="advertising-disclosure"/);
+assert.equal(read('ads.txt'),'# No third-party ad sellers.\n');
+for(const file of require('./public-site-files.json').filter(p=>p.endsWith('.html')||p.endsWith('.js'))){
+ const source=read(file);
+ assert.doesNotMatch(source,/pagead2\.googlesyndication\.com|adsbygoogle|googleadservices\.com|google-adsense-account/i,file+' unapproved source advertising code');
+}
 assert.match(ai,/conversationHistory\.length=0/);
 assert.match(ai,/activeRequest\?\.abort\(\)/);
 assert.doesNotMatch(ai,/setTimeout\(\(\) => sendMessage/);

@@ -10,6 +10,14 @@ const MAX_ASSET=25*1024*1024;
 const legacy='/converter/PDF_to_QBO_Converter.exe';
 const metadataPath='converter/latest.json';
 const publisherPolicy=require('./installer-release-policy.json');
+const adsenseConfig=require('./adsense-verification.json');
+// Verification metadata only. No advertising scripts, pixels, or consent code.
+function adsenseVerification(publisherId,mode){
+ if(!['--preview','--release'].includes(mode))throw Error('Invalid verification build mode');
+ if(publisherId!==null&&(typeof publisherId!=='string'||!/^pub-[0-9]{16}$/.test(publisherId)||publisherId==='pub-0000000000000000'))throw Error('AdSense publisher ID must be an owner-confirmed pub- ID');
+ if(publisherId===null||mode==='--preview')return {meta:null,adsTxt:'# No third-party ad sellers.\n'};
+ return {meta:'<meta name="google-adsense-account" content="ca-'+publisherId+'">',adsTxt:'google.com, '+publisherId+', DIRECT, f08c47fec0942fa0\n'};
+}
 const approvedDownload=u=>u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.search&&!u.hash&&(
  (u.hostname==='github.com'&&/^\/cpahyk\/taxpreparertools\/releases\/download\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname))||
  (u.hostname==='downloads.taxpreparertools.com'&&/^\/converter\/[A-Za-z0-9._-]+\/PDF_to_QBO_Converter\.exe$/.test(u.pathname)));
@@ -76,6 +84,7 @@ async function main(){
   if(fs.lstatSync(output).isSymbolicLink()||!fs.statSync(output).isDirectory())throw Error('Unsafe output path');
   fs.rmSync(output,{recursive:true});
  }
+ const verification=adsenseVerification(adsenseConfig.publisherId,mode);
  const unique=new Set(manifest);
  if(unique.size!==manifest.length)throw Error('Duplicate manifest path');
  for(const p of ['index.html','_headers','_redirects','sitemap.xml',metadataPath,'pdf-to-qbo-converter.html'])if(!unique.has(p))throw Error('Missing required asset: '+p);
@@ -89,6 +98,14 @@ async function main(){
   for(const [rel,src] of sources){
    const dest=path.join(output,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(src,dest);
   }
+  const home=path.join(output,'index.html');
+  const homeHtml=fs.readFileSync(home,'utf8');
+  if(homeHtml.includes('google-adsense-account'))throw Error('AdSense verification must be generated only by the public build');
+  if(verification.meta){
+   if(!homeHtml.includes('</head>'))throw Error('Missing homepage head');
+   fs.writeFileSync(home,homeHtml.replace('</head>',()=>verification.meta+'\n</head>'));
+  }
+  fs.writeFileSync(path.join(output,'ads.txt'),verification.adsTxt);
   const page=path.join(output,'pdf-to-qbo-converter.html');
   const html=fs.readFileSync(page,'utf8');
   const link=/<a class="btn btn-ghost" href="https:\/\/www\.taxpreparertools\.com\/converter\/PDF_to_QBO_Converter\.exe" download>Download →<\/a>/;
@@ -106,5 +123,5 @@ async function main(){
   console.log('Public '+mode.slice(2)+' package: '+(manifest.length-(external?0:1))+' allowlisted files; no installer binary or backend source.');
  }catch(err){fs.rmSync(output,{recursive:true,force:true});throw err;}
 }
-module.exports={verifyInstaller,approvedDownload,requireInstallerApproval};
+module.exports={verifyInstaller,approvedDownload,requireInstallerApproval,adsenseVerification};
 if(require.main===module)main().catch(err=>{console.error('Public build failed: '+(err instanceof TypeError?'invalid configuration or network failure':err.message));process.exitCode=1;});

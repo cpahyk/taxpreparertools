@@ -2,15 +2,16 @@
 // Read-only HTTPS audit. Never submits forms, authenticates or uploads records.
 // Baseline mode records failures without treating the old production site as a PR gate.
 const fs=require('node:fs'),assert=require('node:assert/strict');
-const {approvedDownload,verifyInstaller,requireInstallerApproval}=require('./build-public-site.cjs');
+const {approvedDownload,verifyInstaller,requireInstallerApproval,adsenseVerification}=require('./build-public-site.cjs');
 const origin='https://www.taxpreparertools.com';
-const excluded=['/admin/','/server/','/scripts/build-public-site.cjs','/supabase/','/.git/config','/cloudflare-worker.js','/wrangler.toml','/deploy.sh','/DEPLOY.md','/scripts/installer-release-policy.json'];
+const excluded=['/admin/','/server/','/scripts/build-public-site.cjs','/supabase/','/.git/config','/cloudflare-worker.js','/wrangler.toml','/deploy.sh','/DEPLOY.md','/scripts/installer-release-policy.json','/scripts/adsense-verification.json'];
 const baseline=process.argv[2]==='--baseline';
 const localPages=process.argv[2]==='--local-pages';
 assert.ok(process.argv.length===2||((baseline||localPages)&&process.argv.length===3),'Unexpected audit arguments');
 const endpoint=localPages?'http://127.0.0.1:8788':origin;
 const report={origin,endpoint,mode:baseline?'baseline':localPages?'local-pages':'acceptance',startedAt:new Date().toISOString(),checks:[]};
 const local=JSON.parse(fs.readFileSync('converter/latest.json','utf8'));
+const verification=adsenseVerification(require('./adsense-verification.json').publisherId,'--release');
 const expected=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
 async function request(route,{follow=true}={}){
  const requested=new URL(route,origin);
@@ -47,10 +48,18 @@ async function main(){
   item.missingCount=expected.filter(u=>!urls.includes(u)).length;item.extraCount=urls.filter(u=>!expected.includes(u)).length;
   assert.ok(item.missingCount===0&&item.extraCount===0&&new Set(urls).size===urls.length,'Live sitemap differs from candidate or contains duplicates');
  });
+ await check('advertising','authorized seller file',async item=>{
+  const res=await request('/ads.txt');item.httpStatus=res.status;assert.equal(res.status,200);
+  assert.equal(await res.text(),verification.adsTxt,'Unexpected authorized ad seller');
+ });
  await each(expected,url=>check('public-page',new URL(url).pathname,async item=>{
   assert.equal(new URL(url).origin,origin);const res=await request(url);item.httpStatus=res.status;
   assert.equal(res.status,200);assert.match(res.headers.get('content-type')||'',/text\/html/i);assert.ok(!noindex(res),'Unexpected noindex header');
-  const html=await res.text();assert.ok(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html),'Unexpected noindex meta');
+  const html=await res.text();
+  assert.doesNotMatch(html,/pagead2\.googlesyndication\.com|adsbygoogle|googleadservices\.com/i,'Unapproved advertising code');
+  if(url===origin+'/'&&verification.meta)assert.ok(html.includes(verification.meta),'Missing homepage verification meta');
+  else assert.doesNotMatch(html,/google-adsense-account/i,'Unexpected verification meta');
+  assert.ok(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html),'Unexpected noindex meta');
   const canonical=html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];assert.ok(canonical===url,'Canonical mismatch');
   const contentMarkers={'/tax-services':'id="filing-season-2027"','/bookkeeping':'id="tax-season-capacity"','/contact':'id="contactGuidance"','/cpa-outsourcing':'id="data-handling"','/pdf-to-qbo-converter':'id="quickbooks-import-guide"','/taxdome-alternative':'id="migration-readiness"','/deadlines':'id="filing-season-summary"','/federal-tax-estimator':'id="federal-tax-calculation-guide"','/blog/2025-bonus-depreciation':'id="bonus-law-correction"','/blog/is-social-security-taxable-2026':'id="senior-deduction-clarification"','/blog/child-tax-credit-2026':'id="actc-alternative-clarification"','/blog/obbba-section-199a-qbi-2026':'id="qbi-2026-verified-thresholds"','/blog/qbi-sstb-phase-out-2025':'id="sstb-two-stage-example"','/blog/earned-income-tax-credit-2026':'id="eitc-2026-verified-rules"','/blog/obbba-tax-changes-2025':'id="schedule-1a-taxable-income-clarification"','/blog/obbba-senior-deduction-2025':'id="senior-joint-filing-clarification"'};
   const expectedTitle={"/":"US Tax Services, CPA Tools &amp; Software | TaxPreparerTools","/irs-transcript-decoder":"IRS Transcript Codes: TC 150, 570, 846 &amp; More","/blog/irs-efile-reject-codes":"IRS E-File Reject Codes &amp; Common Fixes (2026)","/qbi-deduction-calculator":"QBI Deduction Calculator 2025–2026 | Section 199A","/amt-calculator":"2025–2026 AMT Calculator | Form 6251"}[new URL(url).pathname];

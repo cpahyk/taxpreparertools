@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const manifest=require('./public-site-files.json');
-const {approvedDownload,requireInstallerApproval}=require('./build-public-site.cjs');
+const {approvedDownload,requireInstallerApproval,adsenseVerification}=require('./build-public-site.cjs');
 const out='public-dist';
 const keep=process.argv[2]==='--keep';
 assert.ok(process.argv.length===2||(keep&&process.argv.length===3),'Unexpected package test arguments');
@@ -22,6 +22,14 @@ try{
  for(const p of actual)assert.ok(fs.statSync(path.join(out,p)).size<=25*1024*1024,p);
  for(const p of ['admin','server','scripts','supabase','.git','cloudflare-worker.js','wrangler.toml','DEPLOY.md','converter/PDF_to_QBO_Converter.exe'])assert.equal(fs.existsSync(path.join(out,p)),false,p);
  assert.deepEqual(JSON.parse(read('converter/latest.json')),meta);
+ const verification=adsenseVerification(require('./adsense-verification.json').publisherId,'--release');
+ assert.equal(read('ads.txt'),verification.adsTxt);
+ for(const file of actual.filter(p=>p.endsWith('.html')||p.endsWith('.js'))){
+  const source=read(file);
+  assert.doesNotMatch(source,/pagead2\.googlesyndication\.com|adsbygoogle|googleadservices\.com/i,file+' ad execution is not approved');
+  if(file==='index.html'&&verification.meta)assert.ok(source.includes(verification.meta),'Missing homepage verification meta');
+  else assert.doesNotMatch(source,/google-adsense-account/i,file+' unexpected verification metadata');
+ }
  const redirects=read('_redirects').split(/\r?\n/).filter(l=>l.startsWith('/converter/PDF_to_QBO_Converter.exe '));
  assert.deepEqual(redirects,['/converter/PDF_to_QBO_Converter.exe '+meta.url+' 302']);
  assert.match(read('pdf-to-qbo-converter.html'),/Not digitally signed/i);

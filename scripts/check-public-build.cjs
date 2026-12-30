@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const manifest=require('./public-site-files.json');
-const {requireInstallerApproval,approvedDownload}=require('./build-public-site.cjs');
+const {requireInstallerApproval,approvedDownload,adsenseVerification}=require('./build-public-site.cjs');
 const out='public-dist';
 const run=(mode,env=process.env)=>spawnSync(process.execPath,['scripts/build-public-site.cjs',mode],{encoding:'utf8',env});
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name).replaceAll('\\','/')]);}
@@ -20,6 +20,15 @@ try{
   const rel=new URL(m[1]).pathname.replace(/^\/|\/$/g,'');
   assert.ok([rel||'index.html',rel+'.html',rel+'/index.html'].some(p=>actual.includes(p)),'Missing public sitemap route: '+rel);
  }
+ // Synthetic verification fixture is never written into a release or deployed.
+ const fixturePub='pub-1234567890123456';
+ assert.equal(adsenseVerification(null,'--release').meta,null);
+ assert.equal(adsenseVerification(fixturePub,'--preview').meta,null);
+ assert.equal(adsenseVerification(fixturePub,'--release').meta,'<meta name="google-adsense-account" content="ca-'+fixturePub+'">');
+ assert.equal(adsenseVerification(fixturePub,'--release').adsTxt,'google.com, '+fixturePub+', DIRECT, f08c47fec0942fa0\n');
+ for(const invalid of ['pub-0000000000000000','pub-123','ca-pub-1234567890123456','pub-1234567890123456\nextra',42])assert.throws(()=>adsenseVerification(invalid,'--release'),/publisher ID/);
+ assert.equal(fs.readFileSync(path.join(out,'ads.txt'),'utf8'),adsenseVerification(null,'--preview').adsTxt);
+ assert.doesNotMatch(fs.readFileSync(path.join(out,'index.html'),'utf8'),/google-adsense-account/);
  // Synthetic fixtures exercise exact, explicit approval without authorizing other binaries.
  const fixture={version:'fixture',size:12345,sha256:'a'.repeat(64)};
  const sample={mode:'unsigned',expectedSignerSubject:null,expectedSignerThumbprint:null,approvedVersion:fixture.version,approvedSize:fixture.size,approvedSha256:fixture.sha256};
