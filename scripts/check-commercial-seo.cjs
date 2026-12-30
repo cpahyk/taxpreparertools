@@ -135,4 +135,18 @@ assert.doesNotMatch(blogDirectory,/<a href="[a-z0-9-]+\.html" class="post-card">
 for(const slug of ['2025-bonus-depreciation','obbba-section-199a-qbi-2026','obbba-tax-changes-2025'])
  assert.ok(fs.readFileSync('index.html','utf8').includes('href="/blog/'+slug+'"'),'Homepage discovery link missing '+slug);
 assert.match(fs.readFileSync('privacy.html','utf8'),/Last updated: December 30, 2026/);
+// Direct canonical links for priority pages whose older .html URLs remain indexed.
+for(const file of ['index.html','tools.html','sitemap.html']){
+ const html=fs.readFileSync(file,'utf8');
+ for(const slug of ['depreciation','state-tax-rates']){
+  assert.ok(html.includes('href="/'+slug+'"'),file+' missing canonical '+slug);
+  assert.ok(!html.includes('href="'+slug+'.html"'),file+' legacy link '+slug);
+ }
+}
+const toolDirectory=fs.readFileSync('tools.html','utf8');
+for(const slug of ['depreciation','state-tax-rates'])assert.ok(toolDirectory.includes('url:"'+slug+'.html", publicUrl:"/'+slug+'"'),'Dynamic tool card canonical '+slug);
+assert.equal(toolDirectory.split('t.publicUrl ?? t.url').length-1,2,'Both grid and list renderers must honor canonical links');
+for(const [file,slug] of [['blog/first-time-penalty-abatement.html','2025-bonus-depreciation'],['blog/obbba-senior-deduction-2025.html','obbba-section-199a-qbi-2026'],['blog/s-corp-reasonable-compensation.html','obbba-section-199a-qbi-2026']]){
+ assert.ok(fs.readFileSync(file,'utf8').includes('href="/blog/'+slug+'"'),file+' missing canonical article link');
+}
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');

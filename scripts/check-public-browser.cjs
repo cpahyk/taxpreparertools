@@ -164,9 +164,15 @@ async function main(){
  await check('directory-search',async()=>{
   await start(1440,900);await go('/tools?q=depreciation');
   assert.equal(await page.locator('#searchInput').inputValue(),'depreciation');
-  assert.ok(await page.locator('a.tool-card[href="depreciation.html"]').count()>0);
+  assert.ok(await page.locator('a.tool-card[href="/depreciation"]').count()>0);
   await fill('#searchInput','zzzzno-match-123');await text('#resultCount','0');
   await go('/tools?search=depreciation');assert.equal(await page.locator('#searchInput').inputValue(),'depreciation');
+  await Promise.all([page.waitForURL(origin+'/depreciation',{waitUntil:'load'}),page.locator('a.tool-card[href="/depreciation"]').first().click()]);
+  assert.equal(await page.locator('h1').count(),1);
+  await go('/tools?q=state%20tax');
+  assert.ok(await page.locator('a.tool-card[href="/state-tax-rates"]').count()>0);
+  await Promise.all([page.waitForURL(origin+'/state-tax-rates',{waitUntil:'load'}),page.locator('a.tool-card[href="/state-tax-rates"]').first().click()]);
+  assert.equal(await page.locator('h1').count(),1);
  });
  await check('contact-mocked',async()=>{
   await start(390,844);
