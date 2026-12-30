@@ -52,7 +52,7 @@ async function main(){
   assert.equal(res.status,200);assert.match(res.headers.get('content-type')||'',/text\/html/i);assert.ok(!noindex(res),'Unexpected noindex header');
   const html=await res.text();assert.ok(!/<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*noindex/i.test(html),'Unexpected noindex meta');
   const canonical=html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i)?.[1];assert.ok(canonical===url,'Canonical mismatch');
-  const contentMarkers={'/tax-services':'id="filing-season-2027"','/bookkeeping':'id="tax-season-capacity"','/contact':'id="contactGuidance"','/cpa-outsourcing':'id="data-handling"','/pdf-to-qbo-converter':'id="quickbooks-import-guide"','/taxdome-alternative':'id="migration-readiness"','/deadlines':'id="filing-season-summary"','/federal-tax-estimator':'id="federal-tax-calculation-guide"','/blog/2025-bonus-depreciation':'id="bonus-law-correction"'};
+  const contentMarkers={'/tax-services':'id="filing-season-2027"','/bookkeeping':'id="tax-season-capacity"','/contact':'id="contactGuidance"','/cpa-outsourcing':'id="data-handling"','/pdf-to-qbo-converter':'id="quickbooks-import-guide"','/taxdome-alternative':'id="migration-readiness"','/deadlines':'id="filing-season-summary"','/federal-tax-estimator':'id="federal-tax-calculation-guide"','/blog/2025-bonus-depreciation':'id="bonus-law-correction"','/blog/is-social-security-taxable-2026':'id="senior-deduction-clarification"','/blog/child-tax-credit-2026':'id="actc-alternative-clarification"'};
   const marker=contentMarkers[new URL(url).pathname];
   if(marker)assert.ok(html.includes(marker),'Reviewed service content is missing');
   if(url===origin+'/'){
