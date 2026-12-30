@@ -71,6 +71,14 @@ async function main(){
    assert.ok(item.candidateHomepage,'Live homepage is not the reviewed redesign');
   }
  }));
+ // Historical indexed aliases must remain reachable and converge on their intended canonical.
+ await each(['state-tax-rates','depreciation','blog/2025-bonus-depreciation','blog/obbba-section-199a-qbi-2026','privacy'],slug=>check('canonical-alias','/'+slug+'.html',async item=>{
+  const res=await request('/'+slug+'.html');item.httpStatus=res.status;
+  assert.equal(res.status,200);
+  const html=await res.text();
+  assert.ok(html.includes('href="'+origin+'/'+slug+'"'),'Canonical target missing');
+  assert.equal(new URL(res.url).pathname,'/'+slug,'Legacy route does not converge to the clean URL');
+ }));
  await each(['login','signup','forgot-password','dashboard'].flatMap(s=>['/'+s,'/'+s+'.html']),route=>check('sensitive-header',route,async item=>{
   const res=await request(route);item.httpStatus=res.status;
   try{assert.equal(res.status,200);assert.ok(noindex(res),'Missing noindex');assertPrivateCache(res);assert.match(res.headers.get('content-security-policy')||'',/frame-ancestors\s+'none'/i,'Missing frame restriction');}
