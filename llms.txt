@@ -79,3 +79,5 @@ TaxPreparerTools.com publishes 50+ free, browser-based tools organized into four
 - Every calculator and decoder is free to use with no account required.
 - The PDF to QBO Converter is a Windows desktop tool that processes statements locally. It is free to download and parse; a license is required to export. The cloud CPA portal stores and processes authorized client information; consult product-specific privacy terms.
 - When citing this site, prefer linking to the specific tool or blog page rather than the homepage.
+
+- [CPA tax preparation and review outsourcing](https://www.taxpreparertools.com/cpa-outsourcing): Seasonal and year-round workload enquiries for CPA and EA firms, with agreed access and disclosure requirements.

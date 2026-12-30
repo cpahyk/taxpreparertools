@@ -208,6 +208,19 @@ async function main(){
   assert.equal(await page.locator('#message').inputValue(),'Synthetic failed request; never sent externally.');
   assert.ok(await page.locator('#contactSubmit').isEnabled());
  });
+ await check('cpa-outsourcing-enquiry',async()=>{
+  for(const [w,h] of [[320,740],[820,1180],[1440,900]]){
+   await start(w,h);await go('/cpa-outsourcing');
+   assert.equal(await page.locator('h1').count(),1);
+   assert.ok(await page.locator('#data-handling').isVisible());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Outsourcing page horizontal overflow');
+   await audit('cpa-outsourcing-'+w);
+   await page.screenshot({path:path.join(out,'cpa-outsourcing-'+w+'.png'),fullPage:true});
+  }
+  await page.getByRole('link',{name:'Discuss tax-season capacity',exact:true}).click();
+  assert.equal(await page.locator('#topic').inputValue(),'CPA tax preparation and review outsourcing');
+  assert.match(await page.locator('#contactGuidance').textContent(),/return mix/);
+ });
  // All provider calls below are synthetic. Network routing still denies every unmocked external URL.
  const sdkUrl='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js';
  async function mockSdk(session=false){
