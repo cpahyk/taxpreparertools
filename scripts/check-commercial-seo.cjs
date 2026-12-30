@@ -101,4 +101,18 @@ assert.match(obbbaGuide,/id="schedule-1a-taxable-income-clarification"/);
 assert.doesNotMatch(obbbaGuide,/above-the-line/);
 assert.match(seniorGuide,/id="senior-joint-filing-clarification"/);
 assert.doesNotMatch(seniorGuide,/married filing separately is generally not eligible/i);
+// Search metadata targets for pages prioritized by Search Console and the technical crawl.
+const prioritySearchPages=["index.html","about.html","property-tax-search.html","irs-transcript-decoder.html","se-tax-calculator.html","mileage.html","quarterly-payments.html","itemized-vs-standard.html","blog/irs-efile-reject-codes.html"];
+const priorityTitles=new Set();
+for(const file of prioritySearchPages){
+ const html=fs.readFileSync(file,'utf8');
+ const decode=s=>s.replace(/&amp;|&quot;|&#\d+;/g,'X');
+ const title=decode(html.match(/<title>([^<]+)<\/title>/)?.[1]||'');
+ const desc=decode(html.match(/<meta name="description" content="([^"]+)"/)?.[1]||'');
+ assert.ok(title.length>=30&&title.length<=60,file+' priority title length');
+ assert.ok(desc.length>=70&&desc.length<=160,file+' priority description length');
+ assert.ok(!priorityTitles.has(title),file+' duplicate priority title');
+ priorityTitles.add(title);
+}
+assert.match(fs.readFileSync('irs-transcript-decoder.html','utf8'),/<h2>Pick a transaction code on the left<\/h2>/);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
