@@ -56,4 +56,12 @@ assert.match(fs.readFileSync('bookkeeping.html','utf8'),/id="tax-season-capacity
 assert.match(contact,/id="contactGuidance"/);
 assert.match(fs.readFileSync('cpa-outsourcing.html','utf8'),/id="data-handling"/);
 assert.match(contact,/<option>CPA tax preparation and review outsourcing<\/option>/);
+const converter=fs.readFileSync('pdf-to-qbo-converter.html','utf8');
+assert.match(converter,/<h1>PDF to QBO Converter/);
+assert.match(converter,/id="quickbooks-import-guide"/);
+assert.match(converter,/id="checkout-availability"/);
+assert.doesNotMatch(converter,/#STRIPE_/);
+assert.equal((converter.match(/href="https:\/\/checkout\.dodopayments\.com\/[^"]+"/g)||[]).length,1);
+assert.match(converter,/data-when="annual" href="https:\/\/checkout\.dodopayments\.com\/buy\/pdt_0NnCoI0xvHnpbtDdxYxvE\?quantity=1"/);
+assert.match(fs.readFileSync('taxdome-alternative.html','utf8'),/id="migration-readiness"/);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');

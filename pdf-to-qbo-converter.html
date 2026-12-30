@@ -3,8 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PDF to QBO Converter — Bank Statements to QuickBooks in One Pass | TaxPreparerTools.com</title>
-<meta name="description" content="Turn any bank statement PDF into a clean, reconciled QBO file for QuickBooks import. Desktop app for bookkeepers and tax preparers. 100% local — your statement never leaves your machine.">
+<title>PDF to QBO Converter for QuickBooks | TaxPreparerTools</title>
+<meta name="description" content="Convert supported bank statement PDFs to QuickBooks QBO files with a Windows desktop app. Review parsed transactions and reconciliation before licensed export.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website"><meta property="og:url" content="https://www.taxpreparertools.com/pdf-to-qbo-converter"><meta property="og:title" content="PDF to QBO Converter for QuickBooks | TaxPreparerTools"><meta property="og:description" content="Convert supported bank statement PDFs to QuickBooks QBO files with a Windows desktop app. Review parsed transactions and reconciliation before licensed export."><meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="PDF to QBO Converter for QuickBooks | TaxPreparerTools"><meta name="twitter:description" content="Convert supported bank statement PDFs to QuickBooks QBO files with a Windows desktop app. Review parsed transactions and reconciliation before licensed export."><meta name="twitter:image" content="https://www.taxpreparertools.com/assets/og-image.png">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.taxpreparertools.com/pdf-to-qbo-converter#webpage",
+      "url": "https://www.taxpreparertools.com/pdf-to-qbo-converter",
+      "name": "PDF to QBO Converter for QuickBooks | TaxPreparerTools",
+      "description": "Convert supported bank statement PDFs to QuickBooks QBO files with a Windows desktop app. Review parsed transactions and reconciliation before licensed export.",
+      "dateModified": "2026-12-30",
+      "mainEntity": {
+        "@id": "https://www.taxpreparertools.com/pdf-to-qbo-converter#software"
+      },
+      "publisher": {
+        "@id": "https://www.taxpreparertools.com/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://www.taxpreparertools.com/pdf-to-qbo-converter#software",
+      "name": "PDF to QBO Converter",
+      "url": "https://www.taxpreparertools.com/pdf-to-qbo-converter",
+      "description": "Convert supported bank statement PDFs to QuickBooks QBO files with a Windows desktop app. Review parsed transactions and reconciliation before licensed export.",
+      "operatingSystem": "Windows",
+      "applicationCategory": "BusinessApplication",
+      "softwareVersion": "4.0.0",
+      "publisher": {
+        "@id": "https://www.taxpreparertools.com/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.taxpreparertools.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Downloads",
+          "item": "https://www.taxpreparertools.com/downloads"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "PDF to QBO Converter",
+          "item": "https://www.taxpreparertools.com/pdf-to-qbo-converter"
+        }
+      ]
+    }
+  ]
+}</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,6 +86,7 @@
   }
 
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
 
   html { scroll-behavior: smooth; }
 
@@ -379,12 +438,9 @@
   <!-- ============ HERO ============ -->
   <section class="hero">
     <span class="eyebrow">Desktop App · Windows</span>
-    <h1>Bank statement PDF in.<br><em>Clean QBO file out.</em></h1>
+    <h1>PDF to QBO Converter<br><em>for QuickBooks</em></h1>
     <p class="sub">
-      Stop retyping transactions by hand. Drop in a bank statement PDF,
-      the app parses every transaction, reconciles it against the
-      statement's own printed totals, and hands you a QuickBooks-ready
-      QBO file — in one pass, on your own machine.
+      Reduce manual transaction entry. Open a supported bank statement PDF on your Windows computer, review extracted transactions and compare them with available statement totals. An active export license lets you create a QBO file for QuickBooks import.
     </p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="#pricing">See pricing →</a>
@@ -422,10 +478,10 @@
 
   <!-- ============ STATS ============ -->
   <div class="stats">
-    <div class="stat"><span class="num">2+1</span><span class="lbl">Named bank parsers + universal fallback</span></div>
-    <div class="stat"><span class="num">0</span><span class="lbl">Statements ever uploaded — parsing is 100% local</span></div>
-    <div class="stat"><span class="num">1:1</span><span class="lbl">Every export cross-checked against statement totals</span></div>
-    <div class="stat"><span class="num">.QBO</span><span class="lbl">Standard OFX output, opens straight in QuickBooks</span></div>
+    <div class="stat"><span class="num">2+1</span><span class="lbl">Named bank parsers + general fallback</span></div>
+    <div class="stat"><span class="num">0</span><span class="lbl">Statement parsing is designed to run locally</span></div>
+    <div class="stat"><span class="num">1:1</span><span class="lbl">Review transactions against available statement totals</span></div>
+    <div class="stat"><span class="num">.QBO</span><span class="lbl">QBO/OFX output for supported QuickBooks imports</span></div>
   </div>
 
   <!-- ============ HOW IT WORKS ============ -->
@@ -438,17 +494,17 @@
       <div class="step">
         <span class="step-num">01</span>
         <h3>Open the PDF</h3>
-        <p>Point the app at a bank statement PDF. It auto-detects the bank and reads every transaction line — checks, debits, and credits.</p>
+        <p>Point the app at a bank statement PDF. Select a supported bank or use the general parser. Review extracted checks, debits and credits for completeness.</p>
       </div>
       <div class="step">
         <span class="step-num">02</span>
         <h3>Review & reconcile</h3>
-        <p>Every transaction lands in a review table, checked against the statement's own printed totals. Mismatches are flagged before you export, not after.</p>
+        <p>Review extracted transactions and compare available statement totals. Resolve missing lines, sign errors and mismatches before export.</p>
       </div>
       <div class="step">
         <span class="step-num">03</span>
         <h3>Export the QBO</h3>
-        <p>One click writes a standard QBO file. Import it into QuickBooks Desktop or Online like any bank download.</p>
+        <p>With an active export license, create a QBO file and import it using the supported QuickBooks workflow. Check the target account and date range first.</p>
       </div>
     </div>
   </section>
@@ -463,31 +519,42 @@
       <div class="feature">
         <span class="icon">🏦</span>
         <h3>Multi-bank parsing</h3>
-        <p>Dedicated parsers for Fifth Third and Climate First, plus a universal parser that handles standard statement layouts from other banks.</p>
+        <p>Dedicated parsers for Fifth Third and Climate First, plus a general parser for compatible statement layouts. Test the layout before purchase.</p>
       </div>
       <div class="feature">
         <span class="icon">🔄</span>
         <h3>Built-in reconciliation</h3>
-        <p>Parsed transactions are checked against the statement's own printed section totals before export — so a missed or misread line gets caught on your screen, not in QuickBooks.</p>
+        <p>Compare extracted amounts with available statement totals before export. A matching total does not guarantee that every transaction is correct.</p>
       </div>
       <div class="feature">
         <span class="icon">🔒</span>
-        <h3>100% local processing</h3>
-        <p>Your bank statement is read and converted entirely on your machine. Only the license check talks to the network — the PDF and its contents never do.</p>
+        <h3>Local statement processing</h3>
+        <p>The desktop conversion workflow is designed to process statements locally. Licensing requires network access; review the privacy policy and your firm's security requirements before using client files.</p>
       </div>
       <div class="feature">
         <span class="icon">📁</span>
         <h3>QuickBooks-ready output</h3>
-        <p>Standard QBO/OFX formatting with stable transaction IDs, so re-importing the same statement doesn't create duplicate entries in QuickBooks.</p>
+        <p>QBO/OFX output uses transaction identifiers. Verify overlapping dates and existing transactions before importing; do not assume re-imports are duplicate-free.</p>
       </div>
     </div>
+  </section>
+
+  <section class="section" id="quickbooks-import-guide">
+    <div class="section-head"><span class="eyebrow">Import checklist</span><h2>How to convert a bank statement PDF to QBO</h2></div>
+    <div class="features">
+      <div class="feature"><h3>1. Check the source PDF</h3><p>Use a supported, readable statement. Test your bank and statement format before buying. Scanned, protected or unusual layouts may need a different workflow.</p></div>
+      <div class="feature"><h3>2. Verify extracted transactions</h3><p>Compare dates, descriptions, amounts, signs and available totals against the original statement. Correct discrepancies before generating the QBO file.</p></div>
+      <div class="feature"><h3>3. Import into the right account</h3><p>Use the supported bank transaction import in your QuickBooks edition. Follow <a href="https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_US_en_US">Intuit's QuickBooks Online upload guide</a> where applicable.</p></div>
+      <div class="feature"><h3>4. Review after import</h3><p>Check date overlaps and duplicates, categorize or match transactions, and reconcile the account in QuickBooks. Conversion is not a substitute for bookkeeping review.</p></div>
+    </div>
+    <div class="hero-ctas"><a class="btn btn-primary" href="#download">Try the converter first</a><a class="btn btn-ghost" href="contact.html?topic=PDF%20to%20QBO%20and%20software%20licensing">Ask about compatibility</a></div>
   </section>
 
   <!-- ============ PRICING ============ -->
   <section class="section" id="pricing">
     <div class="section-head">
       <span class="eyebrow">Pricing</span>
-      <h2>Pick a plan. Cancel anytime.</h2>
+      <h2>Compare converter plans</h2>
     </div>
 
     <div class="billing-toggle" role="group" aria-label="Billing interval">
@@ -495,6 +562,7 @@
       <button type="button" class="toggle-btn active" data-billing="annual" aria-pressed="true">Annual <span class="toggle-save">Save up to 44%</span></button>
     </div>
 
+    <p id="checkout-availability" class="hero-note">Pro annual has a direct checkout link. Ask us to confirm availability and terms for Basic or monthly plans before purchasing. The displayed plan prices and allowances are reference figures.</p>
     <div class="pricing-grid">
 
       <div class="pricing-card">
@@ -511,16 +579,14 @@
         </div>
 
         <ul class="plan-list">
-          <li data-when="monthly">10 conversions per month</li>
-          <li data-when="annual" hidden>120 conversions per year</li>
+          <li data-when="monthly" hidden>10 conversions per month</li>
+          <li data-when="annual">120 conversions per year</li>
           <li>Unlimited support</li>
           <li>License covers one machine</li>
         </ul>
 
-        <!-- TODO: replace with real Stripe Payment Link (Basic monthly) -->
-        <a class="btn btn-ghost" data-when="monthly" href="#STRIPE_MONTHLY_LINK_HERE">Subscribe monthly →</a>
-        <!-- TODO: replace with real Stripe Payment Link (Basic annual) -->
-        <a class="btn btn-primary" data-when="annual" hidden href="#STRIPE_ANNUAL_LINK_HERE">Subscribe annually →</a>
+        <a class="btn btn-ghost" data-when="monthly" hidden href="contact.html?topic=PDF%20to%20QBO%20and%20software%20licensing">Ask about Basic monthly</a>
+        <a class="btn btn-primary" data-when="annual" href="contact.html?topic=PDF%20to%20QBO%20and%20software%20licensing">Ask about Basic annual</a>
       </div>
 
       <div class="pricing-card pro">
@@ -528,27 +594,25 @@
         <span class="plan-name">Pro</span>
         <span class="plan-tagline">For accountants and bookkeepers</span>
 
-        <div data-when="monthly">
+        <div data-when="monthly" hidden>
           <div class="price mono">$89.95<span>/month</span></div>
           <p class="price-note">≈ $0.75 per conversion</p>
         </div>
-        <div data-when="annual" hidden>
+        <div data-when="annual">
           <div class="price mono">$599.95<span>/year</span></div>
           <p class="price-note">≈ $0.40 per conversion · ~44% less than paying monthly</p>
         </div>
 
         <ul class="plan-list">
-          <li data-when="monthly">120 conversions per month</li>
-          <li data-when="annual" hidden>1,500 conversions per year</li>
-          <li data-when="annual" hidden>Auto-refill available if you run out</li>
+          <li data-when="monthly" hidden>120 conversions per month</li>
+          <li data-when="annual">1,500 conversions per year</li>
+          <li data-when="annual">Auto-refill available if you run out</li>
           <li>Unlimited users</li>
           <li>Priority support</li>
         </ul>
 
-        <!-- TODO: replace with real Stripe Payment Link (Pro monthly) -->
-        <a class="btn btn-ghost" data-when="monthly" href="#STRIPE_PRO_MONTHLY_LINK_HERE">Subscribe to Pro →</a>
-        <!-- TODO: replace with real Stripe Payment Link (Pro annual) -->
-        <a class="btn btn-primary" data-when="annual" hidden href="https://checkout.dodopayments.com/buy/pdt_0NnCoI0xvHnpbtDdxYxvE?quantity=1">Subscribe to Pro →</a>
+        <a class="btn btn-ghost" data-when="monthly" hidden href="contact.html?topic=PDF%20to%20QBO%20and%20software%20licensing">Ask about Pro monthly</a>
+        <a class="btn btn-primary" data-when="annual" href="https://checkout.dodopayments.com/buy/pdt_0NnCoI0xvHnpbtDdxYxvE?quantity=1">Subscribe to Pro →</a>
       </div>
 
     </div>
@@ -580,11 +644,11 @@
     <div class="faq-list">
       <div class="faq-item">
         <h3>Is my bank statement data safe?</h3>
-        <p>Yes — the PDF is parsed entirely on your computer. Nothing about its contents is sent anywhere. The only network call the app makes is a license check.</p>
+        <p>The desktop conversion workflow is designed for local processing. Licensing requires network access. Evaluate the product and your firm’s data-handling requirements before using confidential statements.</p>
       </div>
       <div class="faq-item">
         <h3>Which banks are supported?</h3>
-        <p>Fifth Third and Climate First have dedicated parsers. Other banks are handled by a universal parser that reads standard statement layouts — review the output before exporting, as with any bank.</p>
+        <p>Fifth Third and Climate First have dedicated parsers. The general parser supports compatible layouts from other banks; test the actual statement and review all extracted data before exporting.</p>
       </div>
       <div class="faq-item">
         <h3>Windows says "Unknown Publisher" when I open it — is that safe?</h3>
@@ -600,7 +664,7 @@
       </div>
       <div class="faq-item">
         <h3>Is there a Mac version?</h3>
-        <p>Not yet — reach out and we'll let you know when one's available.</p>
+        <p>This release is for Windows. <a href="contact.html?topic=PDF%20to%20QBO%20and%20software%20licensing">Contact us about platform requirements.</a></p>
       </div>
     </div>
   </section>

@@ -221,6 +221,35 @@ async function main(){
   assert.equal(await page.locator('#topic').inputValue(),'CPA tax preparation and review outsourcing');
   assert.match(await page.locator('#contactGuidance').textContent(),/return mix/);
  });
+ await check('software-commercial-enquiry-paths',async()=>{
+  await start(390,844);await go('/pdf-to-qbo-converter');
+  assert.ok(await page.locator('#quickbooks-import-guide').isVisible());
+  assert.equal(await page.locator('[data-when="monthly"]:visible').count(),0);
+  assert.equal(await page.locator('.pricing-card a[href*="checkout.dodopayments.com"]:visible').count(),1);
+  await page.getByRole('button',{name:'Monthly',exact:true}).click();
+  assert.equal(await page.locator('[data-when="annual"]:visible').count(),0);
+  assert.equal(await page.locator('.pricing-card a:visible').count(),2);
+  await page.getByRole('link',{name:'Ask about Pro monthly',exact:true}).click();
+  assert.equal(await page.locator('#topic').inputValue(),'PDF to QBO and software licensing');
+  await go('/taxdome-alternative');
+  assert.ok(await page.locator('#migration-readiness').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'TaxDome alternative overflow');
+  const pricingRegion=page.getByRole('region',{name:'TaxDome pricing: current US reference figures',exact:true});
+  const capabilityRegion=page.getByRole('region',{name:'Compare capabilities before switching',exact:true});
+  for(const region of [pricingRegion,capabilityRegion]){
+   assert.equal(await region.getAttribute('tabindex'),'0');
+   await region.focus();
+   assert.ok(await region.evaluate(el=>document.activeElement===el),'Scrollable comparison must accept keyboard focus');
+   const dims=await region.evaluate(el=>({scroll:el.scrollWidth,view:el.clientWidth}));
+   if(dims.scroll>dims.view+1){
+    await region.press('ArrowRight');
+    await page.waitForFunction(el=>el.scrollLeft>0,await region.elementHandle());
+   }
+  }
+  await audit('taxdome-alternative-mobile');
+  await page.getByRole('link',{name:'Discuss a migration pilot',exact:true}).click();
+  assert.equal(await page.locator('#topic').inputValue(),'TaxDome migration assistance');
+ });
  // All provider calls below are synthetic. Network routing still denies every unmocked external URL.
  const sdkUrl='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js';
  async function mockSdk(session=false){
