@@ -216,10 +216,15 @@ async function main(){
   assert.ok(await page.locator('#contactSubmit').isEnabled());
  });
  await check('editorial-discovery',async()=>{
+  for(const [w,h] of [[320,740],[390,844],[820,1180],[1440,900]]){
+   await start(w,h);await go('/blog/');
+   assert.ok(await page.locator('#editorial-update-note').isVisible());
+   assert.equal(await page.locator('a.post-card').count(),15);
+   const dims=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,view:innerWidth}));
+   assert.ok(dims.scroll<=dims.view+1,'Blog horizontal overflow at '+w+': '+JSON.stringify(dims));
+   await page.screenshot({path:path.join(out,'blog-directory-'+w+'.png'),fullPage:true});
+  }
   await start(390,844);await go('/blog/');
-  assert.ok(await page.locator('#editorial-update-note').isVisible());
-  assert.equal(await page.locator('a.post-card').count(),15);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Blog horizontal overflow');
   for(const slug of ['2025-bonus-depreciation','obbba-section-199a-qbi-2026','obbba-tax-changes-2025']){
    const link=page.locator('a.post-card[href="/blog/'+slug+'"]');
    assert.equal(await link.count(),1);
