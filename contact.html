@@ -178,7 +178,8 @@ footer a:hover{color:var(--gold);}
       </div>
       <div class="field">
         <label class="f-label" for="message">Message</label>
-        <textarea class="f-input" id="message" name="message" placeholder="Describe your service or software needs. Do not include taxpayer identifiers or financial records." aria-describedby="contactPrivacy" required></textarea>
+        <textarea class="f-input" id="message" name="message" placeholder="Describe your service or software needs. Do not include taxpayer identifiers or financial records." aria-describedby="contactGuidance contactPrivacy" required></textarea>
+        <p id="contactGuidance" aria-live="polite" style="font-size:.84rem;color:var(--muted);line-height:1.5;margin:6px 0">Share a brief description of your needs, the relevant tax year or product, and any preferred timing.</p>
         <p id="contactPrivacy" style="font-size:.8rem;color:var(--muted);line-height:1.5">This is a general enquiry form, not a secure document upload. Do not include SSNs, tax returns, bank statements, passwords or other sensitive information.</p>
       </div>
       <button class="submit-btn" id="contactSubmit" type="submit">Send Message →</button>
@@ -250,7 +251,8 @@ async function submitForm() {
 
     if (!res.ok) throw new Error('Server error ' + res.status);
 
-    document.querySelectorAll('.f-input').forEach(i => i.value = '');
+    document.getElementById('contactForm').reset();
+    updateContactGuidance();
     btn.textContent = 'Send another message →';
     setFormStatus("Message sent! We'll get back to you as soon as possible.", 'success');
   } catch (err) {
@@ -267,6 +269,20 @@ document.getElementById('contactForm').addEventListener('submit', event=>{event.
 const requestedTopic = new URLSearchParams(window.location.search).get('topic');
 const topicSelect = document.getElementById('topic');
 if (requestedTopic && [...topicSelect.options].some(option => option.value === requestedTopic)) topicSelect.value = requestedTopic;
+const enquiryGuidance = new Map([
+  ['Individual tax preparation and filing', 'Mention the tax year, general income types, states involved and preferred timing. Do not include taxpayer identifiers or income amounts.'],
+  ['Business tax preparation and filing', 'Mention the entity type (partnership, S corporation or C corporation), tax year, states and whether the books are ready. Do not include EINs or financial records.'],
+  ['Bookkeeping and CPA outsourcing', 'Mention your accounting or tax software, approximate workload, periods, preparation or review needs and target turnaround. Do not include client details.'],
+  ['CPA portal demo', 'Mention your approximate team size, document collection and workflow needs, and preferred demo timing.'],
+  ['White-label portal and pricing', 'Mention your approximate firm size, branding needs and desired onboarding timeframe.'],
+  ['TaxDome migration assistance', 'Mention your approximate firm size, desired migration scope and timing. Do not include exports or client information.'],
+  ['PDF to QBO and software licensing', 'Mention the product version, operating system and a general description of the issue. Do not attach bank statements or license keys.']
+]);
+function updateContactGuidance() {
+  document.getElementById('contactGuidance').textContent = enquiryGuidance.get(topicSelect.value) || 'Share a brief description of your needs, the relevant tax year or product, and any preferred timing.';
+}
+topicSelect.addEventListener('change', updateContactGuidance);
+updateContactGuidance();
 </script>
 <script>
 (function(){

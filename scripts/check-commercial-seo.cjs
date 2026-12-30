@@ -44,4 +44,14 @@ for (const file of ['index.html','sitemap.html']) {
   const html=fs.readFileSync(file,'utf8');
   for(const slug of slugs) assert.ok(html.includes('href="/'+slug+'"'),file+' missing link to '+slug);
 }
+const contact=fs.readFileSync('contact.html','utf8');
+for(const file of ['index.html',...slugs.map(s=>s+'.html')]){
+ const html=fs.readFileSync(file,'utf8');
+ for(const m of html.matchAll(/href="contact\.html\?topic=([^"]+)"/g)){
+  assert.ok(contact.includes('<option>'+decodeURIComponent(m[1])+'</option>'),file+' unknown enquiry topic');
+ }
+}
+assert.match(fs.readFileSync('tax-services.html','utf8'),/id="filing-season-2027"/);
+assert.match(fs.readFileSync('bookkeeping.html','utf8'),/id="tax-season-capacity"/);
+assert.match(contact,/id="contactGuidance"/);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');

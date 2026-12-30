@@ -174,6 +174,40 @@ async function main(){
   assert.equal(sent,1);assert.equal(body.topic,'CPA portal demo');
   assert.equal(await page.locator('#email').inputValue(),'');
  });
+ await check('tax-season-enquiry-routing',async()=>{
+  await start(390,844);
+  await go('/tax-services');
+  assert.ok(await page.locator('#filing-season-2027').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await audit('tax-services-mobile');
+  await page.getByRole('link',{name:'Business tax enquiry',exact:true}).first().click();
+  assert.equal(await page.locator('#topic').inputValue(),'Business tax preparation and filing');
+  assert.match(await page.locator('#contactGuidance').textContent(),/entity type/);
+  await select('#topic','Individual tax preparation and filing');
+  assert.match(await page.locator('#contactGuidance').textContent(),/general income types/);
+  await go('/bookkeeping');
+  assert.ok(await page.locator('#tax-season-capacity').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await audit('bookkeeping-mobile');
+  await page.getByRole('link',{name:'Discuss seasonal workload',exact:true}).click();
+  assert.equal(await page.locator('#topic').inputValue(),'Bookkeeping and CPA outsourcing');
+  assert.match(await page.locator('#contactGuidance').textContent(),/approximate workload/);
+  await go('/contact.html?topic='+encodeURIComponent('<img src=x onerror=alert(1)>'));
+  assert.equal(await page.locator('#topic').inputValue(),'');
+  assert.match(await page.locator('#contactGuidance').textContent(),/brief description/);
+  let attempts=0;
+  await page.route('https://formspree.io/f/mpqblboe',async route=>{
+   attempts++;
+   await route.fulfill({status:503,contentType:'application/json',body:'{"ok":false}',headers:{'Access-Control-Allow-Origin':'*'}});
+  });
+  await fill('#name','Synthetic Test');await fill('#email','fixture@example.invalid');
+  await select('#topic','Business tax preparation and filing');await fill('#message','Synthetic failed request; never sent externally.');
+  await click('#contactSubmit');
+  await page.waitForFunction(()=>document.getElementById('formStatus').textContent.includes('problem sending'));
+  assert.equal(attempts,1);assert.equal(await page.locator('#email').inputValue(),'fixture@example.invalid');
+  assert.equal(await page.locator('#message').inputValue(),'Synthetic failed request; never sent externally.');
+  assert.ok(await page.locator('#contactSubmit').isEnabled());
+ });
  // All provider calls below are synthetic. Network routing still denies every unmocked external URL.
  const sdkUrl='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js';
  async function mockSdk(session=false){
