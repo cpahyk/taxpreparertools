@@ -9,7 +9,14 @@ assert.equal(new Set(tools.map(t=>t.id)).size,tools.length);
 assert.equal(new Set(live.map(t=>t.url)).size,live.length);
 const cards=[...home.matchAll(/<a href="([^"]+)" class="tool-card" data-tool-id="(\d+)" data-tool-category="([^"]+)"/g)];
 assert.equal(cards.length,live.length);
-for(const [,url,id] of cards){assert.ok(live.some(t=>t.id===Number(id)&&t.url===url));assert.ok(fs.existsSync(url));}
+const publicFiles=new Set(require('./public-site-files.json'));
+for(const [,url,id] of cards){
+ assert.ok(live.some(t=>t.id===Number(id)&&t.url===url),'Registry mismatch: '+url);
+ assert.match(url,/^\/?[a-z0-9-]+(?:\.html)?$/,'Expected public tool route: '+url);
+ const relative=url.startsWith('/')?url.slice(1):url;
+ const file=relative.endsWith('.html')?relative:relative+'.html';
+ assert.ok(publicFiles.has(file)&&fs.existsSync(file),'Missing deployable tool source: '+url);
+}
 assert.ok(home.includes(live.length+' Available Tax Tools'));
 assert.equal((home.match(/<\/html>/gi)||[]).length,1);
 assert.match(dir,/get\('search'\) \?\? searchParams\.get\('q'\)/);
