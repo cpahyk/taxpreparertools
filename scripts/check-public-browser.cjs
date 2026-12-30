@@ -67,6 +67,15 @@ async function main(){
  async function fill(selector,value){await page.locator(selector).fill(String(value));}
  async function select(selector,value){await page.locator(selector).selectOption(String(value));}
  async function click(selector){await page.locator(selector).click();}
+ // Wait for the intended navigation and contact-page initialization, not an arbitrary delay.
+ async function followEnquiry(link,topic){
+  await Promise.all([
+   page.waitForURL(u=>u.origin===origin&&['/contact','/contact.html'].includes(u.pathname)&&u.searchParams.get('topic')===topic,{waitUntil:'load',timeout:10000}),
+   link.click()
+  ]);
+  await page.waitForFunction(expected=>document.querySelector('#topic')?.value===expected,topic,{timeout:5000});
+  assert.equal(await page.locator('#topic').inputValue(),topic);
+ }
  async function audit(name){
   await page.addScriptTag({path:axe});
   const result=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}}));
@@ -180,8 +189,7 @@ async function main(){
   assert.ok(await page.locator('#filing-season-2027').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await audit('tax-services-mobile');
-  await page.getByRole('link',{name:'Business tax enquiry',exact:true}).first().click();
-  assert.equal(await page.locator('#topic').inputValue(),'Business tax preparation and filing');
+  await followEnquiry(page.getByRole('link',{name:'Business tax enquiry',exact:true}).first(),'Business tax preparation and filing');
   assert.match(await page.locator('#contactGuidance').textContent(),/entity type/);
   await select('#topic','Individual tax preparation and filing');
   assert.match(await page.locator('#contactGuidance').textContent(),/general income types/);
@@ -189,8 +197,7 @@ async function main(){
   assert.ok(await page.locator('#tax-season-capacity').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await audit('bookkeeping-mobile');
-  await page.getByRole('link',{name:'Discuss seasonal workload',exact:true}).click();
-  assert.equal(await page.locator('#topic').inputValue(),'Bookkeeping and CPA outsourcing');
+  await followEnquiry(page.getByRole('link',{name:'Discuss seasonal workload',exact:true}),'Bookkeeping and CPA outsourcing');
   assert.match(await page.locator('#contactGuidance').textContent(),/approximate workload/);
   await go('/contact.html?topic='+encodeURIComponent('<img src=x onerror=alert(1)>'));
   assert.equal(await page.locator('#topic').inputValue(),'');
@@ -217,8 +224,7 @@ async function main(){
    await audit('cpa-outsourcing-'+w);
    await page.screenshot({path:path.join(out,'cpa-outsourcing-'+w+'.png'),fullPage:true});
   }
-  await page.getByRole('link',{name:'Discuss tax-season capacity',exact:true}).click();
-  assert.equal(await page.locator('#topic').inputValue(),'CPA tax preparation and review outsourcing');
+  await followEnquiry(page.getByRole('link',{name:'Discuss tax-season capacity',exact:true}),'CPA tax preparation and review outsourcing');
   assert.match(await page.locator('#contactGuidance').textContent(),/return mix/);
  });
  await check('software-commercial-enquiry-paths',async()=>{
@@ -229,8 +235,7 @@ async function main(){
   await page.getByRole('button',{name:'Monthly',exact:true}).click();
   assert.equal(await page.locator('[data-when="annual"]:visible').count(),0);
   assert.equal(await page.locator('.pricing-card a:visible').count(),2);
-  await page.getByRole('link',{name:'Ask about Pro monthly',exact:true}).click();
-  assert.equal(await page.locator('#topic').inputValue(),'PDF to QBO and software licensing');
+  await followEnquiry(page.getByRole('link',{name:'Ask about Pro monthly',exact:true}),'PDF to QBO and software licensing');
   await go('/taxdome-alternative');
   assert.ok(await page.locator('#migration-readiness').isVisible());
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'TaxDome alternative overflow');
@@ -247,8 +252,7 @@ async function main(){
    }
   }
   await audit('taxdome-alternative-mobile');
-  await page.getByRole('link',{name:'Discuss a migration pilot',exact:true}).click();
-  assert.equal(await page.locator('#topic').inputValue(),'TaxDome migration assistance');
+  await followEnquiry(page.getByRole('link',{name:'Discuss a migration pilot',exact:true}),'TaxDome migration assistance');
  });
  // All provider calls below are synthetic. Network routing still denies every unmocked external URL.
  const sdkUrl='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js';
