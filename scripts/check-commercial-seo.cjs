@@ -126,4 +126,13 @@ for(const [file,heading] of [
  ['blog/irs-notices-decoded-cp14-cp2000-2026.html','<h3>CP14 — Critical Details</h3>'],
  ['blog/irs-notices-decoded-cp14-cp2000-2026.html','<h3>CP3219A — Critical Details</h3>']
 ])assert.ok(fs.readFileSync(file,'utf8').includes(heading),file+' expected corrected heading '+heading);
+const blogDirectory=fs.readFileSync('blog/index.html','utf8');
+assert.match(blogDirectory,/id="editorial-update-note"/);
+const articleUrls=urls.filter(u=>u.startsWith(origin+'/blog/')&&u!==origin+'/blog/');
+assert.equal(articleUrls.length,15);
+for(const url of articleUrls)assert.ok(blogDirectory.includes('href="'+url.slice(origin.length)+'" class="post-card"'),'Missing canonical blog card '+url);
+assert.doesNotMatch(blogDirectory,/<a href="[a-z0-9-]+\.html" class="post-card">/);
+for(const slug of ['2025-bonus-depreciation','obbba-section-199a-qbi-2026','obbba-tax-changes-2025'])
+ assert.ok(fs.readFileSync('index.html','utf8').includes('href="/blog/'+slug+'"'),'Homepage discovery link missing '+slug);
+assert.match(fs.readFileSync('privacy.html','utf8'),/Last updated: December 30, 2026/);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
