@@ -102,7 +102,7 @@ assert.doesNotMatch(obbbaGuide,/above-the-line/);
 assert.match(seniorGuide,/id="senior-joint-filing-clarification"/);
 assert.doesNotMatch(seniorGuide,/married filing separately is generally not eligible/i);
 // Search metadata targets for pages prioritized by Search Console and the technical crawl.
-const prioritySearchPages=["index.html","about.html","property-tax-search.html","irs-transcript-decoder.html","se-tax-calculator.html","mileage.html","quarterly-payments.html","itemized-vs-standard.html","blog/irs-efile-reject-codes.html"];
+const prioritySearchPages=["index.html","about.html","property-tax-search.html","irs-transcript-decoder.html","se-tax-calculator.html","mileage.html","quarterly-payments.html","itemized-vs-standard.html","blog/irs-efile-reject-codes.html","blog/irs-notices-decoded-cp14-cp2000-2026.html","qbi-deduction-calculator.html","reasonable-compensation-calculator.html","self-employed-retirement-calculator.html","irs-efile-reject-decoder.html","irs-notice-decoder.html","s-corp-audit-exposure-calculator.html","acronyms.html","amended-return-checklist.html","blog/first-time-penalty-abatement.html"];
 const priorityTitles=new Set();
 for(const file of prioritySearchPages){
  const html=fs.readFileSync(file,'utf8');
@@ -115,4 +115,14 @@ for(const file of prioritySearchPages){
  priorityTitles.add(title);
 }
 assert.match(fs.readFileSync('irs-transcript-decoder.html','utf8'),/<h2>Pick a transaction code on the left<\/h2>/);
+// Regression guard for corrected static heading hierarchy.
+for(const file of ["irs-efile-reject-decoder.html","irs-notice-decoder.html","s-corp-audit-exposure-calculator.html","qbi-deduction-calculator.html","reasonable-compensation-calculator.html","self-employed-retirement-calculator.html","blog/irs-notices-decoded-cp14-cp2000-2026.html","irs-transcript-decoder.html"]){
+ const markup=fs.readFileSync(file,'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
+ let previous=0;
+ for(const h of markup.matchAll(/<h([1-6])(?:\s|>)/gi)){
+  const level=Number(h[1]);
+  assert.ok(level<=previous+1,file+' skipped heading level '+previous+' to '+level);
+  previous=level;
+ }
+}
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
