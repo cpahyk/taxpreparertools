@@ -7,15 +7,20 @@ const tools=vm.runInNewContext('['+data[1]+']',Object.create(null),{timeout:1000
 const live=tools.filter(t=>!t.comingSoon);
 assert.equal(new Set(tools.map(t=>t.id)).size,tools.length);
 assert.equal(new Set(live.map(t=>t.url)).size,live.length);
+assert.equal(new Set(live.map(t=>t.publicUrl??t.url)).size,live.length);
 const cards=[...home.matchAll(/<a href="([^"]+)" class="tool-card" data-tool-id="(\d+)" data-tool-category="([^"]+)"/g)];
 assert.equal(cards.length,live.length);
 const publicFiles=new Set(require('./public-site-files.json'));
 for(const [,url,id] of cards){
- assert.ok(live.some(t=>t.id===Number(id)&&t.url===url),'Registry mismatch: '+url);
+ const tool=live.find(t=>t.id===Number(id));
+ assert.ok(tool&&(tool.publicUrl??tool.url)===url,'Registry mismatch: '+url);
+ assert.match(tool.url,/^[a-z0-9-]+\.html$/,'Expected physical tool source: '+tool.url);
+ assert.ok(publicFiles.has(tool.url)&&fs.existsSync(tool.url),'Missing deployable tool source: '+tool.url);
  assert.match(url,/^\/?[a-z0-9-]+(?:\.html)?$/,'Expected public tool route: '+url);
  const relative=url.startsWith('/')?url.slice(1):url;
  const file=relative.endsWith('.html')?relative:relative+'.html';
- assert.ok(publicFiles.has(file)&&fs.existsSync(file),'Missing deployable tool source: '+url);
+ assert.equal(file,tool.url,'Public route must match registry source: '+url);
+ if(tool.publicUrl)assert.ok(fs.readFileSync(file,'utf8').includes('href="https://www.taxpreparertools.com'+tool.publicUrl+'"'),'Canonical mismatch: '+url);
 }
 assert.ok(home.includes(live.length+' Available Tax Tools'));
 assert.equal((home.match(/<\/html>/gi)||[]).length,1);

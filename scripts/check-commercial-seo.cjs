@@ -144,7 +144,8 @@ for(const file of ['index.html','tools.html','sitemap.html']){
  }
 }
 const toolDirectory=fs.readFileSync('tools.html','utf8');
-for(const slug of ['depreciation','state-tax-rates'])assert.ok(toolDirectory.includes('url:"/'+slug+'"'),'Dynamic tool card canonical '+slug);
+for(const slug of ['depreciation','state-tax-rates'])assert.ok(toolDirectory.includes('url:"'+slug+'.html", publicUrl:"/'+slug+'"'),'Dynamic tool card canonical '+slug);
+assert.equal(toolDirectory.split('t.publicUrl ?? t.url').length-1,2,'Both grid and list renderers must honor canonical links');
 for(const [file,slug] of [['blog/first-time-penalty-abatement.html','2025-bonus-depreciation'],['blog/obbba-senior-deduction-2025.html','obbba-section-199a-qbi-2026'],['blog/s-corp-reasonable-compensation.html','obbba-section-199a-qbi-2026']]){
  assert.ok(fs.readFileSync(file,'utf8').includes('href="/blog/'+slug+'"'),file+' missing canonical article link');
 }
