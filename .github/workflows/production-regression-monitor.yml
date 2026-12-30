@@ -1,0 +1,56 @@
+name: Daily production regression monitor
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/production-regression-monitor.yml'
+permissions:
+  contents: read
+concurrency:
+  group: production-regression-monitor
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout production reference
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run strict read-only production checks
+        env:
+          PRODUCTION_AUDIT_OUTPUT: ${{ runner.temp }}/production-regression.json
+        run: node scripts/check-production-acceptance.cjs
+      - name: Publish status-only report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-regression-report
+          path: ${{ runner.temp }}/production-regression.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Summarize audit
+        if: always()
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const reportPath=process.env.RUNNER_TEMP+'/production-regression.json';
+          if(!fs.existsSync(reportPath)){
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'No report was produced; inspect the failed job.\n');
+            process.exit(0);
+          }
+          const r=JSON.parse(fs.readFileSync(reportPath,'utf8'));
+          let summary='## Live production audit\n\n| Category | Passed | Failed |\n|---|---:|---:|\n';
+          for(const [name,counts] of Object.entries(r.summary))summary+='| '+name+' | '+counts.passed+' | '+counts.failed+' |\n';
+          summary+='\nStrict acceptance: '+(r.passed?'PASS':'FAIL')+'\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary);
+          NODE
