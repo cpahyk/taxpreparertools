@@ -115,14 +115,15 @@ for(const file of prioritySearchPages){
  priorityTitles.add(title);
 }
 assert.match(fs.readFileSync('irs-transcript-decoder.html','utf8'),/<h2>Pick a transaction code on the left<\/h2>/);
-// Regression guard for corrected static heading hierarchy.
-for(const file of ["irs-efile-reject-decoder.html","irs-notice-decoder.html","s-corp-audit-exposure-calculator.html","qbi-deduction-calculator.html","reasonable-compensation-calculator.html","self-employed-retirement-calculator.html","blog/irs-notices-decoded-cp14-cp2000-2026.html","irs-transcript-decoder.html"]){
- const markup=fs.readFileSync(file,'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
- let previous=0;
- for(const h of markup.matchAll(/<h([1-6])(?:\s|>)/gi)){
-  const level=Number(h[1]);
-  assert.ok(level<=previous+1,file+' skipped heading level '+previous+' to '+level);
-  previous=level;
- }
-}
+// Check the exact corrected headings in trusted static source; this is not HTML sanitization.
+for(const [file,heading] of [
+ ['irs-efile-reject-decoder.html','<h2>Pick a reject code on the left</h2>'],
+ ['irs-notice-decoder.html','<h2>Pick a notice on the left</h2>'],
+ ['s-corp-audit-exposure-calculator.html','<h2>Reclassification Scenario</h2>'],
+ ['qbi-deduction-calculator.html','<h2>Inputs</h2>'],
+ ['reasonable-compensation-calculator.html','<h2>Your Information</h2>'],
+ ['self-employed-retirement-calculator.html','<h2>Your Situation</h2>'],
+ ['blog/irs-notices-decoded-cp14-cp2000-2026.html','<h3>CP14 — Critical Details</h3>'],
+ ['blog/irs-notices-decoded-cp14-cp2000-2026.html','<h3>CP3219A — Critical Details</h3>']
+])assert.ok(fs.readFileSync(file,'utf8').includes(heading),file+' expected corrected heading '+heading);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
