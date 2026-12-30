@@ -79,4 +79,10 @@ for(const file of ['blog/2025-bonus-depreciation.html','blog/index.html']){
  const html=fs.readFileSync(file,'utf8');
  assert.doesNotMatch(html,/Bonus depreciation dropped to 40% in 2025|The 100% bonus depreciation era is definitively over|2025 Bonus Depreciation Phase-Down: What CPAs Need to Know/);
 }
+const ssArticle=fs.readFileSync('blog/is-social-security-taxable-2026.html','utf8');
+const ctcArticle=fs.readFileSync('blog/child-tax-credit-2026.html','utf8');
+assert.match(ssArticle,/id="senior-deduction-clarification"/);
+assert.doesNotMatch(ssArticle,/push a retiree below the point where benefits would be taxed/);
+assert.match(ctcArticle,/id="actc-alternative-clarification"/);
+assert.doesNotMatch(ctcArticle,/regardless of how many children qualify/);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');
