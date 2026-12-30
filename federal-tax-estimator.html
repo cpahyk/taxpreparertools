@@ -13,10 +13,10 @@
   <meta name="msapplication-TileColor" content="#08152a">
   <meta name="msapplication-config" content="/browserconfig.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Federal Income Tax Estimator 2025–2027 | TaxPreparerTools.com</title>
+<title>2026 Federal Income Tax Calculator | TaxPreparerTools</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Free 2025–2027 federal income tax calculator. Estimate liability for all filing statuses with a full bracket breakdown, effective rate, and quarterly amounts.">
+<meta name="description" content="Estimate 2026 federal income tax for returns filed in 2027. Compare 2025–2027 tax years, deductions, brackets, effective rates and estimated payments.">
 <link rel="canonical" href="https://www.taxpreparertools.com/federal-tax-estimator" />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"></noscript>
@@ -213,12 +213,12 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.taxpreparertools.com/federal-tax-estimator" />
-  <meta property="og:title" content="Federal Income Tax Estimator 2025–2027" />
-  <meta property="og:description" content="Estimate 2025–2027 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
+  <meta property="og:title" content="2026 Federal Income Tax Calculator | TaxPreparerTools" />
+  <meta property="og:description" content="Estimate 2026 federal income tax for returns filed in 2027. Compare 2025–2027 tax years, deductions, brackets, effective rates and estimated payments." />
   <meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Federal Income Tax Estimator 2025–2027" />
-  <meta name="twitter:description" content="Estimate 2025–2027 federal income tax with full bracket breakdown, effective rate, and quarterly payment amounts." />
+  <meta name="twitter:title" content="2026 Federal Income Tax Calculator | TaxPreparerTools" />
+  <meta name="twitter:description" content="Estimate 2026 federal income tax for returns filed in 2027. Compare 2025–2027 tax years, deductions, brackets, effective rates and estimated payments." />
   <meta name="twitter:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
 <script type="application/ld+json">
 {
@@ -226,9 +226,9 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   "@graph": [
     {
       "@type": "WebApplication",
-      "name": "Federal Income Tax Estimator 2025–2027",
+      "name": "Federal Income Tax Calculator 2025–2027",
       "url": "https://www.taxpreparertools.com/federal-tax-estimator",
-      "description": "Free 2025–2027 federal income tax calculator. Estimate your tax liability across all filing statuses with full bracket breakdown, effective rate, and quarterly payment amounts.",
+      "description": "Estimate 2026 federal income tax for returns filed in 2027. Compare 2025–2027 tax years, deductions, brackets, effective rates and estimated payments.",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "Web",
       "offers": {
@@ -240,36 +240,8 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
         "@type": "Organization",
         "name": "TaxPreparerTools",
         "url": "https://www.taxpreparertools.com/"
-      }
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What federal income tax years does this estimator support?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The estimator supports both tax year 2025 and tax year 2026. Use the Tax Year selector to switch between the published IRS bracket schedules."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What standard deductions does the estimator use?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For 2025, it uses $15,750 for Single/MFS, $31,500 for MFJ, and $23,625 for HOH. For 2026, it uses $16,100, $32,200, and $24,150 respectively."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is the difference between marginal and effective tax rate?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Your marginal rate is the rate on your last dollar of income. Your effective rate is the average rate across all income — typically lower than your marginal rate due to progressive brackets."
-          }
-        }
-      ]
+      },
+      "dateModified": "2026-12-30"
     }
   ]
 }
@@ -320,11 +292,11 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
     <div class="tool-header-meta">
       <div class="tool-badges">
         <span class="badge badge-free">Free</span>
-        <span class="badge badge-updated">Updated Oct 2026</span>
+        <span class="badge badge-updated">Updated Dec 2026</span>
         <span class="badge badge-cat">Calculator</span>
       </div>
-      <h1>Federal Income Tax<br>Estimator 2025</h1>
-      <p class="tool-desc">Estimate federal income tax for 2025–2027 with bracket-by-bracket breakdown, effective rate, marginal rate, and quarterly estimated payment amounts. Works for all four filing statuses.</p>
+      <h1>Federal Income Tax Calculator<br><span id="estimatorHeadingYear">2026</span></h1>
+      <p class="tool-desc">Calculate estimated federal income tax for tax year 2026 (returns generally filed in 2027). Switch to 2025 for prior-year review or 2027 for planning. See estimated liability, brackets, deductions and rates for all four filing statuses.</p>
     </div>
   </div>
 
@@ -562,6 +534,14 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
     <span style="margin-left:auto;color:#c8a84b">→</span>
   </a>
 </div>
+<section id="federal-tax-calculation-guide" style="max-width:900px;margin:0 auto;padding:8px 24px 40px;color:var(--text);line-height:1.75">
+  <h2 style="font-family:'Playfair Display',serif;color:var(--white);font-size:1.6rem;margin-bottom:14px">How to estimate federal income tax</h2>
+  <p style="margin-bottom:12px">Choose your tax year and filing status, enter your income, and review standard or itemized deductions, adjustments and estimated credits. Use the calculator's detailed mode for separately identified income categories, or the self-employed mode for estimated business income.</p>
+  <h3 style="font-size:1.1rem;color:var(--white);margin:18px 0 8px">Estimated liability is not the amount due</h3>
+  <p>The result is an estimate of tax liability, not your refund or balance due. Withholding, prior payments, refundable credits, additional taxes and other limitations may change the amount due. Quarterly amounts shown are illustrative; use the <a href="/quarterly-payments" style="color:var(--gold);text-decoration:underline">estimated payment planner</a> to consider safe-harbor rules and payments already made.</p>
+  <h3 style="font-size:1.1rem;color:var(--white);margin:18px 0 8px">Which tax year should I select?</h3>
+  <p>Choose 2026 for a 2026 return generally filed in 2027, 2025 for prior-year calculations, or 2027 for future planning. See the <a href="/deadlines#tax-deadline-reference-2027" style="color:var(--gold);text-decoration:underline">2027 tax filing calendar</a> and <a href="/tax-services#filing-season-2027" style="color:var(--gold);text-decoration:underline">tax return preparation checklist</a> for next steps. Verify your actual return with current IRS guidance.</p>
+</section>
 <footer>
   <div class="footer-left">© 2026 <a href="index.html">TaxPreparerTools.com</a> · Estimates based on 2025–2027 IRS published rates. Not tax advice. Verify with a qualified professional.</div>
   <div class="footer-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://irs.gov" target="_blank" rel="noopener noreferrer">IRS.gov ↗</a></div>
@@ -636,6 +616,7 @@ function handleTaxYearChange() {
   const fmt0 = n => '$' + Math.round(n).toLocaleString();
   const byId = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
   byId('calcYearSub', `Using ${year} IRS tax-year figures. Switch years anytime for planning or return review.`);
+  byId('estimatorHeadingYear', String(year));
   byId('calcButton', `Calculate My ${year} Tax →`);
   byId('resultYearLabel', `Estimated ${year} Federal Tax`);
   const paymentDates=illustrativePaymentDates(year);

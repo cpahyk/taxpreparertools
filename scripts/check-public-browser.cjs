@@ -468,8 +468,10 @@ async function main(){
  });
  await check('federal-tax',async()=>{
   await start(1440,900);await go('/federal-tax-estimator.html');
+  await text('#estimatorHeadingYear','2026');assert.ok(await page.locator('#federal-tax-calculation-guide').isVisible());
   await fill('#wages',85000);await click('#calcButton');await text('#r_totalTax','$9,870');
-  await select('#taxYear',2027);await click('#calcButton');await text('#r_totalTax','$9,590');await text('#q1label','Q1 2027');
+  await select('#taxYear',2027);await text('#estimatorHeadingYear','2027');await click('#calcButton');await text('#r_totalTax','$9,590');await text('#q1label','Q1 2027');
+  await select('#taxYear',2025);await text('#estimatorHeadingYear','2025');
  });
  await check('schedule-se',async()=>{
   await start(1440,900);await go('/se-tax-calculator.html');
@@ -506,7 +508,7 @@ async function main(){
   await go('/car-loan-interest-calculator.html');await fill('#interest',10000);await fill('#magi',100001);for(let i=1;i<=5;i++)await page.locator('#e'+i).check();await text('#amt','$9,800');
  });
  await check('calendar',async()=>{
-  await start(390,844);await go('/deadlines.html');await click('button[data-year="2027"]');assert.ok(await page.locator('button[data-year="2027"].on').count());await click('#calVBtn');await click('#listVBtn');
+  await start(390,844);await go('/deadlines.html');assert.ok(await page.locator('#filing-season-summary').isVisible());assert.ok(await page.locator('#tax-deadline-reference-2026').isVisible());await click('button[data-year="2027"]');assert.ok(await page.locator('button[data-year="2027"].on').count());await click('#calVBtn');await click('#listVBtn');
  });
  }finally{
   fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify({checks,pageErrors:errors},null,2));
