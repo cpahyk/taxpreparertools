@@ -102,7 +102,7 @@ assert.doesNotMatch(obbbaGuide,/above-the-line/);
 assert.match(seniorGuide,/id="senior-joint-filing-clarification"/);
 assert.doesNotMatch(seniorGuide,/married filing separately is generally not eligible/i);
 // Search metadata targets for pages prioritized by Search Console and the technical crawl.
-const prioritySearchPages=["index.html","about.html","property-tax-search.html","irs-transcript-decoder.html","se-tax-calculator.html","mileage.html","quarterly-payments.html","itemized-vs-standard.html","blog/irs-efile-reject-codes.html"];
+const prioritySearchPages=["index.html","about.html","property-tax-search.html","irs-transcript-decoder.html","se-tax-calculator.html","mileage.html","quarterly-payments.html","itemized-vs-standard.html","blog/irs-efile-reject-codes.html","blog/irs-notices-decoded-cp14-cp2000-2026.html","qbi-deduction-calculator.html","reasonable-compensation-calculator.html","self-employed-retirement-calculator.html","irs-efile-reject-decoder.html","irs-notice-decoder.html","s-corp-audit-exposure-calculator.html","acronyms.html","amended-return-checklist.html","blog/first-time-penalty-abatement.html","blog/s-corp-reasonable-compensation.html","ctc-estimator.html","decoders.html","education-credits.html","sitemap.html","blog/1099-k-threshold-2026.html","amt-calculator.html"];
 const priorityTitles=new Set();
 for(const file of prioritySearchPages){
  const html=fs.readFileSync(file,'utf8');
@@ -115,4 +115,15 @@ for(const file of prioritySearchPages){
  priorityTitles.add(title);
 }
 assert.match(fs.readFileSync('irs-transcript-decoder.html','utf8'),/<h2>Pick a transaction code on the left<\/h2>/);
+// Check the exact corrected headings in trusted static source; this is not HTML sanitization.
+for(const [file,heading] of [
+ ['irs-efile-reject-decoder.html','<h2>Pick a reject code on the left</h2>'],
+ ['irs-notice-decoder.html','<h2>Pick a notice on the left</h2>'],
+ ['s-corp-audit-exposure-calculator.html','<h2>Reclassification Scenario</h2>'],
+ ['qbi-deduction-calculator.html','<h2>Inputs</h2>'],
+ ['reasonable-compensation-calculator.html','<h2>Your Information</h2>'],
+ ['self-employed-retirement-calculator.html','<h2>Your Situation</h2>'],
+ ['blog/irs-notices-decoded-cp14-cp2000-2026.html','<h3>CP14 — Critical Details</h3>'],
+ ['blog/irs-notices-decoded-cp14-cp2000-2026.html','<h3>CP3219A — Critical Details</h3>']
+])assert.ok(fs.readFileSync(file,'utf8').includes(heading),file+' expected corrected heading '+heading);
 console.log('SEO checks passed for '+urls.length+' sitemap URLs and '+pages.length+' commercial/discovery pages.');

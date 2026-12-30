@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>S-Corp Reasonable Comp Audit Calculator | TaxPreparerTools</title>
+<title>S-Corp Reasonable Compensation Audit Exposure</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<meta name="description" content="Estimate the IRS audit exposure if S-Corp distributions are reclassified as reasonable compensation: FICA/Medicare plus penalties and interest across years.">
+<meta name="description" content="Estimate potential payroll-tax, penalty and interest exposure under a hypothetical S-corporation wage reclassification.">
 <link rel="canonical" href="https://www.taxpreparertools.com/s-corp-audit-exposure-calculator" />
 
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -30,8 +30,8 @@
 
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://www.taxpreparertools.com/s-corp-audit-exposure-calculator" />
-<meta property="og:title" content="S-Corp Audit Exposure Calculator — Reasonable Comp Reclassification Math" />
-<meta property="og:description" content="What happens if the IRS reclassifies your S-Corp distributions as wages? Compute multi-year FICA/Medicare exposure plus penalties and interest." />
+<meta property="og:title" content="S-Corp Reasonable Compensation Audit Exposure" />
+<meta property="og:description" content="Estimate potential payroll-tax, penalty and interest exposure under a hypothetical S-corporation wage reclassification." />
 <meta property="og:image" content="https://www.taxpreparertools.com/assets/og-image.png" />
 
 <style>
@@ -87,7 +87,7 @@ h1{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3.5vw,2.4rem);fon
 
 /* Inputs */
 .input-card{background:var(--navy-mid);border:1px solid var(--border);border-radius:18px;padding:26px;position:sticky;top:90px;}
-.input-card h3{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--white);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+.input-card h2{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--white);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
 .field{margin-bottom:18px;}
 .field-label{font-size:0.75rem;font-weight:600;color:var(--text);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
 .field-hint{font-size:0.68rem;color:var(--muted);font-family:'DM Mono',monospace;}
@@ -255,7 +255,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
 
     <!-- INPUTS -->
     <div class="input-card">
-      <h3>Reclassification Scenario</h3>
+      <h2>Reclassification Scenario</h2>
 
       <div class="field">
         <label class="field-label">Annual RC shortfall
