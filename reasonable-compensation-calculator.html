@@ -120,6 +120,8 @@ h1{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3.5vw,2.4rem);fon
 
 /* Risk gauge */
 .risk-gauge{margin-bottom:28px;padding:20px;border-radius:12px;border:1px solid;}
+.risk-gauge.neutral{border-color:var(--muted);}
+.risk-gauge.neutral .risk-icon{color:var(--muted);}
 .risk-gauge.green{background:var(--green-bg);border-color:rgba(74,222,128,0.3);}
 .risk-gauge.yellow{background:var(--yellow-bg);border-color:rgba(252,211,77,0.3);}
 .risk-gauge.red{background:var(--red-bg);border-color:rgba(248,113,113,0.3);}
@@ -425,10 +427,10 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
 
       <div class="field">
         <label class="field-label">S-Corp profit before owner comp (annual)
-          <span class="field-hint">For planning comparison</span>
+          <span class="field-hint">Optional — before deducting owner wages; losses allowed</span>
         </label>
         <div class="input-currency">
-          <input type="number" id="profit" placeholder="e.g. 200000" min="0" step="1000"  aria-label="S-Corp profit before owner comp (annual)"/>
+          <input type="number" id="profit" placeholder="e.g. 200000" step="any"  aria-label="S-Corp profit before owner comp (annual)"/>
         </div>
       </div>
 
@@ -437,7 +439,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
           <span class="field-hint">Optional — for comparison</span>
         </label>
         <div class="input-currency">
-          <input type="number" id="currentComp" placeholder="e.g. 50000" min="0" step="1000"  aria-label="Current W-2 wages you&#x27;re paying yourself"/>
+          <input type="number" id="currentComp" placeholder="e.g. 50000" min="0" step="any"  aria-label="Current W-2 wages you&#x27;re paying yourself"/>
         </div>
       </div>
     </div>
@@ -506,7 +508,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
   <div class="disclaimer">
     <div class="disclaimer-title">⚠️ How to read this output</div>
     <div class="disclaimer-text">
-      The wage benchmarks used here are approximate 2024 U.S. Bureau of Labor Statistics median annual wages for the listed occupations (May 2024 OEWS estimates). Geographic and experience multipliers are heuristic ranges based on cost-of-labor variation across states. <strong>This calculator provides a preliminary planning estimate — not a determination of reasonable compensation</strong> from a professional valuation firm or compensation consultant when stakes are high (large distributions, multiple owners, complex business, or an active IRS audit). For high-stakes situations, services like RCReports, Paychex Reasonable Comp, or a credentialed business appraiser can produce a fully-documented report. The estimate and its adjustments are not IRS-approved thresholds or an audit defense by themselves. The profit-based adjustment is a planning assumption, not a measure of cash or a legal wage cap. The wage dataset has not been updated to May 2025; compare the actual role and location against the <a href="https://www.bls.gov/oes/2025/may/oessrcma.htm" target="_blank" rel="noopener">official May 2025 BLS area wage estimates</a> before relying on the output. Always document your reasoning in writing (board minutes, comp memo to file).
+      The wage benchmarks used here are approximate 2024 U.S. Bureau of Labor Statistics median annual wages for the listed occupations (May 2024 OEWS estimates). Geographic and experience multipliers are heuristic ranges based on cost-of-labor variation across states. <strong>This calculator provides a preliminary planning estimate — not a determination of reasonable compensation</strong> from a professional valuation firm or compensation consultant when stakes are high (large distributions, multiple owners, complex business, or an active IRS audit). For high-stakes situations, services like RCReports, Paychex Reasonable Comp, or a credentialed business appraiser can produce a fully-documented report. The estimate and its adjustments are not IRS-approved thresholds or an audit defense by themselves. The market-wage estimate does not change with profit or existing wages. The separate profit comparison subtracts illustrative wages from entered pre-compensation profit, before any additional employer payroll taxes, benefits or other adjustments. It is not a cash-flow forecast or a legal wage cap. The wage dataset has not been updated to May 2025; compare the actual role and location against the <a href="https://www.bls.gov/oes/2025/may/oessrcma.htm" target="_blank" rel="noopener">official May 2025 BLS area wage estimates</a> before relying on the output. Always document your reasoning in writing (board minutes, comp memo to file).
     </div>
   </div>
 
@@ -525,7 +527,7 @@ footer{border-top:1px solid var(--border);padding:28px 48px;display:flex;align-i
 const $ = (id) => document.getElementById(id);
 
 function fmt(n) {
-  return '$' + Math.round(n).toLocaleString();
+  return (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString();
 }
 
 function experienceMultiplier(years) {
@@ -565,62 +567,41 @@ function compute() {
     }
   });
 
-  const profit = parseFloat($('profit').value) || 0;
-  const currentComp = parseFloat($('currentComp').value) || 0;
+  // Blank or invalid amounts are not zero. Profit may be negative.
+  const optionalAmount = (id, allowNegative = false) => {
+    const input = $(id);
+    if (input.value.trim() === '' || input.validity?.badInput) return null;
+    const value = Number(input.value);
+    return Number.isFinite(value) && (allowNegative || value >= 0) ? value : null;
+  };
+  const profit = optionalAmount('profit', true);
+  const currentComp = optionalAmount('currentComp');
 
-  // Core calculation
+  // Market benchmark is independent of business profit and current wages.
   const adjusted = baseWage * geoMult * expMult * hoursMult * senMult;
   const lo = adjusted * 0.80;
   const mid = adjusted;
   const hi = adjusted * 1.30;
 
-  // Apply profit cap — RC shouldn't exceed total available cash (profit + current comp)
-  // Per Mike J. Graham Trucking v. US, RC capped at amounts the corp could actually pay
-  const totalAvailable = profit + currentComp;
-  let capped = false;
-  let cappedMid = mid;
-  let cappedLo = lo;
-  let cappedHi = hi;
-  if (totalAvailable > 0 && mid > totalAvailable) {
-    capped = true;
-    cappedMid = totalAvailable * 0.85;  // 85% of total available
-    cappedLo = totalAvailable * 0.70;
-    cappedHi = totalAvailable * 0.95;
-  }
-
-  // Audit risk
-  let riskLevel = 'green';
+  let riskLevel = 'neutral';
   let riskTitle = 'Comparison unavailable';
-  let riskDesc = 'Enter profit and current W-2 wages for a planning comparison. This tool does not assess audit probability.';
-
-  if (totalAvailable > 0 && currentComp > 0) {
-    const ratio = currentComp / totalAvailable;
-    if (currentComp >= cappedMid * 0.85) {
-      riskLevel = 'green';
-      riskTitle = 'Near or above estimated midpoint';
-      riskDesc = `Your current W-2 wages ($${Math.round(currentComp).toLocaleString()}) are at least 85% of the estimated midpoint. This is a tool-specific comparison, not an IRS threshold or safe harbor. Document a facts-based compensation analysis.`;
-    } else if (currentComp >= cappedMid * 0.50) {
+  let riskDesc = 'Enter current W-2 wages (including zero, if applicable) to compare with the illustrative midpoint. This tool does not assess audit probability.';
+  if (currentComp !== null) {
+    if (currentComp >= mid) {
+      riskTitle = 'At or above estimated midpoint';
+      riskDesc = `Entered W-2 wages (${fmt(currentComp)}) meet or exceed the tool’s illustrative midpoint (${fmt(mid)}). This comparison does not establish reasonable compensation or a safe harbor.`;
+    } else {
       riskLevel = 'yellow';
       riskTitle = 'Below estimated midpoint';
-      riskDesc = `Your W-2 ($${Math.round(currentComp).toLocaleString()}) is below the calculated reasonable comp (${fmt(cappedMid)}). The estimated gap of ${fmt(cappedMid - currentComp)} warrants review; it is not an IRS assessment or reclassification amount.`;
-    } else {
-      riskLevel = 'red';
-      riskTitle = 'Substantial estimated wage gap';
-      riskDesc = `Your W-2 wages (${fmt(currentComp)}) are well below the calculated reasonable comp range (${fmt(cappedLo)}–${fmt(cappedHi)}). Review actual services, market pay, and business circumstances with a tax professional. This comparison cannot determine the outcome of an IRS review.`;
+      riskDesc = `Entered W-2 wages (${fmt(currentComp)}) are ${fmt(mid-currentComp)} below the illustrative midpoint. Review actual services and comparable market pay. The difference is not an IRS reclassification amount.`;
     }
-  } else if (currentComp === 0 && profit > 0) {
-    riskLevel = 'red';
-    riskTitle = 'Substantial estimated wage gap';
-    riskDesc = `The entered wages are zero or blank and entered profit is $${Math.round(profit).toLocaleString()}. Confirm whether wages or distributions were actually paid and review shareholder services before deciding on compensation. Estimated range: ${fmt(cappedLo)}–${fmt(cappedHi)}.`;
   }
-
   return {
     base: baseWage, geoMult, expMult, hoursMult, senMult,
-    lo: cappedLo, mid: cappedMid, hi: cappedHi,
-    rawMid: mid,
+    lo, mid, hi,
     industryLabel: indSel.options[indSel.selectedIndex].textContent,
     stateLabel, years, hours, senLabel, profit, currentComp,
-    riskLevel, riskTitle, riskDesc, capped, totalAvailable
+    riskLevel, riskTitle, riskDesc
   };
 }
 
@@ -632,12 +613,12 @@ function render() {
     return;
   }
 
-  const comparison = r.currentComp > 0 ? `
+  const comparison = r.currentComp !== null ? `
     <div class="comparison">
       <div class="comparison-label">Comparison to your current W-2</div>
       <div class="comparison-text">
         You're currently paying yourself <strong>${fmt(r.currentComp)}</strong>.
-        Calculated reasonable comp midpoint: <strong>${fmt(r.mid)}</strong>.
+        Illustrative market-wage midpoint: <strong>${fmt(r.mid)}</strong>.
         ${r.currentComp >= r.mid
           ? `<span class="delta-good">You're ${fmt(r.currentComp - r.mid)} above the estimated midpoint.</span>`
           : `<span class="delta-bad">Gap of ${fmt(r.mid - r.currentComp)} is a planning comparison, not an IRS reclassification amount.</span>`}
@@ -645,7 +626,15 @@ function render() {
     </div>
   ` : '';
 
-  const cappedNote = r.capped ? `<div style="font-size:0.78rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:8px;">📊 Planning adjustment (entered profit + current comp = ${fmt(r.totalAvailable)}). Uncapped midpoint would be ${fmt(r.rawMid)}.</div>` : '';
+  const profitNote = r.profit !== null ? `
+    <div class="comparison">
+      <div class="comparison-label">Separate profit planning illustration</div>
+      <div class="comparison-text">Entered profit before owner wages: <strong>${fmt(r.profit)}</strong>.
+        Less illustrative midpoint wages: <strong>${fmt(r.mid)}</strong>.
+        Illustrative remaining profit: <strong>${fmt(r.profit-r.mid)}</strong>.
+        Before additional employer payroll taxes, benefits and other adjustments; not a cash forecast or wage limit.
+      </div>
+    </div>` : '';
 
   out.innerHTML = `
     <div class="result-headline">
@@ -660,18 +649,19 @@ function render() {
         <span class="hi">${fmt(r.hi)}</span>
       </div>
       <div style="font-size:0.74rem;color:var(--muted);font-family:'DM Mono',monospace;margin-top:8px;">Illustrative range — low to high</div>
-      ${cappedNote}
+
     </div>
 
     <div class="risk-gauge ${r.riskLevel}">
       <div class="risk-header">
-        <div class="risk-icon">${r.riskLevel === 'green' ? '✓' : r.riskLevel === 'yellow' ? '!' : '⚠'}</div>
+        <div class="risk-icon">${r.riskLevel === 'yellow' ? '!' : 'i'}</div>
         <div class="risk-title">${r.riskTitle}</div>
       </div>
       <div class="risk-desc">${r.riskDesc}</div>
     </div>
 
     ${comparison}
+    ${profitNote}
 
     <div class="breakdown">
       <div class="breakdown-title">How we got there</div>
@@ -681,7 +671,7 @@ function render() {
         <div class="breakdown-item"><span class="breakdown-key">× Experience (${r.years}y)</span><span class="breakdown-val">${r.expMult.toFixed(2)}×</span></div>
         <div class="breakdown-item"><span class="breakdown-key">× Hours (${r.hours}/wk)</span><span class="breakdown-val">${r.hoursMult.toFixed(2)}×</span></div>
         <div class="breakdown-item"><span class="breakdown-key">× Seniority (${r.senLabel})</span><span class="breakdown-val">${r.senMult.toFixed(2)}×</span></div>
-        <div class="breakdown-item"><span class="breakdown-key">= Reasonable Comp</span><span class="breakdown-val gold">${fmt(r.mid)}</span></div>
+        <div class="breakdown-item"><span class="breakdown-key">= Illustrative midpoint</span><span class="breakdown-val gold">${fmt(r.mid)}</span></div>
       </div>
     </div>
 
